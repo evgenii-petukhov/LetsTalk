@@ -194,9 +194,8 @@ The instructions below are for Windows and set up the development configuration,
    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
    ```
 
-8. Start all services:
+8. Start all services (and the front end, see [Front end](#front-end)). Run it from the repository root, or from any folder by its path:
    ```powershell
-   cd backend
    .\RunAll.ps1
    ```
 
@@ -238,7 +237,7 @@ On a server, add the same sections (without the prefix) to `appsettings.json` at
    mkcert -cert-file certs/127.0.0.1.pem -key-file certs/127.0.0.1-key.pem 127.0.0.1 localhost
    ```
 
-4. Install dependencies and start the development server:
+4. `RunAll.ps1` already does this step in its own window. To do it by hand, install dependencies and start the development server:
    ```powershell
    npm install
    npm run start

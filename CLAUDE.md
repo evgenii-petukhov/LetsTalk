@@ -19,7 +19,7 @@ dotnet build LetsTalk.Server.sln
 dotnet test LetsTalk.Server.sln
 dotnet test <path-to-Tests.csproj> --filter "FullyQualifiedName~SomeTestName"   # single test / class
 ```
-`RunAll.ps1` is a Windows dev launcher: starts Docker Desktop, the `redis` and `kafka` containers, cleans bin/obj, runs `dotnet publish -r win-x64 --self-contained false -c Debug`, and launches every service exe from its `publish` folder. Tests use NUnit + Moq + FluentAssertions.
+`RunAll.ps1` (repo root, works from any folder) is a Windows dev launcher: starts Docker Desktop, the `redis` and `kafka` containers, cleans `backend/` bin/obj, runs `dotnet publish -r win-x64 --self-contained false -c Debug` (stops on failure), launches every service exe from its `publish` folder, and starts the Angular app (`npm install; npm run start`) in its own window. Tests use NUnit + Moq + FluentAssertions.
 
 ### Angular (`frontend/`)
 ```

@@ -28,13 +28,14 @@ Write-Host "Waiting briefly for Docker pipe to initialize..."
 Start-Sleep -Seconds 3
 Write-Host "Proceeding with container startup."
 
-# Function to start a Docker container and wait for its 'running' status (using the fixed function from previous answer)
+$backendDir = Join-Path $PSScriptRoot "backend"
+$frontendDir = Join-Path $PSScriptRoot "frontend"
+
+# Starts a Docker container and waits for its 'running' status; stops the script if it exits.
 function Start-DockerContainerAndWait {
-    # ... (function code as provided in the previous answer, using status 'running'/'exited') ...
     param([string]$ContainerName)
 
     Write-Host "`nStarting $ContainerName..."
-    # Ensure this line uses your current working directory path if running from an IDE
     docker start $ContainerName | Out-Null 
 
     Write-Host "Waiting for $ContainerName to be running..."
@@ -58,8 +59,8 @@ function Start-DockerContainerAndWait {
     if ($containerRunning) {
         Write-Host "$ContainerName is running."
     } elseif ($containerExited) {
-        Write-Host "$ContainerName exited unexpectedly. Please check 'docker logs $ContainerName'."
-        # You might want to 'exit 1' here to stop the whole script
+        Write-Host "$ContainerName exited unexpectedly. Please check 'docker logs $ContainerName'." -ForegroundColor Red
+        exit 1
     }
 }
 
@@ -67,20 +68,40 @@ function Start-DockerContainerAndWait {
 Start-DockerContainerAndWait -ContainerName redis
 Start-DockerContainerAndWait -ContainerName kafka
 
-Write-Host "`nClean-up binaries..."
-Get-ChildItem -include bin,obj -Recurse | foreach ($_) { remove-item $_.fullname -Force -Recurse }
+Push-Location $backendDir
+try {
+    Write-Host "`nClean-up binaries..."
+    Get-ChildItem -Path $backendDir -Include bin,obj -Recurse -Directory |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "`nBuilding..."
-dotnet publish -r win-x64 --self-contained false --configuration Debug
+    Write-Host "`nStarting backend..."
+    dotnet publish -r win-x64 --self-contained false --configuration Debug
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "dotnet publish failed (exit code $LASTEXITCODE). Nothing was launched." -ForegroundColor Red
+        exit 1
+    }
 
-Write-Host "`Launching..."
-dotnet publish -r win-x64 --self-contained false --configuration Debug
-# Development: allows an empty origin list and enables Swagger
-$env:ASPNETCORE_ENVIRONMENT = "Development"
-Start-Process -FilePath "Applications\LetsTalk.Server.API\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.API.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.Authentication\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.Authentication.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.FileStorage.Service\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.FileStorage.Service.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.ImageProcessing.Service\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.ImageProcessing.Service.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.LinkPreview\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.LinkPreview.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.Notifications\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.Notifications.exe"
-Start-Process -FilePath "Applications\LetsTalk.Server.EmailService\bin\Debug\net10.0\win-x64\publish\LetsTalk.Server.EmailService.exe"
+    # Development: allows an empty origin list and enables Swagger
+    $env:ASPNETCORE_ENVIRONMENT = "Development"
+    $services = @(
+        "API",
+        "Authentication",
+        "FileStorage.Service",
+        "ImageProcessing.Service",
+        "LinkPreview",
+        "Notifications",
+        "EmailService"
+    )
+    foreach ($service in $services) {
+        $name = "LetsTalk.Server.$service"
+        Start-Process -FilePath (Join-Path $backendDir "Applications\$name\bin\Debug\net10.0\win-x64\publish\$name.exe")
+    }
+}
+finally {
+    Pop-Location
+}
+
+# Own window, like the services, so that this console stays free.
+Write-Host "`nStarting frontend..."
+Start-Process -FilePath "powershell" -WorkingDirectory $frontendDir `
+    -ArgumentList "-NoExit", "-Command", "npm install; npm run start"
