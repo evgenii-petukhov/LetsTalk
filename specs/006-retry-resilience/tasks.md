@@ -89,4 +89,14 @@ Implementation:
 - [x] **T671** (`ILogger` in the constructor, `[LoggerMessage]` line after the report; the quickstart Q1 expects the new line) `ImageResizeRequestConsumer`: `ILogger<ImageResizeRequestConsumer>` in the constructor, a `[LoggerMessage]` line after the report (T670); the class becomes `partial`.
 - [x] **T672** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 8.** Propose the commit (`Retry: log the success of the image preview report`); wait.
 
+## Phase 9 - Switch off the `HttpClient` timeout (plan D14)
+Tests first:
+- [ ] **T680** `Resilience.Http.Tests`: `AddHttpRetry_ShouldSwitchOffTheClientsOwnTimeout`: the client from `IHttpClientFactory` has `Timeout` equal to `Timeout.InfiniteTimeSpan`. (FR-003)
+- [ ] **T681** `Resilience.Tests`: `RetryingHttpClientTests.Create_ShouldSwitchOffTheClientsOwnTimeout`. (FR-003)
+- [ ] **T682** [P] `ImageProcessing.Service.Tests` and `LinkPreview.Tests` (their registration tests): the three real clients (`ImageResizeRequestConsumer`, `LinkPreviewApiClient`, `HttpClientService`) have an infinite `Timeout`. (FR-003)
+
+Implementation:
+- [ ] **T683** `AddHttpRetry` calls `ConfigureHttpClient(c => c.Timeout = Timeout.InfiniteTimeSpan)`; `RetryingHttpClient.Create` sets `Timeout` on the client it builds; the summaries say why (T680 to T682).
+- [ ] **T684** `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 9.** Propose the commit (`Retry: switch off the HttpClient timeout where calls are repeated`); wait. The owner repeats Q3 afterwards (T642).
+
 The quickstart lives in [quickstart.md](quickstart.md).

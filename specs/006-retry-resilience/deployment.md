@@ -66,7 +66,7 @@ A value outside its range stops the service at its start, and the message names 
 - **A call that still fails** after the last attempt ends as before: the consumer fails, the Lambda fails, the user's request gets the error.
 
 ## Limits
-- Repeats lengthen the time a failing call takes, up to `TotalTimeout` (100 s) for HTTP. A consumer that waits on a dead API therefore holds its message up to that long.
+- Repeats lengthen the time a failing call takes, up to `TotalTimeout` (100 s) for HTTP. `TotalTimeout` and `AttemptTimeout` are the only time limits of these clients: the `HttpClient`'s own 100 s limit is switched off for them, so a `TotalTimeout` above 100 s takes effect. A consumer that waits on a dead API therefore holds its message up to that long.
 - A repeat does not help when the other side is down for longer than the total time. The message broker's own redelivery was left out of this release (see `research.md`).
 
 ## Rollback
