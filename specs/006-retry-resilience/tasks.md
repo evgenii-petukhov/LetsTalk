@@ -108,4 +108,13 @@ Implementation:
 - [x] **T692** (the `"Polly": "Fatal"` line in the two `appsettings.json` files, git diff shows only that line; `deployment.md` log section corrected) The override in the two `appsettings.json` files (git diff shows only that line); `deployment.md` (the log section: what the library writes, that it is silenced, how to switch it on again) and the "Settings" note.
 - [x] **T693** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 10.** Propose the commit (`Retry: silence the resilience library's own log lines`); wait.
 
+## Phase 11 - Keep the token out of the Lambda request log (plan D16)
+Tests first (in `Lambda.Tests`):
+- [x] **T700** (3 tests in `RequestLogTests`: image request, link request, missing token; they did not compile before `RequestLog` existed) `RequestLogTests`: `Describe_ShouldMaskTheTokenAndKeepTheOtherFields` for a `ProcessImageRequest` and a `LinkPreviewRequest` (the text has the ids and the address, `"Token":"***"`, and not the token value); `Describe_WhenThereIsNoToken_ShouldKeepItNull`.
+- [x] **T701** (2 tests in `LambdaRequestLogTests`, one per Lambda; the fake logger stops the handler after the first line) [P] `LambdaRequestLogTests`: `ProcessImageAsync_ShouldLogTheRequestWithoutTheToken` and `GenerateAsync_ShouldLogTheRequestWithoutTheToken`: the logger of the fake context records the first line and stops the handler with an exception, so nothing else runs; the line starts with `Request received:`, shows the message id and no token. (FR-010, D16)
+
+Implementation:
+- [x] **T702** (`RequestLog.Describe` in `Logging.Abstractions`, which has no dependency; both Lambdas reference it and the unused `System.Text.Json` using is gone; `LambdaDependencyTests` still passes) `RequestLog.Describe` in `LetsTalk.Server.Logging.Abstractions`; both Lambdas reference that project and log through it (T700, T701).
+- [x] **T703** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects (Lambda.Tests 13); `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 11.** Propose the commit (`Retry: keep the token out of the Lambda request log`); wait. The Lambda packages must be redeployed again (the owner's task, with T642).
+
 The quickstart lives in [quickstart.md](quickstart.md).

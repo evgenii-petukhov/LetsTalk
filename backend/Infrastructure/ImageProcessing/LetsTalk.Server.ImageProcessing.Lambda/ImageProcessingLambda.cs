@@ -3,9 +3,9 @@ using LetsTalk.Server.ImageProcessing.ImageResizeEngine;
 using LetsTalk.Server.ImageProcessing.Utility;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions.Models;
 using LetsTalk.Server.API.Client;
+using LetsTalk.Server.Logging.Abstractions;
 using LetsTalk.Server.Persistence.Enums;
 using LetsTalk.Server.Resilience;
-using System.Text.Json;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
@@ -15,8 +15,8 @@ namespace LetsTalk.Server.ImageProcessing.Lambda
     {
         public static async Task ProcessImageAsync(ProcessImageRequest request, ILambdaContext context)
         {
-            var serializedRequest = JsonSerializer.Serialize(request);
-            context.Logger.LogLine($"Request received: {serializedRequest}");
+            // The request carries the token that the Lambda sends to the API, so it is masked (spec 006, plan D16)
+            context.Logger.LogLine($"Request received: {RequestLog.Describe(request)}");
 
             var imageProcessingService = new ImageProcessingService(
                 new FakeFileServiceResolver(request.BucketName!),
