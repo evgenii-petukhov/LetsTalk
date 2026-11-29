@@ -12,10 +12,14 @@ await host.RunAsync();
 static IHostBuilder CreateDefaultBuilder()
 {
     return Host.CreateDefaultBuilder()
-        .ConfigureAppConfiguration(app =>
+        .ConfigureAppConfiguration((context, app) =>
         {
-            var filename = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json");
-            app.AddJsonFile(filename, optional: false);
+            app.AddJsonFile(
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json"),
+                optional: false);
+            app.AddJsonFile(
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"appsettings.{context.HostingEnvironment.EnvironmentName}.json"),
+                optional: true);
             app.AddLetsTalkEnvironmentVariables();
         })
         .ConfigureServices((context, services) => services.AddEmailServices(context.Configuration))

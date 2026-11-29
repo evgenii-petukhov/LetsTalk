@@ -86,8 +86,10 @@ try {
         exit 1
     }
 
-    # Development: allows an empty origin list and enables Swagger
+    # Development: allows an empty origin list and enables Swagger; the log files get the service name.
+    # The worker services (no ASP.NET) read DOTNET_ENVIRONMENT, the web ones ASPNETCORE_ENVIRONMENT.
     $env:ASPNETCORE_ENVIRONMENT = "Development"
+    $env:DOTNET_ENVIRONMENT = "Development"
     $services = @(
         "API",
         "Authentication",
