@@ -15,7 +15,7 @@ public class ShippedSettingsTests
 {
     private static readonly string[] Files =
     [
-        "API", "Authentication", "FileStorage", "ImageProcessing", "Notifications"
+        "API", "Authentication", "FileStorage", "ImageProcessing", "LinkPreview", "Notifications"
     ];
 
     private static readonly Dictionary<string, Type> Sections = new()
@@ -27,7 +27,9 @@ public class ShippedSettingsTests
         ["ImageConstraints"] = typeof(ImageConstraints),
         ["FileStorage"] = typeof(FileStorageSettings),
         ["JwtSettings"] = typeof(JwtSettings),
-        ["AuthCookie"] = typeof(AuthCookieSettings)
+        ["AuthCookie"] = typeof(AuthCookieSettings),
+        ["Resilience:Http"] = typeof(HttpRetrySettings),
+        ["Resilience:Grpc"] = typeof(GrpcRetrySettings)
     };
 
     public static IEnumerable<string> ShippedFiles => Files;
@@ -78,6 +80,27 @@ public class ShippedSettingsTests
         Keys("Authentication", "JwtSettings").Should().BeEquivalentTo(["AccessTokenLifetime", "BackgroundTokenLifetime",
             "RefreshIdleLifetime", "RefreshAbsoluteLifetime", "RefreshReuseGrace"]);
         Keys("FileStorage", "ImageConstraints").Should().HaveCount(4);
+
+        // Spec 006: the two services that report to the API list the numbers of the HTTP retry
+        string[] httpRetryKeys = ["MaxRetryAttempts", "Delay", "MaxDelay", "AttemptTimeout", "TotalTimeout"];
+        Keys("ImageProcessing", "Resilience:Http").Should().BeEquivalentTo(httpRetryKeys);
+        Keys("LinkPreview", "Resilience:Http").Should().BeEquivalentTo(httpRetryKeys);
+
+        // The three services that call the Authentication service list the numbers of the gRPC retry
+        string[] grpcRetryKeys = ["MaxAttempts", "InitialBackoff", "MaxBackoff"];
+        Keys("API", "Resilience:Grpc").Should().BeEquivalentTo(grpcRetryKeys);
+        Keys("FileStorage", "Resilience:Grpc").Should().BeEquivalentTo(grpcRetryKeys);
+        Keys("Notifications", "Resilience:Grpc").Should().BeEquivalentTo(grpcRetryKeys);
+    }
+
+    [TestCase("ImageProcessing")]
+    [TestCase("LinkPreview")]
+    public void ShippedFiles_ShouldSilenceThePollyTelemetryOfTheRetryingServices(string file)
+    {
+        // The library writes an error and two warnings with a stack trace for each repeat; our own warning says the same (spec 006, D15)
+        var configuration = new ConfigurationBuilder().AddJsonFile(PathOf(file)).Build();
+
+        configuration["Serilog:MinimumLevel:Override:Polly"].Should().Be("Fatal");
     }
 
     [Test]

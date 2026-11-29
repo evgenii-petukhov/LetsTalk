@@ -151,6 +151,26 @@ The instructions below are for Windows and set up the development configuration,
 - [MySQL Server](https://dev.mysql.com/downloads/mysql/)
 - PowerShell
 
+### Secrets
+
+Secrets are not stored in the `appsettings.json` files. Every back-end service also reads the environment variables that start with `LetsTalk_`. The prefix is removed and `__` stands for a colon, so `LetsTalk_JwtSettings__Key` sets `JwtSettings:Key`. These values win over `appsettings.json` and over variables without the prefix. Set them for your user, then open a new terminal, because a process only sees the variables that existed when it started.
+
+| Variable | Used for |
+| --- | --- |
+| `LetsTalk_JwtSettings__Key` | Signing key of the access tokens (Authentication service) |
+| `LetsTalk_SignPackage__Pepper` | Pepper of the package signatures |
+| `LetsTalk_MySql__Password` | Password of the MySQL user |
+| `LetsTalk_Cloudflare__ApiToken`, `LetsTalk_Cloudflare__TurnTokenId` | TURN credentials for video calls |
+| `LetsTalk_ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
+| `LetsTalk_AutoMapper__LicenseKey`, `LetsTalk_MediatR__LicenseKey` | Library licence keys |
+| `LetsTalk_FileStorage__BasePath` | Folder for local file storage |
+
+The AWS, email, link preview and Cosmos DB settings (`Aws__AccessKey`, `EmailService__Password`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
+
+Telemetry is off by default: `Features:Telemetry` is `None` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `Azure` (for example with `LetsTalk_Features__Telemetry=Azure`) and provide the connection string. With `Azure` and no connection string the API stops at start-up with a message that says so.
+
+On a server, add the same sections (without the prefix) to `appsettings.json` at deployment, or use prefixed environment variables.
+
 ### Back end
 1. Create the Redis and Kafka containers. They must be named `redis` and `kafka`, because `RunAll.ps1` starts them by name, and must expose the default ports (6379 for Redis, 9092 for Kafka):
    ```powershell
@@ -178,47 +198,12 @@ The instructions below are for Windows and set up the development configuration,
    dotnet dev-certs https --trust
    ```
 
-6. Create a user-level environment variables. Restart your terminal or IDE afterwards so it picks up the variable.
-  - LetsTalk_ApplicationInsights__ConnectionString
-  - LetsTalk_AutoMapper__LicenseKey
-  - LetsTalk_Cloudflare__ApiToken
-  - LetsTalk_Cloudflare__TurnTokenId
-  - LetsTalk_FileStorage__BasePath
-  - LetsTalk_JwtSettings__Key
-  - LetsTalk_MediatR__LicenseKey
-  - LetsTalk_SignPackage__Pepper
-  - LetsTalk_MySQL__Password
+6. Set the secrets as user-level environment variables, as described in [Secrets](#secrets) above. Restart your terminal or IDE afterwards so it picks them up.
 
 7. Allow running local scripts in PowerShell:
    ```powershell
    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
    ```
-
-8. Start all services:
-   ```powershell
-   cd backend
-   .\RunAll.ps1
-   ```
-
-### Secrets
-
-Secrets are not stored in the `appsettings.json` files. Every back-end service also reads the environment variables that start with `LetsTalk_`. The prefix is removed and `__` stands for a colon, so `LetsTalk_JwtSettings__Key` sets `JwtSettings:Key`. These values win over `appsettings.json` and over variables without the prefix. Set them for your user, then open a new terminal, because a process only sees the variables that existed when it started.
-
-| Variable | Used for |
-| --- | --- |
-| `LetsTalk_JwtSettings__Key` | Signing key of the access tokens (Authentication service) |
-| `LetsTalk_SignPackage__Pepper` | Pepper of the package signatures |
-| `LetsTalk_MySql__Password` | Password of the MySQL user |
-| `LetsTalk_Cloudflare__ApiToken`, `LetsTalk_Cloudflare__TurnTokenId` | TURN credentials for video calls |
-| `LetsTalk_ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
-| `LetsTalk_AutoMapper__LicenseKey`, `LetsTalk_MediatR__LicenseKey` | Library licence keys |
-| `LetsTalk_FileStorage__BasePath` | Folder for local file storage |
-
-The AWS, email, link preview and Cosmos DB settings (`Aws__AccessKey`, `EmailService__Password`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
-
-Telemetry is off by default: `Features:Telemetry` is `None` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `Azure` (for example with `LetsTalk_Features__Telemetry=Azure`) and provide the connection string. With `Azure` and no connection string the API stops at start-up with a message that says so.
-
-On a server, add the same sections (without the prefix) to `appsettings.json` at deployment, or use prefixed environment variables.
 
 ### Front end
 1. Install mkcert (in an elevated PowerShell):
@@ -238,10 +223,9 @@ On a server, add the same sections (without the prefix) to `appsettings.json` at
    mkcert -cert-file certs/127.0.0.1.pem -key-file certs/127.0.0.1-key.pem 127.0.0.1 localhost
    ```
 
-4. Install dependencies and start the development server:
-   ```powershell
-   npm install
-   npm run start
-   ```
-
-5. Open <https://127.0.0.1:4200>.
+### Run
+Start the services and the Angular app (in its own window, after `npm install`). Run it from the repository root, or from any folder by its path:
+```powershell
+.\RunAll.ps1
+```
+Then open <https://127.0.0.1:4200>.

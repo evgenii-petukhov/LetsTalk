@@ -3,8 +3,9 @@ using LetsTalk.Server.ImageProcessing.ImageResizeEngine;
 using LetsTalk.Server.ImageProcessing.Utility;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions.Models;
 using LetsTalk.Server.API.Client;
+using LetsTalk.Server.Logging.Abstractions;
 using LetsTalk.Server.Persistence.Enums;
-using System.Text.Json;
+using LetsTalk.Server.Resilience;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
@@ -14,8 +15,8 @@ namespace LetsTalk.Server.ImageProcessing.Lambda
     {
         public static async Task ProcessImageAsync(ProcessImageRequest request, ILambdaContext context)
         {
-            var serializedRequest = JsonSerializer.Serialize(request);
-            context.Logger.LogLine($"Request received: {serializedRequest}");
+            // The request carries the token that the Lambda sends to the API, so it is masked (spec 006, plan D16)
+            context.Logger.LogLine($"Request received: {RequestLog.Describe(request)}");
 
             var imageProcessingService = new ImageProcessingService(
                 new FakeFileServiceResolver(request.BucketName!),
@@ -38,7 +39,8 @@ namespace LetsTalk.Server.ImageProcessing.Lambda
                 FileStorageTypeId = request.FileStorageTypeId
             };
 
-            var httpClientService = new FakeHttpClientService();
+            // A repeat of a failed call to the API is written to the Lambda log (spec 006); the numbers are the defaults
+            var httpClientService = new FakeHttpClientService(retry => context.Logger.LogWarning(retry.Describe(nameof(ImageProcessingLambda))));
             using var client = httpClientService.GetHttpClient();
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {request.Token}");
             var apiClient = new ApiClient(request.ApiUrl, client);
