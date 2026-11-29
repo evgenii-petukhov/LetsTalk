@@ -61,7 +61,7 @@ All optional, with defaults in the code; the shipped `appsettings.json` of each 
 A value outside its range stops the service at its start, and the message names the key (as in spec 005). The Lambdas read no configuration; to change their numbers, change the defaults in `HttpRetrySettings` and redeploy.
 
 ## What you will see in the log
-- **Every repeat** of an HTTP call: a warning `Retry <client>: attempt <n> after <reason>, next try in <s> s`. The client is `ImageResizeRequestConsumer`, `LinkPreviewApiClient` or `HttpClientService`; the reason is `HTTP 503` or an exception type. The Lambda log has the same text with the Lambda's name. Polly's own telemetry adds two more warnings per repeat; none of them shows an address, a token or a message text.
+- **Every repeat** of an HTTP call: a warning `Retry <client>: attempt <n> after <reason>, next try in <s> s`. The client is `ImageResizeRequestConsumer`, `LinkPreviewApiClient` or `HttpClientService`; the reason is `HTTP 503` or an exception type. The Lambda log has the same text with the Lambda's name. The resilience library writes its own lines under the category `Polly` (for one repeat after a timeout: an error and two warnings, two of them with a stack trace). They show no address, token or message text, and they say what our line says, so the shipped `appsettings.json` of the two services silences them (`Serilog:MinimumLevel:Override:Polly` = `Fatal`). Remove that line to see them.
 - **gRPC repeats** are not logged by the library. Turn on the `Grpc.Net.Client` category at debug level to see them.
 - **A call that still fails** after the last attempt ends as before: the consumer fails, the Lambda fails, the user's request gets the error.
 

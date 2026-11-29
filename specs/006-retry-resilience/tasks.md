@@ -99,4 +99,13 @@ Implementation:
 - [x] **T683** (`AddHttpRetry` calls `ConfigureHttpClient` with an infinite `Timeout`; `RetryingHttpClient.Create` sets it on the client it builds; the summaries say why) `AddHttpRetry` calls `ConfigureHttpClient(c => c.Timeout = Timeout.InfiniteTimeSpan)`; `RetryingHttpClient.Create` sets `Timeout` on the client it builds; the summaries say why (T680 to T682).
 - [x] **T684** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 9.** Propose the commit (`Retry: switch off the HttpClient timeout where calls are repeated`); wait. The owner repeats Q3 afterwards (T642).
 
+## Phase 10 - Silence the resilience library's telemetry (plan D15)
+Tests first:
+- [x] **T690** (1 test in `Resilience.Http.Tests`; it passes at once, which confirms the category name `Polly` before the override relies on it; `Resilience.Http.Tests` is at 11) `Resilience.Http.Tests`: `Send_WhenRepeating_ShouldWriteTheLibrarysOwnTelemetryUnderTheCategoryPolly`: every warning of a repeat other than our `Retry <target>` line has the category `Polly` (the override of T691 depends on that name).
+- [x] **T691** (2 cases in `ShippedSettingsTests`; both failed before the change; `Configuration.Tests` is at 298) `Configuration.Tests`, `ShippedSettingsTests`: `ShippedFiles_ShouldSilenceThePollyTelemetryOfTheRetryingServices`: `Serilog:MinimumLevel:Override:Polly` is `Fatal` in the ImageProcessing and LinkPreview files.
+
+Implementation:
+- [x] **T692** (the `"Polly": "Fatal"` line in the two `appsettings.json` files, git diff shows only that line; `deployment.md` log section corrected) The override in the two `appsettings.json` files (git diff shows only that line); `deployment.md` (the log section: what the library writes, that it is silenced, how to switch it on again) and the "Settings" note.
+- [x] **T693** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 10.** Propose the commit (`Retry: silence the resilience library's own log lines`); wait.
+
 The quickstart lives in [quickstart.md](quickstart.md).

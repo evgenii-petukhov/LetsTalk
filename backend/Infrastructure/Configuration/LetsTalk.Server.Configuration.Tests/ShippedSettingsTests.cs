@@ -93,6 +93,16 @@ public class ShippedSettingsTests
         Keys("Notifications", "Resilience:Grpc").Should().BeEquivalentTo(grpcRetryKeys);
     }
 
+    [TestCase("ImageProcessing")]
+    [TestCase("LinkPreview")]
+    public void ShippedFiles_ShouldSilenceThePollyTelemetryOfTheRetryingServices(string file)
+    {
+        // The library writes an error and two warnings with a stack trace for each repeat; our own warning says the same (spec 006, D15)
+        var configuration = new ConfigurationBuilder().AddJsonFile(PathOf(file)).Build();
+
+        configuration["Serilog:MinimumLevel:Override:Polly"].Should().Be("Fatal");
+    }
+
     [Test]
     public void ShippedFiles_ShouldNotListASecret()
     {

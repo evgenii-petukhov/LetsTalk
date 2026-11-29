@@ -130,6 +130,29 @@ public class HttpRetryServiceCollectionExtensionsTests
     }
 
     [Test]
+    public async Task Send_WhenRepeating_ShouldWriteTheLibrarysOwnTelemetryUnderTheCategoryPolly()
+    {
+        // Arrange: the shipped appsettings.json silences the category "Polly" (plan D15), so the name must be right
+        var entries = new List<(string Category, string Message)>();
+        var stub = new StubHandler(HttpStatusCode.ServiceUnavailable, HttpStatusCode.OK);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(FastRetries).Build();
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddProvider(new CategoryLoggerProvider(entries)));
+        services.AddHttpRetrySettings(configuration);
+        services.AddHttpClient(Target).AddHttpRetry(Target).ConfigurePrimaryHttpMessageHandler(() => stub);
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        await Client(provider).GetAsync(Url);
+
+        // Assert
+        var others = entries.Where(x => !x.Message.Contains("Retry TestTarget")).ToList();
+        others.Should().NotBeEmpty();
+        others.Should().OnlyContain(x => x.Category == "Polly");
+        entries.Should().ContainSingle(x => x.Message.Contains("Retry TestTarget")).Which.Category.Should().NotBe("Polly");
+    }
+
+    [Test]
     public void Options_WhenSettingsAreWrong_ShouldFailAndNameTheKey()
     {
         // Arrange
@@ -177,6 +200,30 @@ public class HttpRetryServiceCollectionExtensionsTests
             var status = answers[Math.Min(Calls, answers.Length - 1)];
             Calls++;
             return Task.FromResult(new HttpResponseMessage(status));
+        }
+    }
+
+    private sealed class CategoryLoggerProvider(List<(string Category, string Message)> entries) : ILoggerProvider
+    {
+        public ILogger CreateLogger(string categoryName) => new CategoryLogger(categoryName, entries);
+
+        public void Dispose()
+        {
+        }
+
+        private sealed class CategoryLogger(string category, List<(string Category, string Message)> entries) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                if (logLevel >= LogLevel.Warning)
+                {
+                    entries.Add((category, formatter(state, exception)));
+                }
+            }
         }
     }
 
