@@ -1,3 +1,5 @@
+Clear-Host
+
 # Docker Desktop may be installed for all users or only for the current user.
 $dockerDesktopPaths = @(
     "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe",
@@ -73,6 +75,9 @@ try {
     Write-Host "`nClean-up binaries..."
     Get-ChildItem -Path $backendDir -Include bin,obj -Recurse -Directory |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+    Write-Host "`nClean-up logs..."
+    Remove-Item -Path (Join-Path $backendDir "logs") -Recurse -Force -ErrorAction SilentlyContinue
 
     Write-Host "`nStarting backend..."
     dotnet publish -r win-x64 --self-contained false --configuration Debug
