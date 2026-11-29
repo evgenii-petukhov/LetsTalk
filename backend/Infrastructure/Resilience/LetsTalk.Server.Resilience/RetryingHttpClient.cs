@@ -5,6 +5,8 @@ namespace LetsTalk.Server.Resilience;
 /// <summary>
 /// Builds the HTTP client of a caller without dependency injection (the Lambdas), so the two Lambdas cannot drift apart
 /// (spec 006, FR-008, plan D12). The client repeats a failed call by the rules of <see cref="HttpRetryPipeline"/>.
+/// Its own timeout (100 s for the whole call, repeats included) is switched off, so that it cannot end a call
+/// before <c>TotalTimeout</c> does (FR-003, plan D14).
 /// </summary>
 public static class RetryingHttpClient
 {
@@ -22,6 +24,9 @@ public static class RetryingHttpClient
             innerHandler ?? new HttpClientHandler(),
             settings ?? new HttpRetrySettings(),
             onRetry,
-            timeProvider));
+            timeProvider))
+        {
+            Timeout = Timeout.InfiniteTimeSpan
+        };
     }
 }

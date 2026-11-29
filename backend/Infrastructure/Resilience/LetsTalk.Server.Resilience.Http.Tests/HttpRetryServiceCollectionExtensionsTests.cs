@@ -38,6 +38,19 @@ public class HttpRetryServiceCollectionExtensionsTests
         provider.GetRequiredService<IHttpClientFactory>().CreateClient(Target);
 
     [Test]
+    public void AddHttpRetry_ShouldSwitchOffTheClientsOwnTimeout()
+    {
+        // Arrange: the client's own limit (100 s for the whole call) would end a call before a longer TotalTimeout (plan D14)
+        using var provider = Build(new StubHandler(HttpStatusCode.OK));
+
+        // Act
+        using var client = Client(provider);
+
+        // Assert
+        client.Timeout.Should().Be(Timeout.InfiniteTimeSpan);
+    }
+
+    [Test]
     public async Task Send_WhenFirstAnswerIsTransient_ShouldRepeatAndReturnTheLaterAnswer()
     {
         // Arrange

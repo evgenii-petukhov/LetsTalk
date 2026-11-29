@@ -29,6 +29,19 @@ public class ImageProcessingRetryRegistrationTests
     }
 
     [Test]
+    public void AddImageProcessingServiceServices_ShouldSwitchOffTheClientsOwnTimeout()
+    {
+        // Arrange
+        using var provider = Build(new StubHandler(HttpStatusCode.OK));
+
+        // Act
+        using var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ImageResizeRequestConsumer));
+
+        // Assert
+        client.Timeout.Should().Be(Timeout.InfiniteTimeSpan);
+    }
+
+    [Test]
     public async Task AddImageProcessingServiceServices_WhenMaxRetryAttemptsIsConfigured_ShouldUseIt()
     {
         // Arrange

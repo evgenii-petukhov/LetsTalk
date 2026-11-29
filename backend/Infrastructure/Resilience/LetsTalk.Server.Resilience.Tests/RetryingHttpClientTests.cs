@@ -29,6 +29,16 @@ public class RetryingHttpClientTests
     }
 
     [Test]
+    public void Create_ShouldSwitchOffTheClientsOwnTimeout()
+    {
+        // Arrange and Act: the client's own limit (100 s for the whole call) would end a call before a longer TotalTimeout (plan D14)
+        using var client = RetryingHttpClient.Create(innerHandler: new StubHttpHandler().Then(HttpStatusCode.OK));
+
+        // Assert
+        client.Timeout.Should().Be(Timeout.InfiniteTimeSpan);
+    }
+
+    [Test]
     public async Task Create_WhenSettingsAreGiven_ShouldUseThem()
     {
         // Arrange

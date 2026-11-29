@@ -29,6 +29,19 @@ public class LinkPreviewRetryRegistrationTests
         stub.Calls.Should().Be(2);
     }
 
+    [TestCaseSource(nameof(BothClients))]
+    public void AddLinkPreviewServices_ShouldSwitchOffTheClientsOwnTimeout(string clientName)
+    {
+        // Arrange
+        using var provider = Build((clientName, new StubHandler(HttpStatusCode.OK)));
+
+        // Act
+        using var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(clientName);
+
+        // Assert
+        client.Timeout.Should().Be(Timeout.InfiniteTimeSpan);
+    }
+
     [Test]
     public void AddLinkPreviewServices_ShouldRegisterTheApiCallbackAndTheDownloadAsTwoClients()
     {
