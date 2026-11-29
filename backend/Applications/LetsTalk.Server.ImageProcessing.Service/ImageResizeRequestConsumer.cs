@@ -4,18 +4,21 @@ using LetsTalk.Server.API.Client;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.Enums;
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace LetsTalk.Server.ImageProcessing.Service;
 
-public class ImageResizeRequestConsumer(
+public partial class ImageResizeRequestConsumer(
     IImageProcessingService imageProcessingService,
     IHttpClientFactory httpClientFactory,
-    IOptions<ApplicationUrlSettings> applicationUrlOptions) : IConsumer<ImageResizeRequest>
+    IOptions<ApplicationUrlSettings> applicationUrlOptions,
+    ILogger<ImageResizeRequestConsumer> logger) : IConsumer<ImageResizeRequest>
 {
     private readonly IImageProcessingService _imageProcessingService = imageProcessingService;
     private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
     private readonly ApplicationUrlSettings _applicationUrlSettings = applicationUrlOptions.Value;
+    private readonly ILogger<ImageResizeRequestConsumer> _logger = logger;
 
     public async Task Consume(ConsumeContext<ImageResizeRequest> context)
     {
@@ -40,5 +43,9 @@ public class ImageResizeRequestConsumer(
         client.DefaultRequestHeaders.Add("Authorization", $"Bearer {context.Message.Token}");
         var apiClient = new ApiClient(_applicationUrlSettings.Api, client);
         await apiClient.SetImagePreviewAsync(payload, context.CancellationToken);
+        LogSuccess(_logger, context.Message.MessageId, context.Message.ImageId);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "New image preview added: message {MessageId}, image {ImageId}")]
+    private static partial void LogSuccess(ILogger logger, string? messageId, string? imageId);
 }

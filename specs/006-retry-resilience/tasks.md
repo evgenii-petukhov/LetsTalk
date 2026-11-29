@@ -81,4 +81,12 @@ Implementation:
 - [x] **T662** (`RetryingHttpClient` added; both `FakeHttpClientService` classes are now one call; the summaries are shorter) `RetryingHttpClient.Create(...)` in `LetsTalk.Server.Resilience` (T660); both `FakeHttpClientService` classes call it; the summary comments of the two classes shrink to the rule and the pointer to the factory (long-comment style of `CLAUDE.md`).
 - [x] **T663** (2026-11-22: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects (Resilience.Tests 33, Lambda.Tests 8); both projects ran 3 times without a failure; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build backend/LetsTalk.Server.sln`, `dotnet test backend/LetsTalk.Server.sln` (all 23 test projects; the case counts of `Resilience.Tests` and `Lambda.Tests` change, the rest stay), `CheckWarnings.ps1`. **Checkpoint 7.** Propose the commit (`Retry: build the Lambda HTTP client in one factory`); wait.
 
+## Phase 8 - Success line of the image consumer (plan D13)
+Tests first:
+- [x] **T670** (2 tests in the new `ImageResizeRequestConsumerTests`: one information line with the ids and no token; a 400 throws and logs nothing; `ImageProcessing.Service.Tests` is at 5) `ImageProcessing.Service.Tests`, `ImageResizeRequestConsumerTests`: `Consume_WhenTheApiAcceptsTheReport_ShouldLogOneInformationLineWithTheIdsAndNoToken`; `Consume_WhenTheApiRefusesTheReport_ShouldThrowAndLogNoSuccess` (answer 400).
+
+Implementation:
+- [x] **T671** (`ILogger` in the constructor, `[LoggerMessage]` line after the report; the quickstart Q1 expects the new line) `ImageResizeRequestConsumer`: `ILogger<ImageResizeRequestConsumer>` in the constructor, a `[LoggerMessage]` line after the report (T670); the class becomes `partial`.
+- [x] **T672** (2026-11-29: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; `CheckWarnings.ps1` 0 warnings in the changed files) `dotnet build`, `dotnet test` of the solution, `CheckWarnings.ps1`. **Checkpoint 8.** Propose the commit (`Retry: log the success of the image preview report`); wait.
+
 The quickstart lives in [quickstart.md](quickstart.md).
