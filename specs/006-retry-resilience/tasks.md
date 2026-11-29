@@ -58,7 +58,7 @@ Implementation:
 ## Phase 5 - Documents and verification
 - [x] **T640** (one sentence added to the `Infrastructure/` bullet of `CLAUDE.md`; the constitution is unchanged) `CLAUDE.md`: one sentence in the Infrastructure bullet (where the retry rules live and that gRPC uses the channel's service config). Constitution unchanged unless the owner wants the rule there.
 - [x] **T641** (written: what repeats and what does not, the order of the release (the Lambda packages must be redeployed), the settings and their limits, the log lines, rollback (`MaxRetryAttempts` 0 and `MaxAttempts` 1); prefixed environment variables win over the file, which differs from the note in spec 004) Write `deployment.md` if the Lambdas need a redeploy note (they do: the new code only takes effect after the Lambda packages are redeployed) and the three `Resilience` sections.
-- [ ] **T642** The owner runs `quickstart.md` (Q1 to Q10); the results go into its Result column in a later commit.
+- [x] **T642** (2026-11-29: the owner reports Q1 to Q10 as passed; the results are in the Result column) The owner runs `quickstart.md` (Q1 to Q10); the results go into its Result column in a later commit.
 - [x] **T643** (2026-11-16: solution builds with 0 errors; `dotnet test` of the solution passes in all 23 test projects; no code changed since Checkpoint 4) Final `dotnet test BE/LetsTalk.Server.sln`. **Checkpoint 5.** Propose the commit; wait.
 
 ## Phase 6 - Settings classes in `Configuration.Models` (plan D11)
