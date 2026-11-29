@@ -104,4 +104,4 @@ finally {
 # Own window, like the services, so that this console stays free.
 Write-Host "`nStarting frontend..."
 Start-Process -FilePath "powershell" -WorkingDirectory $frontendDir `
-    -ArgumentList "-NoExit", "-Command", "npm install; npm run start"
+    -ArgumentList "-NoExit", "-Command", "npm install --no-save; npm run start"
