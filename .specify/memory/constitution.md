@@ -6,7 +6,7 @@ Non-negotiable rules that every spec, plan and task list is checked against. Der
 
 ### 1. Security first
 - Credentials and tokens must not be readable by browser JavaScript.
-- No secrets (keys, API tokens, passwords, connection strings) in commits. The committed `appsettings.json` files list none; secrets come from `LetsTalk_`-prefixed environment variables locally and are added to the deployed `appsettings.json` at deployment.
+- No secrets (keys, API tokens, passwords, connection strings) in commits. The committed `appsettings.json` files list none; secrets come from `LetsTalk__`-prefixed environment variables locally and are added to the deployed `appsettings.json` at deployment.
 - Swagger and other developer tooling stay limited to the Development environment.
 - CORS uses explicit origins from configuration, never "allow any" together with credentials.
 

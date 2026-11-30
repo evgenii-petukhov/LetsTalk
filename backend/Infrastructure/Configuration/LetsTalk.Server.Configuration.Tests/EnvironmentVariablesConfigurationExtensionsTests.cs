@@ -6,7 +6,7 @@ namespace LetsTalk.Server.Configuration.Tests;
 [TestFixture]
 public class EnvironmentVariablesConfigurationExtensionsTests
 {
-    private const string PrefixedVariable = "LetsTalk_TestSection__TestKey";
+    private const string PrefixedVariable = "LetsTalk__TestSection__TestKey";
     private const string UnprefixedVariable = "TestSectionUnprefixed__TestKey";
     private const string OtherPrefixVariable = "OtherApp_TestSection__TestKey";
 

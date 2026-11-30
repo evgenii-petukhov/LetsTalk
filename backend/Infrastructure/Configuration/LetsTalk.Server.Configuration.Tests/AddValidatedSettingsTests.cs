@@ -76,7 +76,7 @@ public class AddValidatedSettingsTests
     [Test]
     public void AddValidatedSettings_WhenNumberIsEmptyText_ShouldFailAndNameTheKey()
     {
-        // Arrange: an environment variable set to nothing (LetsTalk_Sample__Count=) arrives as empty text
+        // Arrange: an environment variable set to nothing (LetsTalk__Sample__Count=) arrives as empty text
         using var provider = Build((CountKey, ""));
 
         // Act

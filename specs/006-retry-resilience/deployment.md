@@ -21,7 +21,7 @@ One effect to know: a repeated image or link report may reach the API twice, so 
 2. **Redeploy both Lambda packages** (`LetsTalk.Server.ImageProcessing.Lambda`, `LetsTalk.Server.LinkPreview.Lambda`). They carry their own copy of the code, and nothing changes for them until their packages are replaced. The Lambda packages now include `Polly.Core.dll`.
 
 ## Settings
-All optional, with defaults in the code; the shipped `appsettings.json` of each service lists them. Change them in the **deployed** `appsettings.json`, or with an environment variable that has the `LetsTalk_` prefix (such a variable wins over the file), for example `LetsTalk_Resilience__Http__MaxRetryAttempts=5`.
+All optional, with defaults in the code; the shipped `appsettings.json` of each service lists them. Change them in the **deployed** `appsettings.json`, or with an environment variable that has the `LetsTalk__` prefix (such a variable wins over the file), for example `LetsTalk__Resilience__Http__MaxRetryAttempts=5`.
 
 ```json
 "Resilience": {

@@ -14,7 +14,7 @@ Implement the spec identified by `$ARGUMENTS` (the first word is the spec number
 6. If the code and the spec disagree, fix the spec (and plan/tasks) first and tell me what changed and why.
 
 Guardrails for this repository:
-- The committed `appsettings.json` files hold no secrets (they come from `LetsTalk_`-prefixed environment variables locally and are added at deployment), so a task may edit them. Run `git diff` on an `appsettings.json` before staging it, because I may have local test changes in it that must not be committed. Stage files by explicit path only; never `git add -A` or `git add .`.
+- The committed `appsettings.json` files hold no secrets (they come from `LetsTalk__`-prefixed environment variables locally and are added at deployment), so a task may edit them. Run `git diff` on an `appsettings.json` before staging it, because I may have local test changes in it that must not be committed. Stage files by explicit path only; never `git add -A` or `git add .`.
 - Commit only when I ask. Commit messages are one line and start with the prefix given under "Conventions" in the spec's `tasks.md`. Never add a `Co-Authored-By` line or any other attribution to a commit message.
 - Do not touch `frontend-next/` and do not run `nswag/nextjs.nswag`, unless the spec says so (spec 005 allows the one regenerated client).
 - Do not hand-edit generated files (`api-client.ts`, `ApiClient.cs`, `*_pb.js`, `.proto` outputs). Regenerate NSwag clients with the matching `nswag/*.nswag`. If `protoc` is needed for the grpc-web client, tell me exactly what to run; I run it in WSL.

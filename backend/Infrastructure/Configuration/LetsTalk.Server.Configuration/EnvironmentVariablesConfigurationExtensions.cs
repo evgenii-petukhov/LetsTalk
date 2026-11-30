@@ -6,9 +6,9 @@ public static class EnvironmentVariablesConfigurationExtensions
 {
     /// <summary>
     /// Prefix of the environment variables that belong to LetsTalk, for example
-    /// <c>LetsTalk_JwtSettings__Key</c>. The prefix is removed from the configuration key.
+    /// <c>LetsTalk__JwtSettings__Key</c>. The prefix is removed from the configuration key.
     /// </summary>
-    public const string EnvironmentVariablePrefix = "LetsTalk_";
+    public const string EnvironmentVariablePrefix = "LetsTalk__";
 
     /// <summary>
     /// Reads the environment variables that start with <see cref="EnvironmentVariablePrefix"/>. Add it

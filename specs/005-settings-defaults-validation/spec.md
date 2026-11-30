@@ -3,7 +3,7 @@
 **Feature folder**: `specs/005-settings-defaults-validation`\
 **Status**: Decisions D-1 to D-7 confirmed by the owner on 2026-11-13, with two changes: D-5 is widened (every required secret is validated, see below) and the cache switches `0` and `-1` are documented in the model. Written after the owner's request and the check in [research.md](research.md).\
 **Created**: 2026-11-13\
-**Depends on**: none (the secrets and `LetsTalk_` environment variable work is already on `master`)
+**Depends on**: none (the secrets and `LetsTalk__` environment variable work is already on `master`)
 
 ## Problem
 The back-end services read their tunable values (page size, cache lifetimes, image limits, token lifetimes, cookie names) from `appsettings.json`. Two weaknesses follow:
@@ -39,7 +39,7 @@ As an operator, when I delete a tunable key from `appsettings.json`, the service
 - **AS4.3** Given the cookie rules that exist today (known SameSite value, `Secure` with `SameSite=None`, refresh name different from the name, absolute refresh path, host-name domain), then they still stop the service at the start, with the same meaning.
 
 ### US5 - Overriding still works the same way (P2)
-- **AS5.1** Given a value is set in the deployed `appsettings.json`, in a `LetsTalk_`-prefixed environment variable, or in `appsettings.Development.json`, then it overrides the default and is validated like any other.
+- **AS5.1** Given a value is set in the deployed `appsettings.json`, in a `LetsTalk__`-prefixed environment variable, or in `appsettings.Development.json`, then it overrides the default and is validated like any other.
 - **AS5.2** Given the Development files shipped today (`AccessTokenLifetime` and `BackgroundTokenLifetime` of one day in Authentication), then they are valid.
 
 ## Functional Requirements
@@ -111,7 +111,7 @@ Each has a recommendation; the plan follows it unless the owner decides otherwis
 - **D-7 Drift test** (FR-002): a test reads the shipped `appsettings.json` files and compares each tunable key with the class default. *Recommended;* it is what makes keeping both copies safe.
 
 ## Edge Cases
-- A key set to an empty text through an environment variable (`LetsTalk_Messaging__MessagesPerPage=`) may bind as "not set" (the default stays) or fail as a number, depending on the binder; the plan proves which and the quickstart records it (T500).
+- A key set to an empty text through an environment variable (`LetsTalk__Messaging__MessagesPerPage=`) may bind as "not set" (the default stays) or fail as a number, depending on the binder; the plan proves which and the quickstart records it (T500).
 - `Caching` is one class for three services. Authentication does not use the five lifetimes of the API, but they are validated there too; the defaults are valid, so only an explicit wrong value in Authentication's own file would stop it.
 - An existing deployment whose `appsettings.json` still holds the old values keeps working: every old value is inside its range (FR-012). One whose file omits a key now gets the default instead of 0 (NFR-003).
 - The cache lifetime check also applies to `Development` files; no Development file sets one today.

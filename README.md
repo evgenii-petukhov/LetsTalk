@@ -153,21 +153,21 @@ The instructions below are for Windows and set up the development configuration,
 
 ### Secrets
 
-Secrets are not stored in the `appsettings.json` files. Every back-end service also reads the environment variables that start with `LetsTalk_`. The prefix is removed and `__` stands for a colon, so `LetsTalk_JwtSettings__Key` sets `JwtSettings:Key`. These values win over `appsettings.json` and over variables without the prefix. Set them for your user, then open a new terminal, because a process only sees the variables that existed when it started.
+Secrets are not stored in the `appsettings.json` files. Every back-end service also reads the environment variables that start with `LetsTalk__`. The prefix is removed and `__` stands for a colon, so `LetsTalk__JwtSettings__Key` sets `JwtSettings:Key`. These values win over `appsettings.json` and over variables without the prefix. Set them for your user, then open a new terminal, because a process only sees the variables that existed when it started.
 
 | Variable | Used for |
 | --- | --- |
-| `LetsTalk_JwtSettings__Key` | Signing key of the access tokens (Authentication service) |
-| `LetsTalk_SignPackage__Pepper` | Pepper of the package signatures |
-| `LetsTalk_MySql__Password` | Password of the MySQL user |
-| `LetsTalk_Cloudflare__ApiToken`, `LetsTalk_Cloudflare__TurnTokenId` | TURN credentials for video calls |
-| `LetsTalk_ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
-| `LetsTalk_AutoMapper__LicenseKey`, `LetsTalk_MediatR__LicenseKey` | Library licence keys |
-| `LetsTalk_FileStorage__BasePath` | Folder for local file storage |
+| `LetsTalk__JwtSettings__Key` | Signing key of the access tokens (Authentication service) |
+| `LetsTalk__SignPackage__Pepper` | Pepper of the package signatures |
+| `LetsTalk__MySql__Password` | Password of the MySQL user |
+| `LetsTalk__Cloudflare__ApiToken`, `LetsTalk__Cloudflare__TurnTokenId` | TURN credentials for video calls |
+| `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
+| `LetsTalk__AutoMapper__LicenseKey`, `LetsTalk__MediatR__LicenseKey` | Library licence keys |
+| `LetsTalk__FileStorage__BasePath` | Folder for local file storage |
 
 The AWS, email, link preview and Cosmos DB settings (`Aws__AccessKey`, `EmailService__Password`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
 
-Telemetry is off by default: `Features:Telemetry` is `None` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `Azure` (for example with `LetsTalk_Features__Telemetry=Azure`) and provide the connection string. With `Azure` and no connection string the API stops at start-up with a message that says so.
+Telemetry is off by default: `Features:Telemetry` is `None` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `Azure` (for example with `LetsTalk__Features__Telemetry=Azure`) and provide the connection string. With `Azure` and no connection string the API stops at start-up with a message that says so.
 
 On a server, add the same sections (without the prefix) to `appsettings.json` at deployment, or use prefixed environment variables.
 
@@ -184,7 +184,7 @@ On a server, add the same sections (without the prefix) to `appsettings.json` at
    - `backend/Applications/LetsTalk.Server.API/appsettings.json`
    - `backend/Persistence/EntityFramework/LetsTalk.Server.Persistence.EntityFramework.MigrationTool/appsettings.json`
 
-   The password is not stored in these files. Provide it in the `MySql:Password` setting, locally through the `LetsTalk_MySql__Password` environment variable (see [Secrets](#secrets)). Set the variable before you start the services (`RunAll.ps1`) or run `dotnet ef`, because a process only sees the variables that existed when it started. On a server, add `"MySql": { "Password": "..." }` to `appsettings.json` at deployment.
+   The password is not stored in these files. Provide it in the `MySql:Password` setting, locally through the `LetsTalk__MySql__Password` environment variable (see [Secrets](#secrets)). Set the variable before you start the services (`RunAll.ps1`) or run `dotnet ef`, because a process only sees the variables that existed when it started. On a server, add `"MySql": { "Password": "..." }` to `appsettings.json` at deployment.
 
 4. Create the database schema. Either restore a database backup, or apply the Entity Framework migrations. To apply the migrations, install the EF Core tool once and run the update from the MigrationTool folder:
    ```powershell
