@@ -7,7 +7,7 @@ namespace LetsTalk.Server.Persistence.Redis
     {
         private readonly Lazy<IConnectionMultiplexer> _lazyConnection = new(() =>
         {
-            var configurationOptions = ConfigurationOptions.Parse(configuration.GetConnectionString("Redis")!);
+            var configurationOptions = configuration.GetRedisConfigurationOptions();
             configurationOptions.AbortOnConnectFail = false;
 
             return ConnectionMultiplexer.Connect(configurationOptions);
