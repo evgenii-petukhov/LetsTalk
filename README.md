@@ -161,6 +161,7 @@ Secrets are not stored in the `appsettings.json` files. Every back-end service a
 | `LetsTalk__SignPackage__Pepper` | Pepper of the package signatures |
 | `LetsTalk__MySql__Password` | Password of the MySQL user |
 | `LetsTalk__Redis__Password` | Password of the Redis server (leave unset for a local Redis without a password) |
+| `LetsTalk__MongoDB__UserName`, `LetsTalk__MongoDB__Password` | MongoDB user (leave unset for a local MongoDB without authentication) |
 | `LetsTalk__Cloudflare__ApiToken`, `LetsTalk__Cloudflare__TurnTokenId` | TURN credentials for video calls |
 | `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
 | `LetsTalk__AutoMapper__LicenseKey`, `LetsTalk__MediatR__LicenseKey` | Library licence keys |
@@ -178,7 +179,7 @@ On a server, add the same sections (without the prefix) to `appsettings.json` at
    docker run -d --name redis -p 6379:6379 redis
    docker run -d --name kafka -p 9092:9092 apache/kafka
    ```
-   A password-protected Redis takes its password in the `Redis:Password` setting, the same way as MySQL below (`LetsTalk__Redis__Password`).
+   A password-protected Redis takes its password in the `Redis:Password` setting, the same way as MySQL below (`LetsTalk__Redis__Password`). MongoDB likewise takes the `MongoDB:UserName` and `MongoDB:Password` settings; each one that is set replaces that part of `ConnectionStrings:MongoDB`.
 
 2. Install MySQL Server and make sure it is running on `localhost:3306`.
 

@@ -13,7 +13,7 @@ public static class MongoDBRepositoryServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddSingleton<IMongoClient>(new MongoClient(configuration.GetConnectionString("MongoDB")));
+        services.AddSingleton<IMongoClient>(new MongoClient(configuration.GetMongoDBConnectionString()));
         services.AddSingleton<IKeepAliveTarget, MongoDBKeepAliveTarget>();
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();

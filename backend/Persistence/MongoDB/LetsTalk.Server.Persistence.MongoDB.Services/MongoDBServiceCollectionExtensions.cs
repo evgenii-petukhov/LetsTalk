@@ -23,7 +23,7 @@ public static class MongoDBServiceCollectionExtensions
 
         await MigrationEngineBuilder
             .Create()
-            .WithConnectionString(configuration.GetConnectionString("MongoDB")!)
+            .WithConnectionString(configuration.GetMongoDBConnectionString())
             .WithDatabase(configuration.GetValue<string>("MongoDB:DatabaseName")!)
             .WithAssembly(Assembly.GetExecutingAssembly())
             .Build()
