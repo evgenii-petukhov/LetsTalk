@@ -38,8 +38,22 @@ Non-negotiable rules that every spec, plan and task list is checked against. Der
 - Unresolved `[NEEDS CLARIFICATION]` markers block planning.
 - Implementation starts only after `spec.md`, `plan.md` and `tasks.md` are committed, in a commit of their own (with `research.md` and `quickstart.md` when they exist). A reviewer can then compare every code commit with an agreed specification.
 
+### 8. Two communication modes stay equal
+- The web app can talk to the back end in two modes: REST API + SignalR, and REST API + GraphQL (`specs/007-graphql-transport`).
+- Every new or changed REST operation is mirrored in GraphQL, and every new or changed SignalR notification in the GraphQL subscription, with the same authorization, validation and results. A spec that adds or changes one covers both modes.
+- Only these are not mirrored:
+
+| What | Stays on |
+|---|---|
+| `generate-login-code`, `email-login`, `refresh`, `logout` under `api/Authentication` | REST, in both modes |
+| `PATCH api/Message/SetLinkPreview` and `SetImagePreview` | REST (called by services and Lambdas) |
+| Picture upload and download | gRPC (FileStorage service) |
+
+- A further exception needs an amendment of this table.
+- Until spec 007 is implemented there is nothing to mirror into: a spec that changes the REST API or the notifications before then also updates the contract of spec 007.
+
 ## Governance
 - The constitution is amended by editing this file in its own commit, with the reason in the message.
 - A plan that violates a principle must list the violation and its justification in its "Constitution check" section.
 
-**Version**: 1.1.2 | **Ratified**: 2026-10-25 | **Amended**: 2026-11-13 (principle 3: naming of registration classes; earlier, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
+**Version**: 1.2.0 | **Ratified**: 2026-10-25 | **Amended**: 2026-12-04 (principle 8: GraphQL mirrors REST and SignalR; earlier, 1.1.2: naming of registration classes, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
