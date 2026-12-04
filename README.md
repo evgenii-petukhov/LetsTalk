@@ -18,11 +18,30 @@
 
 LetsTalk is a messaging app for exchanging text messages, images, and video calls.
 
+## Communication modes
+
+The platform supports two ways of bidirectional communication between the front end and the back end:
+
+| Mode | Requests (front end to back end) | Notifications (back end to front end) |
+|---|---|---|
+| REST API + SignalR | REST | SignalR |
+| REST API + GraphQL | GraphQL queries and mutations, REST for the cases below | GraphQL subscriptions |
+
+> **Status:** the REST API + GraphQL mode is specified in [specs/007-graphql-transport](specs/007-graphql-transport/spec.md) and not implemented yet.
+
+In both modes the following do not go through GraphQL:
+
+| What | Stays on |
+|---|---|
+| `generate-login-code`, `email-login`, `refresh`, `logout` under `api/Authentication` | REST |
+| `PATCH api/Message/SetLinkPreview` and `SetImagePreview` | REST (called by services and Lambdas) |
+| Picture upload and download | gRPC (File Storage service) |
+
 ## Technical stack
 
 **Back end**
 - C#, .NET 10, ASP.NET Core
-- Communication: REST, gRPC, SignalR, WebRTC (Cloudflare TURN)
+- Communication: REST, GraphQL (planned), gRPC, SignalR, WebRTC (Cloudflare TURN)
 - CQRS: MediatR
 - Databases: MySQL (Entity Framework Core), MongoDB, Azure CosmosDB, and Redis
 - Event messaging: Apache Kafka, AWS SNS/SQS (via MassTransit)
