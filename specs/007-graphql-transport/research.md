@@ -11,12 +11,13 @@ Checked 2026-12-04.
 | Deployment | No new host, port, certificate, `RunAll.ps1` entry | All of these |
 | Failure isolation | Shared: a fault in one channel can affect the other | Separate |
 | Scaling | One instance (in-memory connections, as today) | One instance each |
-| Mixed-mode users | One consumer sees every event | Two consumers must stay in step |
 
 **Chosen: A.** The service's job is "deliver this account's events to its open connections"; GraphQL is a second wire format for that job. B pays for a whole service to gain isolation that this project does not need yet.
 
 Queries and mutations go into `LetsTalk.Server.API`, next to the controllers, reusing the MediatR commands and queries. So there are two GraphQL endpoints, as there are two hosts today.
 Rejected: everything in the API (the API would also have to consume the broker); everything in Notifications (it would take on the whole domain and database); a Fusion gateway (a third service to join two small schemas).
+
+Decided later the same day: the back end serves one mode at a time (`Features:ApiMode`, spec A3). Serving both was dropped, since everything is deployed at once.
 
 ## 2. Is everything covered by GraphQL?
 

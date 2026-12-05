@@ -8,22 +8,26 @@
 - [ ] **T700** Branch `007-graphql-transport` from `master`; commit the spec files alone.
 
 ## Phase 1 - API: queries
+- [ ] **T709** Tests, then `Features:ApiMode` in `FeaturesSettings`, its validation and the API's `appsettings.json`: absent means `rest`; case ignored; an unknown value stops the service. (FR-013, D15)
 - [ ] **T710** Tests in `API.Tests`, running operations through the request executor with a mocked `IMediator`: each of the five queries sends the same query object as its controller; `messages` uses `MessagesPerPage`.
 - [ ] **T711** Tests: no account id -> `UNAUTHENTICATED` and no command sent; each exception of D5 maps to its code; no stack trace outside Development; GET is refused; introspection refused outside Development; depth limit. (FR-007 to FR-010)
+- [ ] **T715** Tests, then implement: `/graphql` is served only in GraphQL mode. (FR-014)
 - [ ] **T712** Create `API.GraphQL.Types`; add Hot Chocolate; the query type, interceptor, error filter, registration; map `/graphql` after `UseJwtMiddleware`; update `sln` and Dockerfile. Check and set `Long`, limits and introspection (research, last paragraph).
 - [ ] **T713** Test that a cookie POST from a foreign origin to `/graphql` gets 403 (AS3.2).
 - [ ] **T714** Build, tests, warnings. **Checkpoint 1.**
 
 ## Phase 2 - Subscriptions
 - [ ] **T720** Find the in-memory topic buffer size and full mode; write a test that a subscriber that does not read cannot block publishing; record the result in research.md and, if events can be dropped, tell the owner before going on.
-- [ ] **T721** Tests in `Notifications.Tests`: each of the five payloads reaches both channels; a GraphQL subscriber of account A gets A's events only, in publishing order; two subscribers of one account both get them.
+- [ ] **T721** Tests in `Notifications.Tests`: the mode picks the channel and the mapped endpoint (FR-014); each of the five payloads reaches it; a GraphQL subscriber of account A gets A's events only, in publishing order; two subscribers of one account both get them.
 - [ ] **T722** Tests for the socket interceptor: cookie with allowed origin; cookie with foreign origin; invalid token; token in connection init; nothing; Authentication service unavailable. (FR-006)
-- [ ] **T723** Implement the channel composite, subscription, interceptor, registration, `UseWebSockets`, `/graphql`; Dockerfile. `NotificationHub` and `NotificationConsumer` behaviour unchanged.
+- [ ] **T723** Add `Features:ApiMode` to `appsettings.json`; implement the GraphQL channel, subscription, interceptor, registration, `UseWebSockets`, the endpoint at `/notifications`; Dockerfile. `NotificationHub` and `NotificationConsumer` behaviour unchanged in REST mode.
+- [ ] **T725** Rename the hub path `/messagehub` to `/notifications`: `Notifications/Program.cs`, `services.notifications.url` in both environment files, the exclusion in `frontend/src/web.config` (check first whether it is still needed). Back end and app in one commit, so development keeps working. Run the `SignalrService` specs. (FR-015)
 - [ ] **T724** Build, tests, warnings. **Checkpoint 2.**
 
 ## Phase 3 - API: mutations
 - [ ] **T730** Tests: each of the eight mutations sends the same command as its controller, with the account id from the context; the three validated ones reject what the REST validators reject.
 - [ ] **T731** Implement the mutation type and inputs.
+- [ ] **T733** Tests, then implement: in GraphQL mode the 13 mirrored REST actions are removed and the 6 exceptions stay; every action is one or the other. Last, so REST is not switched off before GraphQL is complete. (FR-014, D15)
 - [ ] **T732** Build, tests, warnings. **Checkpoint 3.**
 
 ## Phase 4 - Contract files and code generation
@@ -35,7 +39,7 @@
 ## Phase 5 - Angular: requests
 - [ ] **T750** Specs for the GraphQL HTTP client: sends credentials; renews and repeats once on `UNAUTHENTICATED` and on 401; refused renewal; error code to `status`. (D12)
 - [ ] **T751** Specs for `GraphqlApiService`: 13 methods call GraphQL, session methods call REST, `null` becomes `undefined`, no method of `ApiService` is forgotten.
-- [ ] **T752** Implement; `apiMode` in the environments; the provider.
+- [ ] **T752** Specs, then implement: an unknown `apiMode` fails at start; `apiMode` in the environments (`{{apiMode}}` in `environment.prod.ts`); the provider. Check that the placeholder survives `npm run build`. (D11, FR-011)
 - [ ] **T753** `npm run test:run`, lint, build. **Checkpoint 5.**
 
 ## Phase 6 - Angular: notifications
@@ -44,6 +48,6 @@
 - [ ] **T762** `npm run test:run`, lint, build. **Checkpoint 6.**
 
 ## Phase 7 - Documents and verification
-- [ ] **T770** `CLAUDE.md`: GraphQL endpoints, mode switch, `npm run codegen`, schema export. `README.md`: remove the "not implemented yet" note and "(planned)", update the diagram, its paragraph and the services table. Constitution principle 8: remove the "until spec 007 is implemented" line (own commit), and the matching words in `CLAUDE.md`.
-- [ ] **T771** `deployment.md`: WebSockets on the notifications host for `/graphql`, release order (back end first), rollback (build the app in REST mode).
+- [ ] **T770** `CLAUDE.md`: GraphQL endpoints, mode switch (`Features:ApiMode` and `apiMode`, which must agree; NSwag needs `rest`), `npm run codegen`, schema export. `README.md`: remove the "not implemented yet" note and "(planned)", describe `Features:ApiMode`, update the diagram, its paragraph and the services table. Constitution principle 8: remove the "until spec 007 is implemented" line (own commit), and the matching words in `CLAUDE.md`.
+- [ ] **T771** `deployment.md`: WebSockets on the notifications host (`/notifications` in both modes, renamed from `/messagehub`: check the deployment script and proxy rules), the `{{apiMode}}` placeholder, the three settings that must agree, releasing back end and app together, rollback (set `rest` and build the app in REST mode).
 - [ ] **T772** Run `quickstart.md` in both modes and record the results. **Checkpoint 7.**
