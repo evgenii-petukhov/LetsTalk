@@ -82,3 +82,12 @@ Checked in phase 1 (Hot Chocolate 16.8.0):
 - Default security adds cost analysis, so the schema carries `@cost` directives; the limits are left as they are and the app's queries pass.
 - Introspection and depth are set explicitly instead of relying on the defaults.
 - The package adds global `using`s that clash with `System.IO.Path`; the API turns them off (`HotChocolateImplicitUsings`).
+
+## 6. Delivery to a slow client (T720, checked in phase 2)
+
+Hot Chocolate 16.8.0, in-memory provider:
+- A topic buffers 64 events (`SubscriptionOptions.TopicBufferCapacity`) and drops the oldest when full (`TopicBufferFullMode.DropOldest`).
+- Publishing never blocks. There is no mode that waits: the choices are `DropOldest`, `DropNewest` and `DropWrite`.
+- **Events can be dropped, silently.** A burst of 1000 published at once left 64, also for a subscriber that was reading. With a buffer of 1024 all 1000 arrived.
+- SignalR here differs: the consumer awaits each send, so a slow client delays the consumer instead of losing events.
+- Decided by the owner (2026-12-08): a buffer of 1024 events.

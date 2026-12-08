@@ -104,11 +104,14 @@ public class ShippedSettingsTests
     }
 
     [Test]
-    public void ShippedFiles_ShouldStartTheApiInRestMode()
+    public void ShippedFiles_ShouldStartInRestMode()
     {
-        var configuration = new ConfigurationBuilder().AddJsonFile(PathOf("API")).Build();
+        foreach (var file in new[] { "API", "Notifications" })
+        {
+            var configuration = new ConfigurationBuilder().AddJsonFile(PathOf(file)).Build();
 
-        configuration["Features:ApiMode"].Should().Be("rest");
+            configuration["Features:ApiMode"].Should().Be("rest", file);
+        }
     }
 
     [Test]

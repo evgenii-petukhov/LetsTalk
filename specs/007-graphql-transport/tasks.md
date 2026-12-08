@@ -17,12 +17,12 @@
 - [x] **T714** Build, tests, warnings. **Checkpoint 1.**
 
 ## Phase 2 - Subscriptions
-- [ ] **T720** Find the in-memory topic buffer size and full mode; write a test that a subscriber that does not read cannot block publishing; record the result in research.md and, if events can be dropped, tell the owner before going on.
-- [ ] **T721** Tests in `Notifications.Tests`: the mode picks the channel and the mapped endpoint (FR-014); each of the five payloads reaches it; a GraphQL subscriber of account A gets A's events only, in publishing order; two subscribers of one account both get them.
-- [ ] **T722** Tests for the socket interceptor: cookie with allowed origin; cookie with foreign origin; invalid token; token in connection init; nothing; Authentication service unavailable. (FR-006)
-- [ ] **T723** Add `Features:ApiMode` to `appsettings.json`; implement the GraphQL channel, subscription, interceptor, registration, `UseWebSockets`, the endpoint at `/notifications`. `NotificationHub` and `NotificationConsumer` behaviour unchanged in REST mode.
-- [ ] **T725** Rename the hub path `/messagehub` to `/notifications`: `Notifications/Program.cs`, `services.notifications.url` in both environment files, the exclusion in `frontend/src/web.config` (check first whether it is still needed). Back end and app in one commit, so development keeps working. Run the `SignalrService` specs. (FR-015)
-- [ ] **T724** Build, tests, warnings. **Checkpoint 2.**
+- [x] **T720** Find the in-memory topic buffer size and full mode; write a test that a subscriber that does not read cannot block publishing; record the result in research.md and, if events can be dropped, tell the owner before going on.
+- [x] **T721** Tests in `Notifications.Tests`: the mode picks the channel and the mapped endpoint (FR-014); each of the five payloads reaches it; a GraphQL subscriber of account A gets A's events only, in publishing order; two subscribers of one account both get them.
+- [x] **T722** Tests for the socket interceptor: cookie with allowed origin; cookie with foreign origin; invalid token; token in connection init; nothing; Authentication service unavailable. (FR-006)
+- [x] **T723** Add `Features:ApiMode` to `appsettings.json`; implement the GraphQL channel, subscription, interceptor, registration, `UseWebSockets`, the endpoint at `/notifications`. `NotificationHub` and `NotificationConsumer` behaviour unchanged in REST mode.
+- [x] **T725** Rename the hub path `/messagehub` to `/notifications`: `Notifications/Program.cs`, `services.notifications.url` in both environment files, the exclusion in `frontend/src/web.config` (checked: not needed, the hub is on another host, so the line is removed). Back end and app in one commit, so development keeps working. Run the `SignalrService` specs. (FR-015)
+- [x] **T724** Build, tests, warnings. **Checkpoint 2.**
 
 ## Phase 3 - API: mutations
 - [ ] **T730** Tests: each of the eight mutations sends the same command as its controller, with the account id from the context; the three validated ones reject what the REST validators reject.

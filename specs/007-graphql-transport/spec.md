@@ -38,7 +38,7 @@ The web app can be built to run in either of two modes, **REST** (REST calls and
 - **FR-001** Every operation the web app performs over REST MUST be available over GraphQL, with the same authorization, validation and results, **except** the session operations (request a login code, sign in, renew, sign out), which stay REST in both modes (assumption A1).
 - **FR-002** The callbacks that report link and image previews stay REST only (they are called by services, not by users).
 - **FR-003** Picture upload and download stay on the existing binary (gRPC) channel in both modes.
-- **FR-004** All five notification kinds MUST be delivered through one GraphQL subscription, in the order the server processed them, to the signed-in account only. A client MUST NOT be able to name the account it listens for.
+- **FR-004** All five notification kinds MUST be delivered through one GraphQL subscription, in the order the server processed them, to the signed-in account only. A client MUST NOT be able to name the account it listens for. Over GraphQL, a connection that falls behind keeps the newest 1024 waiting notifications and loses older ones (decided by the owner, 2026-12-08).
 - **FR-005** Each notification MUST be delivered through the channel of the configured mode, to all of the recipient's connections.
 - **FR-006** The live connection MUST accept the session cookie (only from allowed web app origins) or an explicit token, and MUST refuse a connection with neither or with an invalid one.
 - **FR-007** All GraphQL operations MUST require a signed-in account.

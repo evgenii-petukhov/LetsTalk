@@ -13,4 +13,4 @@ Start with `RunAll.ps1`. "GraphQL mode" means `Features:ApiMode` is `graphql` fo
 | Q7 | Restart the notifications service | The app reconnects and receives again |
 | Q8 | Sign out in one tab, then watch the socket | Connection closed, no retries |
 | Q9 | Send invalid input and open an unknown chat | Same reaction as REST mode |
-| Q10 | Switch back end and app to REST mode; repeat Q1, Q2, Q4, Q5 | Unchanged; the API's `/graphql` answers 404 and a GraphQL socket to `/notifications` is not accepted |
+| Q10 | Switch back end and app to REST mode; repeat Q1, Q2, Q4, Q5 | Unchanged; the API's `/graphql` answers 404 and a GraphQL client of `/notifications` is never acknowledged |

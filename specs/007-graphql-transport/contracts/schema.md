@@ -57,7 +57,7 @@ type Subscription {
 }
 ```
 
-A schema needs a query type, so this one has a single `Query.version: String!`, reachable only in the exported file (the endpoint accepts WebSockets only).
+A schema needs a query type, so this one has a single `Query.version: String!`, which nothing uses. The endpoint accepts WebSockets only, so it can be reached only by a signed-in connection.
 
 ## Errors
 

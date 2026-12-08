@@ -13,7 +13,7 @@ export const environment = {
             url: 'https://chatapi{{suffix}}.{{domain}}',
         },
         notifications: {
-            url: 'https://chatnotifications{{suffix}}.{{domain}}/messagehub',
+            url: 'https://chatnotifications{{suffix}}.{{domain}}/notifications',
             connectionInterval: 5000,
         },
         fileStorage: {

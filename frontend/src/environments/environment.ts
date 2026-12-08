@@ -15,7 +15,7 @@ export const environment = {
             url: 'https://127.0.0.1:5000',
         },
         notifications: {
-            url: 'https://127.0.0.1:5002/messagehub',
+            url: 'https://127.0.0.1:5002/notifications',
             connectionInterval: 5000,
         },
         fileStorage: {
