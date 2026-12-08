@@ -2,6 +2,7 @@
 using LetsTalk.Server.Models.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
@@ -11,6 +12,7 @@ public class AccountController(
 {
     private readonly IMediator _mediator = mediator;
 
+    [MirroredInGraphQL]
     [HttpGet]
     public async Task<ActionResult<List<AccountDto>>> GetAsync(CancellationToken cancellationToken)
     {

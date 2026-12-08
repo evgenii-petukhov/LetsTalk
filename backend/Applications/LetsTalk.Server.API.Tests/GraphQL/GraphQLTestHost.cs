@@ -1,11 +1,15 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LetsTalk.Server.API.Controllers;
+using LetsTalk.Server.API.Core.MappingProfiles;
 using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Middleware;
 using LetsTalk.Server.Authentication.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.SignPackage.Abstractions;
+using LetsTalk.Server.SignPackage.Models;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -27,6 +31,7 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
     public const string Token = "valid-token";
     public const string AllowedOrigin = "https://app.example.com";
     public const int MessagesPerPage = 7;
+    public const string ValidSignature = "valid-signature";
 
     private readonly WebApplication _app;
 
@@ -40,6 +45,8 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
     public Mock<IMediator> Mediator { get; }
 
     public HttpClient Client { get; }
+
+    public IServiceProvider Services => _app.Services;
 
     public static async Task<GraphQLTestHost> StartAsync(string? environment = null, string? apiMode = "graphql")
     {
@@ -60,6 +67,13 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
 
         builder.Services.AddSingleton(mediator.Object);
         builder.Services.AddSingleton(authenticationClient.Object);
+        var signPackageService = new Mock<ISignPackageService>();
+        signPackageService
+            .Setup(x => x.Validate(It.IsAny<ISignable>()))
+            .Returns((ISignable signable) => signable.Signature == ValidSignature);
+        builder.Services.AddSingleton(signPackageService.Object);
+        builder.Services.AddAutoMapper(_ => { }, typeof(MessageProfile).Assembly);
+        builder.Services.AddControllers().AddApplicationPart(typeof(ApiController).Assembly);
         builder.Services.AddCredentialedCors(builder.Configuration);
         builder.Services.Configure<AuthCookieSettings>(_ => { });
         builder.Services.Configure<MessagingSettings>(x => x.MessagesPerPage = MessagesPerPage);
@@ -69,6 +83,7 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
         app.UseCustomExceptionHandling();
         app.UseRouting();
         app.UseJwtMiddleware();
+        app.MapControllers();
         app.MapGraphQLApi();
         await app.StartAsync();
 
@@ -79,9 +94,17 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
     public Task<GraphQLResponse> ExecuteAsync(string query) => ExecuteAsync(query, request =>
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token));
 
-    public async Task<GraphQLResponse> ExecuteAsync(string query, Action<HttpRequestMessage> configure)
+    public Task<GraphQLResponse> ExecuteAsync(string query, Action<HttpRequestMessage> configure) =>
+        PostAsync(new { query }, configure);
+
+    /// <summary>Posts one operation and its variables with a valid token in the header.</summary>
+    public Task<GraphQLResponse> ExecuteAsync(string query, object variables) =>
+        PostAsync(new { query, variables }, request =>
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token));
+
+    private async Task<GraphQLResponse> PostAsync(object payload, Action<HttpRequestMessage> configure)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, Path) { Content = JsonContent.Create(new { query }) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, Path) { Content = JsonContent.Create(payload) };
         configure(request);
         using var response = await Client.SendAsync(request);
         var body = await response.Content.ReadAsStringAsync();

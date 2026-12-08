@@ -1,11 +1,13 @@
 using HotChocolate.AspNetCore;
 using LetsTalk.Server.API.GraphQL.Types;
 using LetsTalk.Server.Configuration.Validation;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LetsTalk.Server.API.GraphQL;
 
 /// <summary>
-/// The GraphQL endpoint of the API, present only in GraphQL mode (spec 007, FR-014).
+/// The GraphQL endpoint of the API, present only in GraphQL mode, where it replaces the REST actions it mirrors
+/// (spec 007, FR-014).
 /// </summary>
 public static class GraphQLServiceCollectionExtensions
 {
@@ -22,16 +24,22 @@ public static class GraphQLServiceCollectionExtensions
             return services;
         }
 
+        services.Configure<MvcOptions>(options => options.Conventions.Add(new RemoveMirroredActionsConvention()));
+
         services.AddGraphQLServer()
             .AddQueryType<Query>()
+            .AddMutationType<Mutation>()
+            .AddInputTypes()
             .AddType<AccountType>()
             .AddType<CallSettingsType>()
+            .AddType<ChatReferenceType>()
             .AddType<ChatType>()
             .AddType<ImageType>()
             .AddType<ImagePreviewType>()
             .AddType<LinkPreviewType>()
             .AddType<MessageType>()
             .AddType<ProfileType>()
+            .AddType<StartOutgoingCallResultType>()
             .AddHttpRequestInterceptor<AuthenticatedRequestInterceptor>()
             .AddApplicationService<ILoggerFactory>()
             .AddErrorFilter(provider => new ExceptionErrorFilter(

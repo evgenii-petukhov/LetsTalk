@@ -45,7 +45,7 @@ type Mutation {
 }
 ```
 
-Inputs mirror the REST request models. `created` and `lastMessageDate` are `Long`.
+Inputs mirror the REST request models: strings and objects are optional, so the REST validators decide; numbers and booleans must be sent. `RtcErrorType` keeps its REST spelling (`NotSet`, `Connection`, `IceServer`, `Media`). `created` and `lastMessageDate` are `Long`.
 
 ## Notifications schema
 

@@ -25,10 +25,10 @@
 - [x] **T724** Build, tests, warnings. **Checkpoint 2.**
 
 ## Phase 3 - API: mutations
-- [ ] **T730** Tests: each of the eight mutations sends the same command as its controller, with the account id from the context; the three validated ones reject what the REST validators reject.
-- [ ] **T731** Implement the mutation type and inputs.
-- [ ] **T733** Tests, then implement: in GraphQL mode the 13 mirrored REST actions are removed and the 6 exceptions stay; every action is one or the other. Last, so REST is not switched off before GraphQL is complete. (FR-014, D15)
-- [ ] **T732** Build, tests, warnings. **Checkpoint 3.**
+- [x] **T730** Tests: each of the eight mutations sends the same command as its controller, with the account id from the context; the three validated ones reject what the REST validators reject.
+- [x] **T731** Implement the mutation type and inputs.
+- [x] **T733** Tests, then implement: in GraphQL mode the 13 mirrored REST actions are removed and the 6 exceptions stay; every action is one or the other. Last, so REST is not switched off before GraphQL is complete. (FR-014, D15)
+- [x] **T732** Build, tests, warnings. **Checkpoint 3.**
 
 ## Phase 4 - Contract files and code generation
 - [ ] **T740** Snapshot tests: each host's schema equals its file in `schemas/`.

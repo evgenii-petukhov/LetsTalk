@@ -10,6 +10,7 @@ using LetsTalk.Server.Exceptions;
 using LetsTalk.Server.SignPackage.Abstractions;
 using LetsTalk.Server.API.Validation;
 using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
@@ -25,6 +26,7 @@ public class MessageController(
     private readonly ISignPackageService _signPackageService = signPackageService;
     private readonly MessagingSettings _messagingSettings = messagingSettings.Value;
 
+    [MirroredInGraphQL]
     [HttpGet("{chatId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -39,6 +41,7 @@ public class MessageController(
         return Ok(messageDtos);
     }
 
+    [MirroredInGraphQL]
     [HttpPost]
     public async Task<ActionResult<MessageDto>> PostAsync(
         CreateMessageRequest request,
@@ -58,6 +61,7 @@ public class MessageController(
         return Ok(response.Dto);
     }
 
+    [MirroredInGraphQL]
     [HttpPatch("MarkAsRead")]
     public async Task<ActionResult> MarkAsReadAsync(
         string chatId,

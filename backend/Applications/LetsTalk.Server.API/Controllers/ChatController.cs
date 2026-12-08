@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using LetsTalk.Server.API.Validation;
 using LetsTalk.Server.Exceptions;
 using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
@@ -15,6 +16,7 @@ public class ChatController(
 {
     private readonly IMediator _mediator = mediator;
 
+    [MirroredInGraphQL]
     [HttpGet]
     public async Task<ActionResult<List<ChatDto>>> GetAsync(CancellationToken cancellationToken)
     {
@@ -24,6 +26,7 @@ public class ChatController(
         return Ok(result);
     }
 
+    [MirroredInGraphQL]
     [HttpPost]
     public async Task<ActionResult<ChatDtoBase>> PostAsync(CreateIndividualChatRequest request, CancellationToken cancellationToken)
     {

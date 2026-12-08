@@ -8,6 +8,7 @@ using LetsTalk.Server.SignPackage.Abstractions;
 using LetsTalk.Server.Exceptions;
 using LetsTalk.Server.API.Validation;
 using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
@@ -21,6 +22,7 @@ public class ProfileController(
     private readonly IMapper _mapper = mapper;
     private readonly ISignPackageService _signPackageService = signPackageService;
 
+    [MirroredInGraphQL]
     [HttpGet]
     public async Task<ActionResult<ProfileDto>> GetProfileAsync(CancellationToken cancellationToken)
     {
@@ -30,6 +32,7 @@ public class ProfileController(
         return Ok(result);
     }
 
+    [MirroredInGraphQL]
     [HttpPut]
     public async Task<ActionResult<ProfileDto>> PutAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
     {
