@@ -31,10 +31,10 @@
 - [x] **T732** Build, tests, warnings. **Checkpoint 3.**
 
 ## Phase 4 - Contract files and code generation
-- [ ] **T740** Snapshot tests: each host's schema equals its file in `schemas/`.
-- [ ] **T741** Add the schema export command to both hosts; export; confirm `RunAll.ps1` start is unaffected.
-- [ ] **T742** `FE`: install GraphQL Code Generator, write the operation documents, `codegen.ts`, `npm run codegen`; exclude generated files from lint; `Long` is `number`.
-- [ ] **T743** Tests, `npm run build`. **Checkpoint 4.**
+- [x] **T740** Snapshot tests: each host's schema equals its file in `schemas/`.
+- [x] **T741** Add the schema export command to both hosts; export; confirm `RunAll.ps1` start is unaffected.
+- [x] **T742** `FE`: install GraphQL Code Generator, write the operation documents, `codegen.ts`, `npm run codegen`; exclude generated files from lint; `Long` is `number`.
+- [x] **T743** Tests, `npm run build`. **Checkpoint 4.**
 
 ## Phase 5 - Angular: requests
 - [ ] **T750** Specs for the GraphQL HTTP client: sends credentials; renews and repeats once on `UNAUTHENTICATED` and on 401; refused renewal; error code to `status`. (D12)

@@ -4,3 +4,4 @@ coverage
 package-lock.json
 src/app/api-client
 src/app/protos
+src/app/graphql/generated

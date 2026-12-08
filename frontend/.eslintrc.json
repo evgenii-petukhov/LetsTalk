@@ -4,7 +4,8 @@
         "projects/**/*",
         "src/app/protos",
         "src/environments",
-        "src/app/api-client"
+        "src/app/api-client",
+        "src/app/graphql/generated"
     ],
     "overrides": [
         {

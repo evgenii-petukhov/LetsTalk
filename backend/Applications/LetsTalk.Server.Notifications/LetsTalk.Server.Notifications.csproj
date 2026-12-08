@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.0" />
     <PackageReference Include="MassTransit" Version="8.5.10" />
     <PackageReference Include="MassTransit.AmazonSQS" Version="8.5.10" />
     <PackageReference Include="MassTransit.Kafka" Version="8.5.10" />

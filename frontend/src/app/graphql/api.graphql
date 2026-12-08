@@ -1,0 +1,100 @@
+# The operations of the API (spec 007). One root field per mutation.
+
+fragment ProfileFields on Profile {
+    id
+    photoUrl
+    firstName
+    lastName
+    email
+    image {
+        ...ImageFields
+    }
+}
+
+query Accounts {
+    accounts {
+        id
+        accountTypeId
+        photoUrl
+        firstName
+        lastName
+        image {
+            ...ImageFields
+        }
+    }
+}
+
+query Chats {
+    chats {
+        id
+        accountTypeId
+        photoUrl
+        chatName
+        unreadCount
+        lastMessageDate
+        lastMessageId
+        image {
+            ...ImageFields
+        }
+        isIndividual
+        accountIds
+    }
+}
+
+query Messages($chatId: String!, $page: Int!) {
+    messages(chatId: $chatId, page: $page) {
+        ...MessageFields
+    }
+}
+
+query Profile {
+    profile {
+        ...ProfileFields
+    }
+}
+
+query CallSettings {
+    callSettings {
+        iceServerConfiguration
+    }
+}
+
+mutation CreateIndividualChat($input: CreateIndividualChatInput!) {
+    createIndividualChat(input: $input) {
+        id
+    }
+}
+
+mutation SendMessage($input: SendMessageInput!) {
+    sendMessage(input: $input) {
+        ...MessageFields
+    }
+}
+
+mutation MarkAsRead($chatId: String!, $messageId: String!) {
+    markAsRead(chatId: $chatId, messageId: $messageId)
+}
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+    updateProfile(input: $input) {
+        ...ProfileFields
+    }
+}
+
+mutation StartOutgoingCall($input: StartOutgoingCallInput!) {
+    startOutgoingCall(input: $input) {
+        callId
+    }
+}
+
+mutation HandleIncomingCall($input: HandleIncomingCallInput!) {
+    handleIncomingCall(input: $input)
+}
+
+mutation LogConnectionEstablished($input: LogConnectionEstablishedInput!) {
+    logConnectionEstablished(input: $input)
+}
+
+mutation LogRtcError($input: LogRtcErrorInput!) {
+    logRtcError(input: $input)
+}

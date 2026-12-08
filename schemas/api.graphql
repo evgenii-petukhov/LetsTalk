@@ -1,0 +1,196 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  accounts: [Account!]! @cost(weight: "10")
+  chats: [Chat!]! @cost(weight: "10")
+  messages(chatId: String!, page: Int! = 0): [Message!]! @cost(weight: "10")
+  profile: Profile! @cost(weight: "10")
+  callSettings: CallSettings! @cost(weight: "10")
+}
+
+type Mutation {
+  createIndividualChat(input: CreateIndividualChatInput!): ChatReference!
+    @cost(weight: "10")
+  sendMessage(input: SendMessageInput!): Message! @cost(weight: "10")
+  markAsRead(chatId: String!, messageId: String!): Boolean! @cost(weight: "10")
+  updateProfile(input: UpdateProfileInput!): Profile! @cost(weight: "10")
+  startOutgoingCall(input: StartOutgoingCallInput!): StartOutgoingCallResult!
+    @cost(weight: "10")
+  handleIncomingCall(input: HandleIncomingCallInput!): Boolean!
+    @cost(weight: "10")
+  logConnectionEstablished(input: LogConnectionEstablishedInput!): Boolean!
+    @cost(weight: "10")
+  logRtcError(input: LogRtcErrorInput!): Boolean! @cost(weight: "10")
+}
+
+type Account {
+  id: String
+  accountTypeId: Int!
+  photoUrl: String
+  firstName: String
+  lastName: String
+  image: Image
+}
+
+type CallSettings {
+  iceServerConfiguration: String
+}
+
+type Chat {
+  accountTypeId: Int!
+  photoUrl: String
+  chatName: String
+  unreadCount: Int!
+  lastMessageDate: Long!
+  lastMessageId: String
+  image: Image
+  isIndividual: Boolean!
+  accountIds: [String!]
+  id: String
+}
+
+type ChatReference {
+  id: String
+}
+
+type Image {
+  id: String
+  fileStorageTypeId: Int!
+}
+
+type ImagePreview {
+  messageId: String
+  id: String
+  chatId: String
+  width: Int
+  height: Int
+  fileStorageTypeId: Int!
+}
+
+type LinkPreview {
+  messageId: String
+  chatId: String
+  title: String
+  imageUrl: String
+  url: String
+}
+
+type Message {
+  id: String
+  text: String
+  textHtml: String
+  chatId: String
+  isMine: Boolean
+  created: Long!
+  linkPreview: LinkPreview
+  image: Image
+  imagePreview: ImagePreview
+  emojisOnly: Boolean!
+  emojiCount: Int!
+}
+
+type Profile {
+  id: String
+  photoUrl: String
+  firstName: String
+  lastName: String
+  email: String
+  image: Image
+}
+
+type StartOutgoingCallResult {
+  callId: String!
+}
+
+input ConnectionDiagnosticsInput {
+  connectionState: String
+  localCandidateTypes: String
+  remoteCandidateTypes: String
+  browser: String
+  platform: String
+}
+
+input CreateIndividualChatInput {
+  accountId: String
+}
+
+input HandleIncomingCallInput {
+  callId: String
+  chatId: String
+  answer: String
+  connectionDiagnostics: ConnectionDiagnosticsInput
+  iceGatheringElapsedMs: Int!
+  iceGatheringCollectedAll: Boolean!
+}
+
+input ImageInput {
+  id: String
+  width: Int!
+  height: Int!
+  imageFormat: Int!
+  fileStorageTypeId: Int!
+  signature: String
+}
+
+input LogConnectionEstablishedInput {
+  callId: String
+  chatId: String
+  connectionDiagnostics: ConnectionDiagnosticsInput
+}
+
+input LogRtcErrorInput {
+  callId: String
+  chatId: String
+  connectionDiagnostics: ConnectionDiagnosticsInput
+  errorType: RtcErrorType!
+  error: String
+  errorMessage: String
+  stackTrace: String
+}
+
+input SendMessageInput {
+  text: String
+  chatId: String
+  image: ImageInput
+}
+
+input StartOutgoingCallInput {
+  callId: String
+  chatId: String
+  offer: String
+  connectionDiagnostics: ConnectionDiagnosticsInput
+  iceGatheringElapsedMs: Int!
+  iceGatheringCollectedAll: Boolean!
+}
+
+input UpdateProfileInput {
+  firstName: String
+  lastName: String
+  image: ImageInput
+}
+
+enum RtcErrorType {
+  NotSet
+  Connection
+  IceServer
+  Media
+}
+
+"The `Long` scalar type represents a signed 64-bit integer."
+scalar Long
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/long.html")
+
+"The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
+directive @cost(
+  "The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc."
+  weight: String!
+) on
+  | SCALAR
+  | OBJECT
+  | FIELD_DEFINITION
+  | ARGUMENT_DEFINITION
+  | ENUM
+  | INPUT_FIELD_DEFINITION
