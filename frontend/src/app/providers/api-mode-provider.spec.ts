@@ -5,15 +5,25 @@ import { environment } from '../../environments/environment';
 import { ApiClient } from '../api-client/api-client';
 import { ApiService } from '../services/api.service';
 import { GraphqlApiService } from '../services/graphql-api.service';
+import { GraphqlNotificationsService } from '../services/graphql-notifications.service';
+import { NotificationsTransport } from '../services/notifications-transport';
+import { SignalrService } from '../services/signalr.service';
 import { provideApiMode } from './api-mode-provider';
 
 describe('provideApiMode', () => {
+    const signalrService = {};
+    const graphqlNotificationsService = {};
     const configure = (mode: string) =>
         TestBed.configureTestingModule({
             providers: [
                 provideHttpClient(),
                 { provide: ApiClient, useValue: {} },
                 provideApiMode(mode),
+                { provide: SignalrService, useValue: signalrService },
+                {
+                    provide: GraphqlNotificationsService,
+                    useValue: graphqlNotificationsService,
+                },
             ],
         });
 
@@ -34,6 +44,15 @@ describe('provideApiMode', () => {
         configure('graphql');
 
         expect(TestBed.inject(ApiService)).toBeInstanceOf(GraphqlApiService);
+    });
+
+    it.each([
+        ['rest', signalrService],
+        ['graphql', graphqlNotificationsService],
+    ])('should receive notifications the %s way', (mode, transport) => {
+        configure(mode);
+
+        expect(TestBed.inject(NotificationsTransport)).toBe(transport);
     });
 
     it.each(['', 'both', 'GraphQL', '{{apiMode}}', undefined])(

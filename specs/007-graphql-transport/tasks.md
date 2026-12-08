@@ -43,9 +43,9 @@
 - [x] **T753** `npm run test:run`, lint, build. **Checkpoint 5.**
 
 ## Phase 6 - Angular: notifications
-- [ ] **T760** Specs for `GraphqlNotificationsService`: each `__typename` reaches its handler; reconnect and renewal as D13; stops on session loss; `init` twice connects once.
-- [ ] **T761** Add `graphql-ws`; `NotificationsTransport`; implement; `SignalrService` implements the abstraction; provider.
-- [ ] **T762** `npm run test:run`, lint, build. **Checkpoint 6.**
+- [x] **T760** Specs for `GraphqlNotificationsService`: each `__typename` reaches its handler; reconnect and renewal as D13; stops on session loss; `init` twice connects once.
+- [x] **T761** Add `graphql-ws`; `NotificationsTransport`; implement; `SignalrService` implements the abstraction; provider.
+- [x] **T762** `npm run test:run`, lint, build. **Checkpoint 6.**
 
 ## Phase 7 - Documents and verification
 - [ ] **T770** `CLAUDE.md`: GraphQL endpoints, mode switch (`Features:ApiMode` and `apiMode`, which must agree; NSwag needs `rest`), `npm run codegen`, schema export. `README.md`: remove the "not implemented yet" note and "(planned)", describe `Features:ApiMode`, update the diagram, its paragraph and the services table. Constitution principle 8: remove the "until spec 007 is implemented" line (own commit), and the matching words in `CLAUDE.md`.

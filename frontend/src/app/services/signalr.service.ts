@@ -14,6 +14,7 @@ import { ConstantRetryPolicy } from './constant-retry-policy';
 import { SessionService } from './session.service';
 import { IncomingCall } from '../models/incoming-call';
 import { EstablishConnection } from '../models/establish-connection';
+import { NotificationsTransport } from './notifications-transport';
 
 type TypeDtoMap = {
     MessageDto: IMessageDto;
@@ -29,7 +30,7 @@ type TypeDto = TypeDtoMap[TypeNames];
 @Injectable({
     providedIn: 'root',
 })
-export class SignalrService {
+export class SignalrService implements NotificationsTransport {
     private readonly sessionService = inject(SessionService);
     // The handshake carries the access cookie. Before the first reconnect attempt renew it if it may have expired.
     // A refused attempt shows that the guess was wrong or that the server is down: ask the server about the
