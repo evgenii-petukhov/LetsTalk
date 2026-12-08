@@ -26,6 +26,7 @@ import { SidebarModule } from './components/sidebar/sidebar.module';
 import { SignInModule } from './components/sign-in/sign-in.module';
 import { ChatModule } from './components/chat/chat.module';
 import { TokenStorageService } from './services/token-storage.service';
+import { provideApiMode } from './providers/api-mode-provider';
 
 @NgModule({
     declarations: [
@@ -55,6 +56,7 @@ import { TokenStorageService } from './services/token-storage.service';
         authInterceptorProvider,
         httpLogInterceptorProvider,
         apiClientProvider,
+        provideApiMode(environment.apiMode),
         provideHttpClient(withInterceptorsFromDi()),
         {
             provide: API_BASE_URL,

@@ -9,11 +9,14 @@ import { Observable, catchError, from, switchMap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SessionService } from '../services/session.service';
 
-// A 401 from these calls is their own answer (an unknown refresh token, a wrong code), not an expired access token
-const OWN_AUTHENTICATION_URLS = [
+// The 401 of these calls is not renewed here:
+// - for the session calls it is their own answer (an unknown refresh token, a wrong code), not an expired access token
+// - GraphQL requests are renewed by GraphqlHttpClientService, which also reads the refusal from the response body
+const NOT_RENEWED_URLS = [
     `${environment.services.api.url}/api/Authentication/refresh`,
     `${environment.services.api.url}/api/Authentication/email-login`,
     `${environment.services.api.url}/api/Authentication/logout`,
+    `${environment.services.api.url}/graphql`,
 ];
 
 @Injectable()
@@ -42,7 +45,7 @@ export class AuthInterceptor implements HttpInterceptor {
     private canBeRenewed<T>(request: HttpRequest<T>): boolean {
         return (
             request.url.startsWith(environment.services.api.url) &&
-            !OWN_AUTHENTICATION_URLS.some((url) => request.url.startsWith(url))
+            !NOT_RENEWED_URLS.some((url) => request.url.startsWith(url))
         );
     }
 

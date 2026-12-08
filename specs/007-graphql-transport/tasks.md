@@ -37,10 +37,10 @@
 - [x] **T743** Tests, `npm run build`. **Checkpoint 4.**
 
 ## Phase 5 - Angular: requests
-- [ ] **T750** Specs for the GraphQL HTTP client: sends credentials; renews and repeats once on `UNAUTHENTICATED` and on 401; refused renewal; error code to `status`. (D12)
-- [ ] **T751** Specs for `GraphqlApiService`: 13 methods call GraphQL, session methods call REST, `null` becomes `undefined`, no method of `ApiService` is forgotten.
-- [ ] **T752** Specs, then implement: an unknown `apiMode` fails at start; `apiMode` in the environments (`{{apiMode}}` in `environment.prod.ts`); the provider. Check that the placeholder survives `npm run build`. (D11, FR-011)
-- [ ] **T753** `npm run test:run`, lint, build. **Checkpoint 5.**
+- [x] **T750** Specs for the GraphQL HTTP client: sends credentials; renews and repeats once on `UNAUTHENTICATED` and on 401; refused renewal; error code to `status`. (D12)
+- [x] **T751** Specs for `GraphqlApiService`: 13 methods call GraphQL, session methods call REST, `null` becomes `undefined`, no method of `ApiService` is forgotten.
+- [x] **T752** Specs, then implement: an unknown `apiMode` fails at start; `apiMode` in the environments (`{{apiMode}}` in `environment.prod.ts`); the provider. Check that the placeholder survives `npm run build`. (D11, FR-011)
+- [x] **T753** `npm run test:run`, lint, build. **Checkpoint 5.**
 
 ## Phase 6 - Angular: notifications
 - [ ] **T760** Specs for `GraphqlNotificationsService`: each `__typename` reaches its handler; reconnect and renewal as D13; stops on session loss; `init` twice connects once.

@@ -140,6 +140,20 @@ describe('AuthInterceptor', () => {
         },
     );
 
+    it('should leave the renewal of a GraphQL request to the GraphQL client', () => {
+        const url = `${environment.services.api.url}/graphql`;
+        const onError = vi.fn();
+        http.post(url, null).subscribe({ error: onError });
+
+        const request = httpTesting.expectOne(url);
+        expect(request.request.withCredentials).toBe(true);
+        request.flush(null, unauthorized);
+
+        expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
+        expect(sessionService.renew).not.toHaveBeenCalled();
+        httpTesting.verify();
+    });
+
     it('should not renew for a 401 from another origin', () => {
         const onError = vi.fn();
         http.get(otherUrl).subscribe({ error: onError });
