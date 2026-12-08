@@ -20,6 +20,14 @@ public static class SettingsRules
             : $"{key} must be between {min} and {max}, but is {value}.";
     }
 
+    /// <summary>For a mode with a fixed set of values, read without regard to case.</summary>
+    public static string? OneOf(string key, string? value, params string[] allowed)
+    {
+        return allowed.Contains(value, StringComparer.OrdinalIgnoreCase)
+            ? null
+            : $"{key} must be one of {string.Join(", ", allowed)}, but is '{value}'.";
+    }
+
     /// <summary>For required values, such as secrets. The message does not contain the value.</summary>
     public static string? NotEmpty(string key, string? value)
     {

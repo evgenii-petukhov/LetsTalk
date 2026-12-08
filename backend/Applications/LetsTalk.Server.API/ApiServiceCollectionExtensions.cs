@@ -3,6 +3,7 @@ using LetsTalk.Server.Configuration;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Configuration.Validation;
 using LetsTalk.Server.API.Core;
+using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.Cors;
 using LetsTalk.Server.KeepAlive;
 using LetsTalk.Server.Logging;
@@ -16,7 +17,8 @@ public static class ApiServiceCollectionExtensions
 {
     public static async Task<IServiceCollection> AddApiServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        bool isDevelopment = false)
     {
         await services.AddCoreServices(configuration);
         services.AddLoggingServices();
@@ -41,7 +43,8 @@ public static class ApiServiceCollectionExtensions
         services.AddValidatedSettings<MessagingSettings, MessagingSettingsValidator>(configuration, MessagingSettingsValidator.Section);
         services.AddValidatedSettings<SecuritySettings, SecuritySettingsValidator>(configuration, SecuritySettingsValidator.Section);
         services.AddAuthCookieSettings(configuration);
-        services.Configure<FeaturesSettings>(configuration.GetSection("Features"));
+        services.AddValidatedSettings<FeaturesSettings, FeaturesSettingsValidator>(configuration, FeaturesSettingsValidator.Section);
+        services.AddGraphQLApi(configuration, isDevelopment);
 
         return services;
     }

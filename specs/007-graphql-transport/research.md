@@ -76,3 +76,9 @@ The app already keeps its state in NgRx, so Apollo's cache would be a second sto
 - [GraphQL Codegen update, April 2026](https://the-guild.dev/graphql/hive/blog/graphql-codegen-client-v6-202604)
 
 Not confirmed by the pages read, to be checked while implementing: the subscription buffer default, the `Long` JSON form, and version 16's default limits and introspection rules.
+
+Checked in phase 1 (Hot Chocolate 16.8.0):
+- `Long` is a JSON number.
+- Default security adds cost analysis, so the schema carries `@cost` directives; the limits are left as they are and the app's queries pass.
+- Introspection and depth are set explicitly instead of relying on the defaults.
+- The package adds global `using`s that clash with `System.IO.Path`; the API turns them off (`HotChocolateImplicitUsings`).

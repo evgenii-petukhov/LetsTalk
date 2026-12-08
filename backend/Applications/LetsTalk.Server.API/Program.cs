@@ -1,5 +1,6 @@
 using LetsTalk.Server.Configuration;
 using LetsTalk.Server.API;
+using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Middleware;
 using LetsTalk.Server.Telemetry.AgnosticServices;
 using Serilog;
@@ -12,7 +13,7 @@ builder.Configuration
     .AddJsonFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"appsettings.{builder.Environment.EnvironmentName}.json"), optional: true)
     .AddLetsTalkEnvironmentVariables();
 
-await builder.Services.AddApiServices(builder.Configuration);
+await builder.Services.AddApiServices(builder.Configuration, builder.Environment.IsDevelopment());
 
 builder.Host.UseSerilog((context, loggerConfig) =>
 {
@@ -42,6 +43,7 @@ app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 
 app.MapControllers();
+app.MapGraphQLApi();
 
 app.UseTelemetryFlush(builder.Configuration);
 

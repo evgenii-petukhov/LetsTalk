@@ -104,6 +104,14 @@ public class ShippedSettingsTests
     }
 
     [Test]
+    public void ShippedFiles_ShouldStartTheApiInRestMode()
+    {
+        var configuration = new ConfigurationBuilder().AddJsonFile(PathOf("API")).Build();
+
+        configuration["Features:ApiMode"].Should().Be("rest");
+    }
+
+    [Test]
     public void ShippedFiles_ShouldNotListASecret()
     {
         Keys("Authentication", "JwtSettings").Should().NotContain("Key");
