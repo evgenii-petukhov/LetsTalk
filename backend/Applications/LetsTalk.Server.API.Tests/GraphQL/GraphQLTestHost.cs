@@ -49,7 +49,11 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
 
     public IServiceProvider Services => _app.Services;
 
-    public static async Task<GraphQLTestHost> StartAsync(string? environment = null, string? apiMode = "graphql")
+    /// <param name="configureServices">Replaces registrations after the defaults, for example an operation.</param>
+    public static async Task<GraphQLTestHost> StartAsync(
+        string? environment = null,
+        string? apiMode = "graphql",
+        Action<IServiceCollection>? configureServices = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -81,6 +85,7 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
         builder.Services.Configure<AuthCookieSettings>(_ => { });
         builder.Services.Configure<MessagingSettings>(x => x.MessagesPerPage = MessagesPerPage);
         builder.Services.AddGraphQLApi(builder.Configuration, builder.Environment.IsDevelopment());
+        configureServices?.Invoke(builder.Services);
 
         var app = builder.Build();
         app.UseCustomExceptionHandling();
