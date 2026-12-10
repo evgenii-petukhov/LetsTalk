@@ -20,7 +20,6 @@
 
   <ItemGroup>
     <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
-    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.0" />
     <PackageReference Include="MassTransit" Version="8.5.10" />
     <PackageReference Include="MassTransit.AmazonSQS" Version="8.5.10" />
     <PackageReference Include="MassTransit.Kafka" Version="8.5.10" />
@@ -39,7 +38,8 @@
     <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Cors\LetsTalk.Server.Cors.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\LetsTalk.Server.Logging\LetsTalk.Server.Logging.csproj" />
     <ProjectReference Include="..\..\Models\LetsTalk.Server.Models.Kafka\LetsTalk.Server.Models.Kafka.csproj" />
-    <ProjectReference Include="..\..\API\LetsTalk.Server.API.GraphQL.Types\LetsTalk.Server.API.GraphQL.Types.csproj" />
+    <ProjectReference Include="..\..\API\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj" />
+    <ProjectReference Include="..\..\API\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
   </ItemGroup>
 
 </Project>

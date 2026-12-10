@@ -1,6 +1,7 @@
 using HotChocolate;
 using HotChocolate.AspNetCore;
 using HotChocolate.Execution;
+using LetsTalk.Server.GraphQL.Types.API;
 
 namespace LetsTalk.Server.API.GraphQL;
 

@@ -1,28 +1,22 @@
-﻿using LetsTalk.Server.API.Models.Chat;
-using LetsTalk.Server.API.Core.Features.Chat.Queries.GetChats;
+﻿using LetsTalk.Server.API.Attributes;
+using LetsTalk.Server.API.Models.Chat;
+using LetsTalk.Server.API.Operations.Abstractions;
 using LetsTalk.Server.Models.Dtos;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using LetsTalk.Server.API.Validation;
-using LetsTalk.Server.Exceptions;
-using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
 [Route("api/[controller]")]
 public class ChatController(
-    IMediator mediator) : ApiController
+    IChatOperations chatOperations) : ApiController
 {
-    private readonly IMediator _mediator = mediator;
+    private readonly IChatOperations _chatOperations = chatOperations;
 
     [MirroredInGraphQL]
     [HttpGet]
     public async Task<ActionResult<List<ChatDto>>> GetAsync(CancellationToken cancellationToken)
     {
-        var accountId = GetAccountId();
-        var query = new GetChatsQuery(accountId);
-        var result = await _mediator.Send(query, cancellationToken);
+        var result = await _chatOperations.GetChatsAsync(GetAccountId(), cancellationToken);
         return Ok(result);
     }
 
@@ -30,16 +24,7 @@ public class ChatController(
     [HttpPost]
     public async Task<ActionResult<ChatDtoBase>> PostAsync(CreateIndividualChatRequest request, CancellationToken cancellationToken)
     {
-        var validator = new CreateIndividualChatRequestValidator();
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new BadRequestException("Invalid request", validationResult);
-        }
-
-        var cmd = new CreateIndividualChatCommand(GetAccountId(), request.AccountId!);
-        var response = await _mediator.Send(cmd, cancellationToken);
-        return Ok(response.Dto);
+        var result = await _chatOperations.CreateIndividualChatAsync(GetAccountId(), request, cancellationToken);
+        return Ok(result);
     }
 }

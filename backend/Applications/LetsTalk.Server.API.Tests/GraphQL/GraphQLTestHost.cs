@@ -5,6 +5,7 @@ using LetsTalk.Server.API.Controllers;
 using LetsTalk.Server.API.Core.MappingProfiles;
 using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Middleware;
+using LetsTalk.Server.API.Operations;
 using LetsTalk.Server.Authentication.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
@@ -72,6 +73,8 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
             .Setup(x => x.Validate(It.IsAny<ISignable>()))
             .Returns((ISignable signable) => signable.Signature == ValidSignature);
         builder.Services.AddSingleton(signPackageService.Object);
+        // The real operations, so these tests also check that GraphQL sends the commands REST sends
+        builder.Services.AddApiOperations();
         builder.Services.AddAutoMapper(_ => { }, typeof(MessageProfile).Assembly);
         builder.Services.AddControllers().AddApplicationPart(typeof(ApiController).Assembly);
         builder.Services.AddCredentialedCors(builder.Configuration);

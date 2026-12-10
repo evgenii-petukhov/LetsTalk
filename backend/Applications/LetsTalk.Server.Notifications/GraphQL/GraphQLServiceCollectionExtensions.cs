@@ -1,5 +1,5 @@
 using HotChocolate.Subscriptions;
-using LetsTalk.Server.API.GraphQL.Types;
+using LetsTalk.Server.GraphQL.Types.Notifications;
 using LetsTalk.Server.Notifications.Abstractions;
 
 namespace LetsTalk.Server.Notifications.GraphQL;
@@ -18,15 +18,7 @@ public static class GraphQLServiceCollectionExtensions
     {
         services.AddScoped<INotificationService, GraphQLNotificationService>();
         services.AddGraphQLServer()
-            .AddQueryType<Query>()
-            .AddSubscriptionType<Subscription>()
-            .AddType<NotificationEventType>()
-            .AddType<MessageType>()
-            .AddType<ImageType>()
-            .AddType<ImagePreviewType>()
-            .AddType<LinkPreviewType>()
-            .AddType<IncomingCallType>()
-            .AddType<EstablishConnectionType>()
+            .AddNotificationsSchema()
             .AddInMemorySubscriptions(new SubscriptionOptions { TopicBufferCapacity = TopicBufferCapacity })
             .AddSocketSessionInterceptor<AuthenticatedSocketInterceptor>()
             .ModifyRequestOptions(options => options.IncludeExceptionDetails = isDevelopment)

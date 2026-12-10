@@ -1,34 +1,22 @@
-﻿using AutoMapper;
+﻿using LetsTalk.Server.API.Attributes;
 using LetsTalk.Server.API.Models.Profile;
-using LetsTalk.Server.API.Core.Features.Profile.Queries.GetProfile;
+using LetsTalk.Server.API.Operations.Abstractions;
 using LetsTalk.Server.Models.Dtos;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using LetsTalk.Server.SignPackage.Abstractions;
-using LetsTalk.Server.Exceptions;
-using LetsTalk.Server.API.Validation;
-using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
 [Route("api/[controller]")]
 public class ProfileController(
-    IMediator mediator,
-    IMapper mapper,
-    ISignPackageService signPackageService) : ApiController
+    IProfileOperations profileOperations) : ApiController
 {
-    private readonly IMediator _mediator = mediator;
-    private readonly IMapper _mapper = mapper;
-    private readonly ISignPackageService _signPackageService = signPackageService;
+    private readonly IProfileOperations _profileOperations = profileOperations;
 
     [MirroredInGraphQL]
     [HttpGet]
     public async Task<ActionResult<ProfileDto>> GetProfileAsync(CancellationToken cancellationToken)
     {
-        var accountId = GetAccountId();
-        var query = new GetProfileQuery(accountId);
-        var result = await _mediator.Send(query, cancellationToken);
+        var result = await _profileOperations.GetProfileAsync(GetAccountId(), cancellationToken);
         return Ok(result);
     }
 
@@ -36,17 +24,7 @@ public class ProfileController(
     [HttpPut]
     public async Task<ActionResult<ProfileDto>> PutAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
     {
-        var validator = new UpdateProfileRequestValidator(_signPackageService);
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new BadRequestException("Invalid request", validationResult);
-        }
-
-        var cmd = _mapper.Map<UpdateProfileCommand>(request);
-        cmd.AccountId = GetAccountId();
-        var accountDto = await _mediator.Send(cmd, cancellationToken);
-        return Ok(accountDto);
+        var result = await _profileOperations.UpdateProfileAsync(GetAccountId(), request, cancellationToken);
+        return Ok(result);
     }
 }

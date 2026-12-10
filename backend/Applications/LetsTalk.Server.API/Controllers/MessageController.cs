@@ -1,30 +1,28 @@
 ﻿using AutoMapper;
+using LetsTalk.Server.API.Attributes;
+using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Models.Message;
-using LetsTalk.Server.Configuration.Models;
-using LetsTalk.Server.API.Core.Features.Message.Queries.GetMessages;
+using LetsTalk.Server.API.Operations.Abstractions;
 using LetsTalk.Server.Models.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
-using LetsTalk.Server.Exceptions;
-using LetsTalk.Server.SignPackage.Abstractions;
-using LetsTalk.Server.API.Validation;
-using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.API.Attributes;
 
 namespace LetsTalk.Server.API.Controllers;
 
+/// <summary>
+/// The message routes.
+/// - The mirrored ones call the operations that GraphQL also calls (spec 007, FR-017).
+/// - The preview callbacks send their commands themselves (they have no mirror: services call them, FR-002).
+/// </summary>
 [Route("api/[controller]")]
 public class MessageController(
+    IMessageOperations messageOperations,
     IMediator mediator,
-    IMapper mapper,
-    IOptions<MessagingSettings> messagingSettings,
-    ISignPackageService signPackageService) : ApiController
+    IMapper mapper) : ApiController
 {
+    private readonly IMessageOperations _messageOperations = messageOperations;
     private readonly IMediator _mediator = mediator;
     private readonly IMapper _mapper = mapper;
-    private readonly ISignPackageService _signPackageService = signPackageService;
-    private readonly MessagingSettings _messagingSettings = messagingSettings.Value;
 
     [MirroredInGraphQL]
     [HttpGet("{chatId}")]
@@ -35,9 +33,7 @@ public class MessageController(
         [FromQuery(Name="page")] int pageIndex = 0,
         CancellationToken cancellationToken = default)
     {
-        var senderId = GetAccountId();
-        var query = new GetMessagesQuery(senderId, chatId, pageIndex, _messagingSettings.MessagesPerPage);
-        var messageDtos = await _mediator.Send(query, cancellationToken);
+        var messageDtos = await _messageOperations.GetMessagesAsync(GetAccountId(), chatId, pageIndex, cancellationToken);
         return Ok(messageDtos);
     }
 
@@ -47,18 +43,8 @@ public class MessageController(
         CreateMessageRequest request,
         CancellationToken cancellationToken)
     {
-        var validator = new CreateMessageRequestValidator(_signPackageService);
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new BadRequestException("Invalid request", validationResult);
-        }
-
-        var cmd = _mapper.Map<CreateMessageCommand>(request);
-        cmd.SenderId = GetAccountId();
-        var response = await _mediator.Send(cmd, cancellationToken);
-        return Ok(response.Dto);
+        var messageDto = await _messageOperations.SendMessageAsync(GetAccountId(), request, cancellationToken);
+        return Ok(messageDto);
     }
 
     [MirroredInGraphQL]
@@ -68,13 +54,7 @@ public class MessageController(
         string messageId,
         CancellationToken cancellationToken)
     {
-        var cmd = new ReadMessageCommand
-        {
-            ChatId = chatId,
-            AccountId = GetAccountId(),
-            MessageId = messageId,
-        };
-        await _mediator.Send(cmd, cancellationToken);
+        await _messageOperations.MarkAsReadAsync(GetAccountId(), chatId, messageId, cancellationToken);
         return Ok();
     }
 

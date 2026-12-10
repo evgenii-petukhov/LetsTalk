@@ -13,7 +13,8 @@ public class SchemaSnapshotTests
 {
     private const string SchemaFile = "schemas/api.graphql";
     private const string ExportCommand =
-        "dotnet run --project backend/Applications/LetsTalk.Server.API -- schema export --output ../../../" + SchemaFile;
+        "dotnet run --project backend/API/LetsTalk.Server.GraphQL.Codegen -- schema export --schema-name api --output "
+        + SchemaFile;
 
     [Test]
     public async Task Schema_WhenBuilt_ShouldEqualTheCommittedFile()

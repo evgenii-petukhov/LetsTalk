@@ -101,4 +101,4 @@ The owner found that the export command made both services carry `HotChocolate.A
 - In a library, `CA1822` flags resolvers that use no instance data; in the services (executables) it did not. Constructor injection removes the warnings without suppressing them.
 - `Schema.ToString()` gives the same text as the export command, so the snapshot tests compare like with like.
 
-Not checked yet (task T766): how `schema export` handles two named schemas in one host (the package has a schema-name option).
+Checked in T766: with two named schemas in one host, `schema export --schema-name api|notifications --output <file>` writes one of them, and the output path is relative to the folder the command runs in. Without a command the generic host would only wait for Ctrl+C, so the tool prints its usage and exits with 1 instead.

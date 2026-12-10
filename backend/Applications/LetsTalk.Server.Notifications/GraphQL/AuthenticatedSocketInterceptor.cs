@@ -7,6 +7,7 @@ using HotChocolate.Execution;
 using LetsTalk.Server.Authentication.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.GraphQL.Types.Notifications;
 using Microsoft.Extensions.Options;
 
 namespace LetsTalk.Server.Notifications.GraphQL;

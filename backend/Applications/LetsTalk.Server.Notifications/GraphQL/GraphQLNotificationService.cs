@@ -1,4 +1,5 @@
 using HotChocolate.Subscriptions;
+using LetsTalk.Server.GraphQL.Types.Notifications;
 using LetsTalk.Server.Notifications.Abstractions;
 
 namespace LetsTalk.Server.Notifications.GraphQL;

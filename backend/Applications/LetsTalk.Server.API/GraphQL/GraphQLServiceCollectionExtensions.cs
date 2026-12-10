@@ -1,5 +1,5 @@
 using HotChocolate.AspNetCore;
-using LetsTalk.Server.API.GraphQL.Types;
+using LetsTalk.Server.GraphQL.Types.API;
 using LetsTalk.Server.Configuration.Validation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,19 +27,7 @@ public static class GraphQLServiceCollectionExtensions
         services.Configure<MvcOptions>(options => options.Conventions.Add(new RemoveMirroredActionsConvention()));
 
         services.AddGraphQLServer()
-            .AddQueryType<Query>()
-            .AddMutationType<Mutation>()
-            .AddInputTypes()
-            .AddType<AccountType>()
-            .AddType<CallSettingsType>()
-            .AddType<ChatReferenceType>()
-            .AddType<ChatType>()
-            .AddType<ImageType>()
-            .AddType<ImagePreviewType>()
-            .AddType<LinkPreviewType>()
-            .AddType<MessageType>()
-            .AddType<ProfileType>()
-            .AddType<StartOutgoingCallResultType>()
+            .AddApiSchema()
             .AddHttpRequestInterceptor<AuthenticatedRequestInterceptor>()
             .AddApplicationService<ILoggerFactory>()
             .AddErrorFilter(provider => new ExceptionErrorFilter(

@@ -4,6 +4,7 @@ using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Configuration.Validation;
 using LetsTalk.Server.API.Core;
 using LetsTalk.Server.API.GraphQL;
+using LetsTalk.Server.API.Operations;
 using LetsTalk.Server.Cors;
 using LetsTalk.Server.KeepAlive;
 using LetsTalk.Server.Logging;
@@ -25,6 +26,7 @@ public static class ApiServiceCollectionExtensions
         services.AddKeepAlive(configuration);
         services.AddAuthenticationClientServices(configuration);
         services.AddSignPackageServices(configuration);
+        services.AddApiOperations();
         services.AddControllers();
         services.AddCredentialedCors(configuration);
         services.AddSwaggerGen(c =>
