@@ -8,7 +8,7 @@ if (!args.IsGraphQLCommand())
 {
     Console.Error.WriteLine("Usage, from the repository root, once per schema (api, notifications):");
     Console.Error.WriteLine(
-        "  dotnet run --project backend/API/LetsTalk.Server.GraphQL.Codegen" +
+        "  dotnet run --project backend/GraphQL/LetsTalk.Server.GraphQL.Codegen" +
         " -- schema export --schema-name api --output schemas/api.graphql");
     return 1;
 }

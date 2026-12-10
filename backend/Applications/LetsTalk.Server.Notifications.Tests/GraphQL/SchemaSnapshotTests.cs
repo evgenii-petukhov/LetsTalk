@@ -13,7 +13,7 @@ public class SchemaSnapshotTests
 {
     private const string SchemaFile = "schemas/notifications.graphql";
     private const string ExportCommand =
-        "dotnet run --project backend/API/LetsTalk.Server.GraphQL.Codegen -- schema export --schema-name notifications --output "
+        "dotnet run --project backend/GraphQL/LetsTalk.Server.GraphQL.Codegen -- schema export --schema-name notifications --output "
         + SchemaFile;
 
     [Test]

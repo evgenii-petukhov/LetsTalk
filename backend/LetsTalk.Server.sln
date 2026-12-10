@@ -223,13 +223,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Resilience.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Resilience.Tests", "Infrastructure\Resilience\LetsTalk.Server.Resilience.Tests\LetsTalk.Server.Resilience.Tests.csproj", "{D70867C0-C880-31F1-466C-B44036F352B0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.Common", "API\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj", "{5EB07C96-AFD8-4B4C-9D65-7A9C2EBF4150}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.Common", "GraphQL\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj", "{5EB07C96-AFD8-4B4C-9D65-7A9C2EBF4150}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.API", "API\LetsTalk.Server.GraphQL.Types.API\LetsTalk.Server.GraphQL.Types.API.csproj", "{6FC18DA7-B0E9-4C5D-AE76-8BAD3FC05261}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.API", "GraphQL\LetsTalk.Server.GraphQL.Types.API\LetsTalk.Server.GraphQL.Types.API.csproj", "{6FC18DA7-B0E9-4C5D-AE76-8BAD3FC05261}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Codegen", "API\LetsTalk.Server.GraphQL.Codegen\LetsTalk.Server.GraphQL.Codegen.csproj", "{81E3A0C9-D20B-4E7F-80A8-ADCF51E27483}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Codegen", "GraphQL\LetsTalk.Server.GraphQL.Codegen\LetsTalk.Server.GraphQL.Codegen.csproj", "{81E3A0C9-D20B-4E7F-80A8-ADCF51E27483}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.Notifications", "API\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj", "{70D29EB8-C1FA-4D6E-BF87-9CBE40D16372}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.GraphQL.Types.Notifications", "GraphQL\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj", "{70D29EB8-C1FA-4D6E-BF87-9CBE40D16372}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API.Operations.Abstractions", "API\LetsTalk.Server.API.Operations.Abstractions\LetsTalk.Server.API.Operations.Abstractions.csproj", "{1A7C3E52-6B94-4D08-9F21-3C5E8A7B0D16}"
 EndProject
@@ -638,7 +638,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{5686F7F7-B6BB-40D6-A0BC-BA7D8A853981} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}
 		{859FF76A-263A-4C97-A9BE-944BEF6BC3DF} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}
-		{92F4B1DA-E31C-4F80-91B9-BED062F38594} = {859FF76A-263A-4C97-A9BE-944BEF6BC3DF}
+		{92F4B1DA-E31C-4F80-91B9-BED062F38594} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}
 		{AEEA38DD-12D9-4A3B-A544-99FA1FC0E53F} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}
 		{9DA0D5F4-0AB9-46A9-8ACF-6396C4E351D1} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}
 		{EA773367-D1CB-470C-9DB7-8E87CA9D637E} = {A561CE66-E97D-4520-B4EB-5AA4F199CDEE}

@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
-    <ProjectReference Include="..\LetsTalk.Server.API.Operations.Abstractions\LetsTalk.Server.API.Operations.Abstractions.csproj" />
+    <ProjectReference Include="..\..\API\LetsTalk.Server.API.Operations.Abstractions\LetsTalk.Server.API.Operations.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>
