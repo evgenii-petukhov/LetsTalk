@@ -47,7 +47,16 @@
 - [x] **T761** Add `graphql-ws`; `NotificationsTransport`; implement; `SignalrService` implements the abstraction; provider.
 - [x] **T762** `npm run test:run`, lint, build. **Checkpoint 6.**
 
-## Phase 7 - Documents and verification
-- [ ] **T770** `CLAUDE.md`: GraphQL endpoints, mode switch (`Features:ApiMode` and `apiMode`, which must agree; NSwag needs `rest`), `npm run codegen`, schema export. `README.md`: remove the "not implemented yet" note and "(planned)", describe `Features:ApiMode`, update the diagram, its paragraph and the services table. Constitution principle 8: remove the "until spec 007 is implemented" line (own commit), and the matching words in `CLAUDE.md`.
+## Phase 7 - Projects: operations, types, schema tool (FR-016, FR-017)
+Refactoring: the API contract, both schema files and the generated TypeScript must not change. Branch `007-graphql-transport-code-duplicating`.
+- [x] **T763** Branch `007-graphql-transport-code-duplicating` from `007-graphql-transport`; commit the spec changes alone.
+- [ ] **T764** Tests in a new `API.Operations.Tests`, then `API.Operations.Abstractions` and `API.Operations` (D17): each of the 13 operations sends the same command as the controller does today, with the given account id; the three validated ones reject what the validators reject and send nothing; `MessagesPerPage` is used. Then the controllers and `Query`/`Mutation` call the operations; a test per controller that each mirrored action calls its operation. REST status codes and error bodies unchanged (FR-012).
+- [ ] **T765** Split `API.GraphQL.Types` into `Types.Shared`, `Types.API`, `Types.Notifications` (D2); move `Query`, `Mutation`, the inputs and the state key into `Types.API`, and `Query`, `Subscription`, the event union and the topics into `Types.Notifications` (D16), with `AddApiSchema` and `AddNotificationsSchema`; services through constructors. The schema snapshot tests pass unchanged; `Types.API` has no MediatR among its packages, also transitively.
+- [ ] **T766** Create `GraphQL.Codegen` (D10): generic host, both named schemas, `RunWithGraphQLCommandsAsync`; check how the export handles two named schemas and what the tool does without a command (record in research 7). Remove the export code and `HotChocolate.AspNetCore.CommandLine` from both services. Export both files: no difference; `npm run codegen`: no difference. Update the export command in the snapshot tests' failure message.
+- [ ] **T767** Check FR-016: `dotnet list package --include-transitive` of the API and of Notifications shows no `HotChocolate.AspNetCore.CommandLine`, and their publish folders hold no `*CommandLine*.dll`; `RunAll.ps1`'s publish step succeeds and does not publish the tool. Start both services in both modes once.
+- [ ] **T768** Build, tests, warnings, Angular tests. **Checkpoint 7.**
+
+## Phase 8 - Documents and verification
+- [ ] **T770** `CLAUDE.md`: GraphQL endpoints, mode switch (`Features:ApiMode` and `apiMode`, which must agree; NSwag needs `rest`), `npm run codegen`, the schema export with `GraphQL.Codegen` (the command, and that it comes before `npm run codegen`). `README.md`: remove the "not implemented yet" note and "(planned)", describe `Features:ApiMode`, update the diagram, its paragraph and the services table. Constitution principle 8: remove the "until spec 007 is implemented" line (own commit), and the matching words in `CLAUDE.md`.
 - [ ] **T771** `deployment.md`: WebSockets on the notifications host (`/notifications` in both modes, renamed from `/messagehub`: check the deployment script and proxy rules), the `{{apiMode}}` placeholder, the three settings that must agree, releasing back end and app together, rollback (set `rest` and build the app in REST mode).
-- [ ] **T772** Run `quickstart.md` in both modes and record the results. **Checkpoint 7.**
+- [ ] **T772** Run `quickstart.md` in both modes and record the results. **Checkpoint 8.**

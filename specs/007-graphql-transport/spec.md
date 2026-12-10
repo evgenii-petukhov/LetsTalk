@@ -50,6 +50,8 @@ The web app can be built to run in either of two modes, **REST** (REST calls and
 - **FR-013** The back end's mode is a server setting, `Features:ApiMode`, with the values `rest` (default, also when absent) and `graphql`. Any other value MUST stop the service at start.
 - **FR-014** In each mode the back end MUST serve only that mode's requests and notifications. The exceptions of FR-001 to FR-003 are served in both.
 - **FR-015** The notification connection MUST have one address in both modes, named for notifications rather than messages. It replaces the old address, which is no longer served: the back end and the web app are released together.
+- **FR-016** The services that serve requests and notifications MUST NOT contain or depend on the tool that writes the schema files, directly or through another project. The files are written by a separate developer tool, which reads no settings, so the result does not depend on the machine (added by the owner, 2026-12-10).
+- **FR-017** A REST operation and its GraphQL mirror MUST run one shared implementation of validation, mapping and dispatch, so the two modes cannot drift apart. The GraphQL schema code MUST NOT depend on the mediator (added by the owner, 2026-12-10).
 
 ## Success Criteria
 - **SC-001** The quickstart passes with the back end and the app in GraphQL mode, including a video call.

@@ -91,3 +91,14 @@ Hot Chocolate 16.8.0, in-memory provider:
 - **Events can be dropped, silently.** A burst of 1000 published at once left 64, also for a subscriber that was reading. With a buffer of 1024 all 1000 arrived.
 - SignalR here differs: the consumer awaits each send, so a slow client delays the consumer instead of losing events.
 - Decided by the owner (2026-12-08): a buffer of 1024 events.
+
+## 7. Schema code outside the services (checked 2026-12-09 on the branch `007-graphql-transport-refactoring`)
+
+The owner found that the export command made both services carry `HotChocolate.AspNetCore.CommandLine` and `System.CommandLine` in their published output, with a command that works in any environment, against constitution principle 1. Moving the schema into libraries showed what Hot Chocolate 16.8.0 needs (plan D16):
+- A resolver parameter is a service only if that service is registered; otherwise it becomes a GraphQL argument. A tool that registers only the schema needs constructor injection to produce the same file.
+- `static` resolver methods are ignored (the schema then fails to build) and `internal` classes are not inferred (`TS_UNRESOLVED_TYPES`).
+- A fluent resolver (`Field(...).Resolve(...)`) gets a `@cost(weight: "10")` directive; a property does not. `ResolvePure` does not exist in this version.
+- In a library, `CA1822` flags resolvers that use no instance data; in the services (executables) it did not. Constructor injection removes the warnings without suppressing them.
+- `Schema.ToString()` gives the same text as the export command, so the snapshot tests compare like with like.
+
+Not checked yet (task T766): how `schema export` handles two named schemas in one host (the package has a schema-name option).
