@@ -159,7 +159,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API.Validat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API.Validation.Tests", "API\LetsTalk.Server.API.Validation.Tests\LetsTalk.Server.API.Validation.Tests.csproj", "{0A4412C4-2332-6AFE-0A1D-FD5D3194E757}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API.Client", "API\LetsTalk.Server.API.Client\LetsTalk.Server.API.Client.csproj", "{B3931ACB-2187-FD95-6232-9394EA2F23EF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API.RestClient", "API\LetsTalk.Server.API.RestClient\LetsTalk.Server.API.RestClient.csproj", "{B3931ACB-2187-FD95-6232-9394EA2F23EF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.API", "Applications\LetsTalk.Server.API\LetsTalk.Server.API.csproj", "{BCB159E6-CA44-1DD6-CC2A-ADF333EF1DED}"
 EndProject

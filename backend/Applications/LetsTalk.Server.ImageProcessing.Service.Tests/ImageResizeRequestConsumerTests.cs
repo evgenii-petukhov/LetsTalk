@@ -1,6 +1,6 @@
 using System.Net;
 using FluentAssertions;
-using LetsTalk.Server.API.Client;
+using LetsTalk.Server.API.RestClient;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions.Models;

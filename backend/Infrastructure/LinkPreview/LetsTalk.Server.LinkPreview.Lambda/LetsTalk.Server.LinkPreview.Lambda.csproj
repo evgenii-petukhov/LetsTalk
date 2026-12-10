@@ -16,7 +16,7 @@
     <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="3.0.1" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\API\LetsTalk.Server.API.Client\LetsTalk.Server.API.Client.csproj" />
+    <ProjectReference Include="..\..\..\API\LetsTalk.Server.API.RestClient\LetsTalk.Server.API.RestClient.csproj" />
     <ProjectReference Include="..\..\Logging\LetsTalk.Server.Logging.Abstractions\LetsTalk.Server.Logging.Abstractions.csproj" />
     <ProjectReference Include="..\..\Resilience\LetsTalk.Server.Resilience\LetsTalk.Server.Resilience.csproj" />
     <ProjectReference Include="..\LetsTalk.Server.LinkPreview.Utility\LetsTalk.Server.LinkPreview.Utility.csproj" />

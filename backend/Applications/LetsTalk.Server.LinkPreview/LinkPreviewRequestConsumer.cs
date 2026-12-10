@@ -3,7 +3,7 @@ using LetsTalk.Server.Models.Kafka;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using LetsTalk.Server.LinkPreview.Utility.Abstractions;
-using LetsTalk.Server.API.Client;
+using LetsTalk.Server.API.RestClient;
 using MassTransit;
 
 namespace LetsTalk.Server.LinkPreview;
