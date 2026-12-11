@@ -33,6 +33,19 @@ public class NotificationsModeTests
         services.Any(x => x.ServiceType == typeof(IHubContext<>)).Should().Be(!graphql);
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AddNotificationChannel_WhenRestMode_ShouldSendDetailedHubErrorsOnlyInDevelopment(bool isDevelopment)
+    {
+        var services = new ServiceCollection();
+        services.AddNotificationChannel(new ConfigurationBuilder().Build(), isDevelopment);
+        await using var provider = services.BuildServiceProvider();
+
+        var options = provider.GetRequiredService<IOptions<HubOptions>>().Value;
+
+        options.EnableDetailedErrors.Should().Be(isDevelopment);
+    }
+
     [Test]
     public async Task AddNotificationsServices_WhenTheModeIsUnknown_ShouldFailTheSettingsCheck()
     {

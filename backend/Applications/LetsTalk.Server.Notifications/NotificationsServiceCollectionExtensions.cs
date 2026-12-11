@@ -103,7 +103,7 @@ public static class NotificationsServiceCollectionExtensions
         }
 
         services.AddScoped<INotificationService, NotificationService>();
-        services.AddSignalR(o => o.EnableDetailedErrors = true);
+        services.AddSignalR(o => o.EnableDetailedErrors = isDevelopment);
 
         return services;
     }
