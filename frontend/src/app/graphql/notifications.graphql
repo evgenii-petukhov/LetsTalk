@@ -1,0 +1,26 @@
+# The one subscription of the notifications service; __typename tells the five kinds apart (spec 007, FR-004)
+
+subscription Notifications {
+    notifications {
+        __typename
+        ... on Message {
+            ...MessageFields
+        }
+        ... on LinkPreview {
+            ...LinkPreviewFields
+        }
+        ... on ImagePreview {
+            ...ImagePreviewFields
+        }
+        ... on IncomingCall {
+            callId
+            offer
+            chatId
+        }
+        ... on EstablishConnection {
+            callId
+            answer
+            chatId
+        }
+    }
+}

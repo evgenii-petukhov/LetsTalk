@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes the GraphQL schema files that the web app generates its types from (spec 007, D10, FR-016). A tool of
+       the developer, like the EF migration tool: no service references it, and it is not published. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <IsPublishable>false</IsPublishable>
+    <!-- The global usings of Hot Chocolate clash with names such as System.IO.Path -->
+    <HotChocolateImplicitUsings>disable</HotChocolateImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LetsTalk.Server.GraphQL.Types.API\LetsTalk.Server.GraphQL.Types.API.csproj" />
+    <ProjectReference Include="..\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj" />
+  </ItemGroup>
+
+</Project>

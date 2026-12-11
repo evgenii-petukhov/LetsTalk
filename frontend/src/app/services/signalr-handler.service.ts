@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { SignalrService } from './signalr.service';
+import { NotificationsTransport } from './notifications-transport';
 import {
     IMessageDto,
     ILinkPreviewDto,
@@ -19,7 +19,7 @@ import { EstablishConnection } from '../models/establish-connection';
 export class SignalrHandlerService {
     private readonly apiService = inject(ApiService);
     private readonly storeService = inject(StoreService);
-    private readonly signalrService = inject(SignalrService);
+    private readonly transport = inject(NotificationsTransport);
     private readonly browserNotificationService = inject(
         BrowserNotificationService,
     );
@@ -41,7 +41,7 @@ export class SignalrHandlerService {
         ) => void,
     ): Promise<void> {
         await this.browserNotificationService.init();
-        await this.signalrService.init(
+        await this.transport.init(
             handleMessageNotification,
             handleLinkPreviewNotification,
             handleImagePreviewNotification,
@@ -51,7 +51,7 @@ export class SignalrHandlerService {
     }
 
     removeHandlers() {
-        this.signalrService.removeHandlers();
+        this.transport.removeHandlers();
     }
 
     async handleMessageNotification(

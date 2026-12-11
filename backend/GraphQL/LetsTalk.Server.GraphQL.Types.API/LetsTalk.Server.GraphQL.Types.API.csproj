@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The schema of the API: its types, query, mutation and inputs (spec 007, D2, D16). It calls the shared operations,
+       never the mediator (FR-017), and is read by the API and by the schema tool. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- The global usings of Hot Chocolate clash with names such as System.IO.Path -->
+    <HotChocolateImplicitUsings>disable</HotChocolateImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HotChocolate" Version="16.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
+    <ProjectReference Include="..\..\API\LetsTalk.Server.API.Operations.Abstractions\LetsTalk.Server.API.Operations.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

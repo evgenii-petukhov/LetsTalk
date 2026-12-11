@@ -1,6 +1,6 @@
 ﻿using LetsTalk.Server.SignPackage.Models;
 
-namespace LetsTalk.Server.API.Client;
+namespace LetsTalk.Server.API.RestClient;
 
 public partial class SetLinkPreviewRequest : ISignable
 {

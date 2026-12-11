@@ -12,7 +12,8 @@
         "test:run": "vitest --run",
         "test-coverage": "vitest --coverage --run",
         "test-silent": "vitest --run --reporter=silent",
-        "lint": "ng lint --fix && npx stylelint \"**/*.scss\" --fix"
+        "lint": "ng lint --fix && npx stylelint \"**/*.scss\" --fix",
+        "codegen": "graphql-codegen --config codegen.ts"
     },
     "private": true,
     "dependencies": {
@@ -34,6 +35,7 @@
         "@ngrx/store": "^21.0.1",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
+        "graphql-ws": "6.5.0",
         "grpc-web": "^2.0.2",
         "lodash-es": "^4.17.22",
         "ngx-toastr": "^19.1.0",
@@ -51,6 +53,11 @@
         "@angular-eslint/template-parser": "21.1.0",
         "@angular/cli": "^21.0.5",
         "@angular/compiler-cli": "~21.0.7",
+        "@graphql-codegen/add": "8.0.0",
+        "@graphql-codegen/cli": "8.0.0",
+        "@graphql-codegen/typed-document-node": "8.0.0",
+        "@graphql-codegen/typescript-operations": "7.0.4",
+        "@graphql-typed-document-node/core": "3.2.0",
         "@types/lodash": "^4.17.21",
         "@types/node": "^25.0.3",
         "@typescript-eslint/eslint-plugin": "8.52.0",
@@ -65,6 +72,7 @@
         "eslint-plugin-jsdoc": "latest",
         "eslint-plugin-prefer-arrow": "latest",
         "google-protobuf": "^4.0.1",
+        "graphql": "17.1.0",
         "jsdom": "^27.4.0",
         "prettier": "3.7.4",
         "stylelint": "^16.26.1",

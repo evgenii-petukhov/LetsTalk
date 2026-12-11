@@ -1,6 +1,8 @@
 export const environment = {
     production: true,
     login: {},
+    // Replaced at deployment with 'rest' or 'graphql', equal to Features:ApiMode of the back end (spec 007)
+    apiMode: '{{apiMode}}' as string,
     session: {
         // The app cannot read the HttpOnly cookie, so it assumes the lifetime of JwtSettings:AccessTokenLifetime
         // to renew early. Keep it equal to that setting; a longer value only delays the renewal until the server
@@ -13,7 +15,7 @@ export const environment = {
             url: 'https://chatapi{{suffix}}.{{domain}}',
         },
         notifications: {
-            url: 'https://chatnotifications{{suffix}}.{{domain}}/messagehub',
+            url: 'https://chatnotifications{{suffix}}.{{domain}}/notifications',
             connectionInterval: 5000,
         },
         fileStorage: {

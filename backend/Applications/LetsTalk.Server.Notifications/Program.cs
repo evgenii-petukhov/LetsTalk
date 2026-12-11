@@ -1,6 +1,5 @@
 using LetsTalk.Server.Configuration;
 using LetsTalk.Server.Notifications;
-using LetsTalk.Server.Notifications.Hubs;
 using Serilog;
 using System.Globalization;
 
@@ -11,7 +10,7 @@ builder.Configuration
     .AddJsonFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"appsettings.{builder.Environment.EnvironmentName}.json"), optional: true)
     .AddLetsTalkEnvironmentVariables();
 
-builder.Services.AddNotificationsServices(builder.Configuration);
+builder.Services.AddNotificationsServices(builder.Configuration, builder.Environment.IsDevelopment());
 
 builder.Host.UseSerilog((context, loggerConfig) =>
 {
@@ -26,6 +25,6 @@ app.UseCors("all");
 
 app.UseSerilogRequestLogging();
 
-app.MapHub<NotificationHub>("/messagehub");
+app.MapNotificationsEndpoint();
 
 app.Run();

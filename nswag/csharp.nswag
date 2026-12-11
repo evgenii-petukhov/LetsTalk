@@ -60,7 +60,7 @@
       "wrapResponseMethods": [],
       "generateResponseClasses": true,
       "responseClass": "SwaggerResponse",
-      "namespace": "LetsTalk.Server.API.Client",
+      "namespace": "LetsTalk.Server.API.RestClient",
       "requiredPropertiesMustBeDefined": true,
       "dateType": "System.DateTimeOffset",
       "jsonConverters": null,
@@ -100,7 +100,7 @@
       "templateDirectory": null,
       "serviceHost": null,
       "serviceSchemes": null,
-      "output": "../backend/API/LetsTalk.Server.API.Client/ApiClient.cs",
+      "output": "../backend/API/LetsTalk.Server.API.RestClient/ApiClient.cs",
       "newLineBehavior": "Auto"
     }
   }

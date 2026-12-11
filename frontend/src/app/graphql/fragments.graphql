@@ -1,0 +1,43 @@
+# The types that both schemas have, so a message has the same fields whether it is read or pushed
+
+fragment ImageFields on Image {
+    id
+    fileStorageTypeId
+}
+
+fragment LinkPreviewFields on LinkPreview {
+    messageId
+    chatId
+    title
+    imageUrl
+    url
+}
+
+fragment ImagePreviewFields on ImagePreview {
+    messageId
+    id
+    chatId
+    width
+    height
+    fileStorageTypeId
+}
+
+fragment MessageFields on Message {
+    id
+    text
+    textHtml
+    chatId
+    isMine
+    created
+    emojisOnly
+    emojiCount
+    linkPreview {
+        ...LinkPreviewFields
+    }
+    image {
+        ...ImageFields
+    }
+    imagePreview {
+        ...ImagePreviewFields
+    }
+}

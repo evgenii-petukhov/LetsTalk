@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The one implementation of the operations that REST and GraphQL share (spec 007, FR-017): validation, mapping
+       and the MediatR command, as the controllers had them. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LetsTalk.Server.API.Operations.Abstractions\LetsTalk.Server.API.Operations.Abstractions.csproj" />
+    <ProjectReference Include="..\LetsTalk.Server.API.Core\LetsTalk.Server.API.Core.csproj" />
+    <ProjectReference Include="..\LetsTalk.Server.API.Validation\LetsTalk.Server.API.Validation.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\SignPackage\LetsTalk.Server.SignPackage.Abstractions\LetsTalk.Server.SignPackage.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

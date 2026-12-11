@@ -10,7 +10,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { TestBed } from '@angular/core/testing';
 import { SignalrHandlerService } from './signalr-handler.service';
-import { SignalrService } from './signalr.service';
+import { NotificationsTransport } from './notifications-transport';
 import { StoreService } from './store.service';
 import { ApiService } from './api.service';
 import { BrowserNotificationService } from './browser-notification.service';
@@ -27,7 +27,7 @@ describe('SignalrHandlerService', () => {
     let service: SignalrHandlerService;
     let apiService: MockedObject<ApiService>;
     let storeService: MockedObject<StoreService>;
-    let signalrService: MockedObject<SignalrService>;
+    let signalrService: MockedObject<NotificationsTransport>;
     let browserNotificationService: MockedObject<BrowserNotificationService>;
     let router: MockedObject<Router>;
 
@@ -91,7 +91,7 @@ describe('SignalrHandlerService', () => {
         signalrService = {
             init: vi.fn().mockName('SignalrService.init'),
             removeHandlers: vi.fn().mockName('SignalrService.removeHandlers'),
-        } as MockedObject<SignalrService>;
+        } as MockedObject<NotificationsTransport>;
         signalrService.init.mockReturnValue(Promise.resolve());
 
         browserNotificationService = {
@@ -112,7 +112,7 @@ describe('SignalrHandlerService', () => {
                 SignalrHandlerService,
                 { provide: ApiService, useValue: apiService },
                 { provide: StoreService, useValue: storeService },
-                { provide: SignalrService, useValue: signalrService },
+                { provide: NotificationsTransport, useValue: signalrService },
                 {
                     provide: BrowserNotificationService,
                     useValue: browserNotificationService,

@@ -1,0 +1,71 @@
+schema {
+  query: Query
+  subscription: Subscription
+}
+
+type Query {
+  version: String!
+}
+
+type Subscription {
+  notifications: NotificationEvent!
+}
+
+type EstablishConnection {
+  callId: String
+  answer: String
+  chatId: String
+}
+
+type Image {
+  id: String
+  fileStorageTypeId: Int!
+}
+
+type ImagePreview {
+  messageId: String
+  id: String
+  chatId: String
+  width: Int
+  height: Int
+  fileStorageTypeId: Int!
+}
+
+type IncomingCall {
+  callId: String
+  offer: String
+  chatId: String
+}
+
+type LinkPreview {
+  messageId: String
+  chatId: String
+  title: String
+  imageUrl: String
+  url: String
+}
+
+type Message {
+  id: String
+  text: String
+  textHtml: String
+  chatId: String
+  isMine: Boolean
+  created: Long!
+  linkPreview: LinkPreview
+  image: Image
+  imagePreview: ImagePreview
+  emojisOnly: Boolean!
+  emojiCount: Int!
+}
+
+union NotificationEvent =
+  | Message
+  | LinkPreview
+  | ImagePreview
+  | IncomingCall
+  | EstablishConnection
+
+"The `Long` scalar type represents a signed 64-bit integer."
+scalar Long
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/long.html")

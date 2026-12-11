@@ -7,6 +7,8 @@
     <UserSecretsId>a3312acf-557a-4812-9bce-73d6aca0630a</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- The global usings of Hot Chocolate clash with names such as System.IO.Path -->
+    <HotChocolateImplicitUsings>disable</HotChocolateImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
     <PackageReference Include="MassTransit" Version="8.5.10" />
     <PackageReference Include="MassTransit.AmazonSQS" Version="8.5.10" />
     <PackageReference Include="MassTransit.Kafka" Version="8.5.10" />
@@ -35,6 +38,8 @@
     <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Cors\LetsTalk.Server.Cors.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\LetsTalk.Server.Logging\LetsTalk.Server.Logging.csproj" />
     <ProjectReference Include="..\..\Models\LetsTalk.Server.Models.Kafka\LetsTalk.Server.Models.Kafka.csproj" />
+    <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj" />
+    <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
   </ItemGroup>
 
 </Project>

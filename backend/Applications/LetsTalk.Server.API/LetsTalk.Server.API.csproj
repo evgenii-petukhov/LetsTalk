@@ -7,9 +7,12 @@
     <UserSecretsId>99e4dbd6-f864-4056-b16d-fb1e63f8d8e6</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- The global usings of Hot Chocolate clash with names such as System.IO.Path -->
+    <HotChocolateImplicitUsings>disable</HotChocolateImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.0" />
     <PackageReference Include="MediatR" Version="14.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
@@ -39,6 +42,9 @@
     <ProjectReference Include="..\..\Infrastructure\SignPackage\LetsTalk.Server.SignPackage.Abstractions\LetsTalk.Server.SignPackage.Abstractions.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\LetsTalk.Server.Logging\LetsTalk.Server.Logging.csproj" />
     <ProjectReference Include="..\..\Infrastructure\SignPackage\LetsTalk.Server.SignPackage\LetsTalk.Server.SignPackage.csproj" />
+    <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.API\LetsTalk.Server.GraphQL.Types.API.csproj" />
+    <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
+    <ProjectReference Include="..\..\API\LetsTalk.Server.API.Operations\LetsTalk.Server.API.Operations.csproj" />
   </ItemGroup>
 
 </Project>

@@ -18,11 +18,30 @@
 
 LetsTalk is a messaging app for exchanging text messages, images, and video calls.
 
+## Communication modes
+
+The platform supports two ways of bidirectional communication between the front end and the back end:
+
+| Mode | Requests (front end to back end) | Notifications (back end to front end) |
+|---|---|---|
+| REST API + SignalR | REST | SignalR |
+| REST API + GraphQL | GraphQL queries and mutations, REST for the cases below | GraphQL subscriptions |
+
+The back end serves one mode at a time, set by `Features:ApiMode` (`rest`, the default, or `graphql`) in the settings of the Chat API and of Notifications. The front end is built for the same mode (`apiMode` in its environment). The design is in [specs/007-graphql-transport](specs/007-graphql-transport/spec.md).
+
+In both modes the following do not go through GraphQL:
+
+| What | Stays on |
+|---|---|
+| `generate-login-code`, `email-login`, `refresh`, `logout` under `api/Authentication` | REST |
+| `PATCH api/Message/SetLinkPreview` and `SetImagePreview` | REST (called by services and Lambdas) |
+| Picture upload and download | gRPC (File Storage service) |
+
 ## Technical stack
 
 **Back end**
 - C#, .NET 10, ASP.NET Core
-- Communication: REST, gRPC, SignalR, WebRTC (Cloudflare TURN)
+- Communication: REST, GraphQL (Hot Chocolate), gRPC, SignalR, WebRTC (Cloudflare TURN)
 - CQRS: MediatR
 - Databases: MySQL (Entity Framework Core), MongoDB, Azure CosmosDB, and Redis
 - Event messaging: Apache Kafka, AWS SNS/SQS (via MassTransit)
@@ -51,10 +70,10 @@ flowchart TB
 
     subgraph services["Microservices (.NET 10)"]
         direction TB
-        api["<b>Chat API</b><br/>REST · CQRS (MediatR)"]:::svc
+        api["<b>Chat API</b><br/>REST or GraphQL · CQRS (MediatR)"]:::svc
         auth["<b>Authentication</b><br/>gRPC · JWT"]:::svc
         files["<b>File Storage</b><br/>gRPC"]:::svc
-        notif["<b>Notifications</b><br/>SignalR hub"]:::svc
+        notif["<b>Notifications</b><br/>SignalR hub or GraphQL subscription"]:::svc
         email["<b>Email Service</b>"]:::svc
     end
 
@@ -76,9 +95,9 @@ flowchart TB
     end
 
     %% Synchronous calls
-    user -- "REST" --> api
+    user -- "REST or GraphQL" --> api
     user -- "gRPC-web" --> files
-    user <-. "SignalR (WebSocket)" .-> notif
+    user <-. "SignalR or GraphQL (WebSocket)" .-> notif
     api -- "gRPC" --> auth
     files -- "gRPC" --> auth
     notif -- "gRPC: validate token" --> auth
@@ -106,7 +125,7 @@ flowchart TB
     linkStyle 16,17,18,19 stroke:#d19a00,stroke-width:3px
 ```
 
-The front end is an Angular single-page application that uses NgRx for reactive state management. It talks to the Chat API over REST, to File Storage over gRPC-web, and receives real-time updates from Notifications over SignalR. (A new Next.js front end is in progress in `frontend-next/`.)
+The front end is an Angular single-page application that uses NgRx for reactive state management. It talks to the Chat API over REST or GraphQL, to File Storage over gRPC-web, and receives real-time updates from Notifications over SignalR or a GraphQL subscription, depending on the communication mode. (A new Next.js front end is in progress in `frontend-next/`.)
 
 The back end follows a microservice, event-driven architecture. In production the event broker is AWS SNS/SQS, and image and link-preview processing runs in AWS Lambda functions that the Chat API invokes directly. The Chat API supports several persistence providers (MongoDB, MySQL via Entity Framework Core, Azure CosmosDB) behind one provider-neutral contract. Production uses MongoDB Atlas.
 
@@ -114,9 +133,9 @@ The back end follows a microservice, event-driven architecture. In production th
 
 | Service        | Protocol             | Description                                                                                                                                                 |
 | -------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chat API       | REST                 | Entry point for the front end: sends messages, manages accounts, profiles and sign-in. Publishes events and invokes the Lambda functions.                   |
+| Chat API       | REST, GraphQL        | Entry point for the front end: sends messages, manages accounts, profiles and sign-in. Publishes events and invokes the Lambda functions.                   |
 | Authentication | gRPC                 | Generates and validates JSON Web Tokens. Called by the Chat API, File Storage and Notifications to validate the caller.                                     |
-| Notifications  | AWS SNS/SQS, SignalR | Consumes new-message events and pushes them to the front end via SignalR. Validates each user's token through Authentication when the connection is opened. |
+| Notifications  | AWS SNS/SQS, SignalR, GraphQL | Consumes new-message events and pushes them to the front end via SignalR or the GraphQL subscription. Validates each user's token through Authentication when the connection is opened. |
 | File Storage   | gRPC, AWS SNS/SQS    | Saves avatars and images uploaded by users to AWS S3 and serves them on request. Consumes image-removal events.                                             |
 | Email Service  | AWS SNS/SQS          | Consumes send-email events and sends emails, such as sign-in codes.                                                                                         |
 
@@ -137,7 +156,7 @@ Sign-in uses a one-time code sent by email. The session was hardened in two spec
 - **Short-lived access tokens with silent renewal.** The JWT expires after 15 minutes. A separate rotating refresh token, also an `HttpOnly` cookie and scoped to the authentication endpoints, renews it without interrupting the user. The server stores only a hash of each refresh token.
 - **Token theft detection.** Every renewal replaces the refresh token. If an already-replaced token is presented after a 30-second grace period (to tolerate several open tabs), the whole sign-in chain is revoked.
 - **Real sign-out.** Logging out revokes the session on the server, so a copied token stops working in every service.
-- **CSRF protection.** State-changing requests that carry the browser session are accepted only from configured origins, and CORS allows credentials only for an explicit list of origins. The same origin check covers the SignalR handshake.
+- **CSRF protection.** State-changing requests that carry the browser session are accepted only from configured origins, and CORS allows credentials only for an explicit list of origins. The same origin check covers the WebSocket handshake of the notifications, in both modes.
 - **Background jobs.** Lambda functions receive a separate one-hour token, so they keep working after the user's 15-minute token expires and never see the user's session.
 
 ## Local deployment

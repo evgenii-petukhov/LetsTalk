@@ -1,10 +1,12 @@
 ﻿using LetsTalk.Server.Authentication.Client;
 using LetsTalk.Server.Configuration;
 using LetsTalk.Server.Configuration.Models;
+using LetsTalk.Server.Configuration.Validation;
 using LetsTalk.Server.Cors;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Logging;
 using LetsTalk.Server.Notifications.Abstractions;
+using LetsTalk.Server.Notifications.GraphQL;
 using LetsTalk.Server.Notifications.Handlers;
 using LetsTalk.Server.Notifications.Services;
 using MassTransit;
@@ -16,13 +18,14 @@ public static class NotificationsServiceCollectionExtensions
 {
     public static IServiceCollection AddNotificationsServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        bool isDevelopment = false)
     {
         services.AddSingleton<IConnectionManager, ConnectionManager>();
-        services.AddScoped<INotificationService, NotificationService>();
+        services.AddNotificationChannel(configuration, isDevelopment);
+        services.AddValidatedSettings<FeaturesSettings, FeaturesSettingsValidator>(configuration, FeaturesSettingsValidator.Section);
         services.AddAuthenticationClientServices(configuration);
         services.AddControllers();
-        services.AddSignalR(o => o.EnableDetailedErrors = true);
         services.AddCredentialedCors(configuration);
         services.AddLoggingServices();
         services.AddAuthCookieSettings(configuration);
@@ -84,6 +87,23 @@ public static class NotificationsServiceCollectionExtensions
                 });
             }
         });
+
+        return services;
+    }
+
+    /// <summary>The way notifications reach clients: SignalR or the GraphQL subscription (spec 007, FR-005).</summary>
+    public static IServiceCollection AddNotificationChannel(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        bool isDevelopment)
+    {
+        if (ApiModes.IsGraphQL(configuration))
+        {
+            return services.AddGraphQLSubscriptions(isDevelopment);
+        }
+
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddSignalR(o => o.EnableDetailedErrors = isDevelopment);
 
         return services;
     }

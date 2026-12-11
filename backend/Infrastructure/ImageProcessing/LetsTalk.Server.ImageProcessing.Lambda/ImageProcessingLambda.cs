@@ -2,7 +2,7 @@ using Amazon.Lambda.Core;
 using LetsTalk.Server.ImageProcessing.ImageResizeEngine;
 using LetsTalk.Server.ImageProcessing.Utility;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions.Models;
-using LetsTalk.Server.API.Client;
+using LetsTalk.Server.API.RestClient;
 using LetsTalk.Server.Logging.Abstractions;
 using LetsTalk.Server.Persistence.Enums;
 using LetsTalk.Server.Resilience;
