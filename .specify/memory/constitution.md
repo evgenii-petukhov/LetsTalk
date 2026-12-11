@@ -50,10 +50,9 @@ Non-negotiable rules that every spec, plan and task list is checked against. Der
 | Picture upload and download | gRPC (FileStorage service) |
 
 - A further exception needs an amendment of this table.
-- Until spec 007 is implemented there is nothing to mirror into: a spec that changes the REST API or the notifications before then also updates the contract of spec 007.
 
 ## Governance
 - The constitution is amended by editing this file in its own commit, with the reason in the message.
 - A plan that violates a principle must list the violation and its justification in its "Constitution check" section.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-25 | **Amended**: 2026-12-04 (principle 8: GraphQL mirrors REST and SignalR; earlier, 1.1.2: naming of registration classes, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
+**Version**: 1.2.1 | **Ratified**: 2026-10-25 | **Amended**: 2026-12-11 (principle 8: the rule for the time before spec 007 is removed, since spec 007 is implemented; earlier, 1.2.0: GraphQL mirrors REST and SignalR, 1.1.2: naming of registration classes, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
