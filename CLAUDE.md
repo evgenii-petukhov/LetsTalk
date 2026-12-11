@@ -29,6 +29,7 @@ npm run build:dev         # dev build, watch mode
 npm run test:run          # vitest, single run (npm test = watch)
 npx vitest --run path/to/file.spec.ts   # single spec
 npm run lint              # ng lint --fix + stylelint --fix (modifies files)
+npm run codegen           # GraphQL types from schemas/*.graphql into src/app/graphql/generated/
 ```
 
 ### Next.js (`frontend-next/`)
@@ -41,20 +42,29 @@ npm run dev | build | start | lint
 
 Event-driven microservices; the event broker is switchable between Apache Kafka and AWS SNS/SQS (via MassTransit), selected by `Features:EventBrokerMode` in `appsettings.json`. Runnable services live in `backend/Applications/`:
 
-- `LetsTalk.Server.API` — REST entry point (messages, accounts), SignalR host; Swagger is exposed
+- `LetsTalk.Server.API` — entry point (messages, accounts): REST, and in GraphQL mode GraphQL at `/graphql`; Swagger is exposed
 - `Authentication` — gRPC; issues/validates JWTs
 - `FileStorage.Service` — gRPC; saves/serves avatars and images (AWS S3)
 - `ImageProcessing.Service`, `LinkPreview` — broker consumers (call AWS Lambda; SkiaSharp for images)
-- `Notifications` — broker consumer that pushes new-message events to clients via SignalR
+- `Notifications` — broker consumer that pushes events to clients at `/notifications`: a SignalR hub, or in GraphQL mode a GraphQL subscription
 - `EmailService`
 
 Layout of the rest of `backend/`:
-- `API/` — layered API pieces: Core (MediatR CQRS handlers), Core.Commands, Middleware, Models, Validation, Client (gRPC/HTTP clients), each with sibling `*.Tests` projects.
+- `API/` — layered API pieces: Core (MediatR CQRS handlers), Core.Commands, Middleware, Models, Validation, Operations (the operations that REST controllers and GraphQL resolvers share), RestClient (the NSwag C# client), each with sibling `*.Tests` projects.
+- `GraphQL/` — the GraphQL schemas (`GraphQL.Types.API`, `.Types.Notifications`, `.Types.Common`) and `GraphQL.Codegen`, the tool that writes the schema files (see "Two communication modes" below).
 - `Persistence/` — pluggable database layer. `Features:DatabaseMode` (e.g. `MySql`) picks the provider: EntityFramework (MySQL, with migrations and `MigrationTool`), MongoDB, CosmosDB. Each provider has `Models`, `Repository(.Abstractions)`, and `Services(.Tests)`. Provider-neutral contracts are `Persistence.AgnosticServices.Abstractions` (`I*AgnosticService`) with models in `AgnosticServices.Models`; application code depends only on those. `LetsTalk.Server.Domain` holds entities; `Persistence.Redis` handles Redis.
 - `Infrastructure/` — cross-cutting: Configuration (the settings classes live in the dependency-free `Configuration.Models` project so that a Lambda can use them, and carry their shipped values as defaults; `Validation/` holds one `IValidateOptions` validator per class, registered with `AddValidatedSettings`, so a wrong value stops the service at start; see `specs/005-settings-defaults-validation`), Authentication, FileStorage, ImageProcessing, KeepAlive, LinkPreview, Logging, SignPackage, Telemetry, and `DependencyInjection` (shared service registration). Classes that register a feature are named `<Feature>ServiceCollectionExtensions`. `KeepAlive` is a hosted service that the API runs once a day to send a small signal to each hosted store (Redis Cloud, MongoDB Atlas free tiers), so the provider neither deletes nor pauses it; each store supplies an `IKeepAliveTarget` (see `specs/004-keep-alive-pings`). Calls between services are repeated when they fail for a short-lived reason: the HTTP rules are written once in `Resilience` (`HttpRetryPipeline`; the services attach it with `AddHttpRetry`, the Lambdas through `RetryingHttpHandler`), and gRPC uses the channel's own retry for the read-only Authentication calls only (`GrpcRetryServiceConfig`); numbers are in the `Resilience:Http` and `Resilience:Grpc` sections (see `specs/006-retry-resilience`).
 - `Models/` — DTOs, Kafka/broker message models, exceptions. `Shared/` — helpers.
 
 When adding a persistence feature, implement it across all providers and keep behavior consistent with the agnostic contract.
+
+### Two communication modes (spec 007)
+One mode at a time: REST + SignalR (the default) or GraphQL. The back end mode is `Features:ApiMode` (`rest` or `graphql`, case ignored, any other value stops the service) in the `appsettings.json` of the API and of Notifications; the Angular mode is `apiMode` in `frontend/src/environments/environment.ts` (`rest`), and the placeholder `{{apiMode}}` in `environment.prod.ts` is replaced at deployment. All three must agree; the app fails at start on any other value. In GraphQL mode:
+- The API serves queries and mutations at `POST /graphql` (no GET, batching or multipart; introspection and the IDE page only in Development). The 13 REST actions marked `[MirroredInGraphQL]` answer 404 and leave Swagger; the session actions and the preview callbacks stay REST. A new REST action must be marked or listed as an exception (`ApiModeActionTests`).
+- Notifications serves one subscription, `notifications`, over `graphql-transport-ws` at `/notifications`, where REST mode serves the SignalR hub.
+- Controllers and resolvers both call `API.Operations` (validation, mapping, the MediatR command), so the two modes cannot drift apart. Resolver classes get their services through the constructor and are registered as scoped in `AddApiSchema` (an unregistered one would keep the services of the first request); they stay public, with instance members.
+- Schema files: `schemas/api.graphql` and `schemas/notifications.graphql`, checked by a snapshot test per service. After a schema change run, from the repository root, `dotnet run --project backend/GraphQL/LetsTalk.Server.GraphQL.Codegen -- schema export --schema-name api --output schemas/api.graphql` (and the same with `notifications`), then `npm run codegen` in `frontend/`.
+- NSwag clients are generated from an API in REST mode: in GraphQL mode Swagger lacks the mirrored actions.
 
 ### Persistence service tests
 Follow `.github/instructions/persistence-service-tests.instructions.md` (referenced from `backend/AGENTS.md`) when touching any `Persistence/**/*.Services.Tests`: mock repositories and `IMapper` (no real DB), use NUnit/Moq/FluentAssertions, name tests `Method_WhenCondition_ShouldOutcome`, hoist repeated literals to class-level `private const`, and use the EntityFramework and MongoDB test projects as references.
@@ -69,7 +79,7 @@ Model files: `GrpcRetryServiceConfig.cs` (class summary) and `LinkPreview.Lambda
 
 ## Frontend notes
 
-The Angular app is organized by `components/`, `state/` (NgRx), `services/`, `api-client/`, `protos/` (grpc-web), with SignalR for realtime. Components use `ChangeDetectionStrategy.OnPush`.
+The Angular app is organized by `components/`, `state/` (NgRx), `services/`, `api-client/`, `protos/` (grpc-web), `graphql/` (operations and generated types); notifications come through `NotificationsTransport`, SignalR or `graphql-ws` by `apiMode`. Components use `ChangeDetectionStrategy.OnPush`.
 
 Auth session: an HttpOnly, `SameSite=Strict` cookie (`auth-token`, config section `AuthCookie`) set by `POST api/Authentication/email-login` and cleared and revoked by `POST api/Authentication/logout`; scripts never see the token. `JwtMiddleware` takes the cookie first and the `Authorization` header second (still used by `frontend-next` and the back-end `ApiClient` callers) and stores the bare token in `HttpContext.Items["Token"]` for background work. The Angular app asks the server whether it is signed in (`SessionService`) and sends credentials with every call (HTTP interceptor, grpc-web client, SignalR); the services use credentialed CORS with explicit `Cors:AllowedOrigins`. In development the front end and every service must be on `https://127.0.0.1` (a cookie is per site and scheme; `npm start` serves `https://127.0.0.1:4200`), and each service's `Program.cs` also reads `appsettings.{Environment}.json` from the executable folder, because `RunAll.ps1` starts the executables without a working directory. The JWT in `auth-token` lives 15 minutes; a rotating opaque refresh token in the second cookie `auth-refresh` (`Path=/api/Authentication`, only its hash is stored by the Authentication service) renews it through `POST api/Authentication/refresh`. The Angular interceptor renews on a 401 and retries once (`SessionService.renew()` shares one request), and reusing a replaced refresh token after the 30-second grace ends that sign-in's whole chain. State-changing requests that carry the browser session must come from `Cors:AllowedOrigins` (`OriginCheckMiddleware`, and the notifications hub for the WebSocket handshake). Image and link jobs get a separate 1-hour JWT (`TokenKind.BACKGROUND`), not the user's access token. See `specs/002-short-lived-token-refresh/token-refresh-flow.md`.
 
@@ -82,5 +92,5 @@ Features are specified before they are built. Project rules are in `.specify/mem
 - If code and spec disagree, fix the spec first and say so. Do not implement a later spec (e.g. 002) before the earlier one is merged.
 - Do not edit generated files by hand (`api-client.ts`, `ApiClient.cs`, `*_pb.js`, protos). Regenerate NSwag clients with the matching `nswag/*.nswag`; never run `nextjs.nswag` unless the spec says so. The grpc-web client is regenerated by the user with `protoc` in WSL: ask them to run it.
 - Do not touch `frontend-next/` unless the spec says so.
-- Mirror every new or changed REST operation and SignalR notification in GraphQL. The exceptions (session operations, preview callbacks, picture upload and download) and the rule until spec 007 is implemented are in principle 8 of the constitution.
+- Mirror every new or changed REST operation and SignalR notification in GraphQL. The exceptions (session operations, preview callbacks, picture upload and download) are in principle 8 of the constitution.
 - Commit only when asked, and stage files by explicit path. One commit per phase of `tasks.md`; at the end of each phase propose the message and file list and wait for approval. Messages are one line with the prefix from the spec's `tasks.md`. Never add a `Co-Authored-By` (or any other attribution) line to a commit message.

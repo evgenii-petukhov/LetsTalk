@@ -1,7 +1,7 @@
 # Feature Spec: GraphQL as a second communication mode
 
 **Feature folder**: `specs/007-graphql-transport`\
-**Status**: Draft for the owner's review (2026-12-04). Options are compared in `research.md`.\
+**Status**: Implemented (2026-12-11); the quickstart passed in both modes. Options are compared in `research.md`.\
 **Created**: 2026-12-04\
 **Depends on**: 001 and 002 (session cookies, refresh)
 

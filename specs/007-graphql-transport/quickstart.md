@@ -14,3 +14,6 @@ Start with `RunAll.ps1`. "GraphQL mode" means `Features:ApiMode` is `graphql` fo
 | Q8 | Sign out in one tab, then watch the socket | Connection closed, no retries |
 | Q9 | Send invalid input and open an unknown chat | Same reaction as REST mode |
 | Q10 | Switch back end and app to REST mode; repeat Q1, Q2, Q4, Q5 | Unchanged; the API's `/graphql` answers 404 and a GraphQL client of `/notifications` is never acknowledged |
+
+## Results
+2026-12-11, run by the owner with `RunAll.ps1`: **Q1 to Q10 passed**, Q1 to Q9 in GraphQL mode and Q10 in REST mode, including the video call (SC-001, SC-002). An earlier attempt had found that the API kept the services of the first GraphQL request, so sign-in failed on the next one; that was fixed before this run (research 7, `GraphQLRequestScopeTests`).
