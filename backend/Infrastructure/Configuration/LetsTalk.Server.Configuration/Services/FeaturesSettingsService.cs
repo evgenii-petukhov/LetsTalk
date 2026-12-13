@@ -1,5 +1,6 @@
 ﻿using LetsTalk.Server.Configuration.Abstractions;
 using LetsTalk.Server.Configuration.Models;
+using LetsTalk.Server.Configuration.Validation;
 using LetsTalk.Server.Persistence.Enums;
 using Microsoft.Extensions.Options;
 
@@ -11,8 +12,6 @@ public class FeaturesSettingsService(IOptions<FeaturesSettings> options) : IFeat
 
     public FileStorageTypes GetFileStorageType()
     {
-        return Enum.TryParse<FileStorageTypes>(_featuresSettings.FileStorage, out var fileStorageType)
-            ? fileStorageType
-            : FileStorageTypes.Local;
+        return FileStorageMode.Parse(_featuresSettings.FileStorage);
     }
 }
