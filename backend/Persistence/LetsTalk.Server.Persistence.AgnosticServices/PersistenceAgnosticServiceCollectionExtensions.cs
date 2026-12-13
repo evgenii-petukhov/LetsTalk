@@ -13,12 +13,12 @@ public static class PersistenceAgnosticServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        switch (configuration.GetValue<string>("Features:DatabaseMode"))
+        switch (GetDatabaseMode(configuration))
         {
-            case "MongoDB":
+            case "mongodb":
                 await services.AddMongoDBServices(configuration);
                 break;
-            case "CosmosDB":
+            case "cosmosdb":
                 await services.AddCosmosDBServices(configuration);
                 break;
             default:
@@ -32,11 +32,15 @@ public static class PersistenceAgnosticServiceCollectionExtensions
     // The assembly with the AutoMapper profiles of the database provider selected by Features:DatabaseMode
     public static Assembly GetMappingProfilesAssembly(IConfiguration configuration)
     {
-        return configuration.GetValue<string>("Features:DatabaseMode") switch
+        return GetDatabaseMode(configuration) switch
         {
-            "MongoDB" => typeof(MongoDBServiceCollectionExtensions).Assembly,
-            "CosmosDB" => typeof(CosmosDBServiceCollectionExtensions).Assembly,
+            "mongodb" => typeof(MongoDBServiceCollectionExtensions).Assembly,
+            "cosmosdb" => typeof(CosmosDBServiceCollectionExtensions).Assembly,
             _ => typeof(EntityFrameworkMySqlServiceCollectionExtensions).Assembly
         };
     }
+
+    // The case is ignored; "mysql", an absent value and any other value select MySQL
+    private static string? GetDatabaseMode(IConfiguration configuration) =>
+        configuration.GetValue<string>("Features:DatabaseMode")?.ToLowerInvariant();
 }

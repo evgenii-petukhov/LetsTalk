@@ -64,7 +64,7 @@ public class KeepAliveRegistrationTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [CachingModeKey] = cachingMode,
-                [DatabaseModeKey] = "MySql",
+                [DatabaseModeKey] = "mysql",
                 [MySqlConnectionStringKey] = MySqlConnectionString,
                 ["ConnectionStrings:Redis"] = "localhost:6379",
                 ["Kafka:Url"] = "127.0.0.1:9092",
