@@ -182,13 +182,13 @@ Secrets are not stored in the `appsettings.json` files. Every back-end service a
 | `LetsTalk__Redis__Password` | Password of the Redis server (leave unset for a local Redis without a password) |
 | `LetsTalk__MongoDB__UserName`, `LetsTalk__MongoDB__Password` | MongoDB user (leave unset for a local MongoDB without authentication) |
 | `LetsTalk__Cloudflare__ApiToken`, `LetsTalk__Cloudflare__TurnTokenId` | TURN credentials for video calls |
-| `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `Azure` |
+| `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `azure` |
 | `LetsTalk__AutoMapper__LicenseKey`, `LetsTalk__MediatR__LicenseKey` | Library licence keys |
 | `LetsTalk__FileStorage__BasePath` | Folder for local file storage |
 
 The AWS, email, link preview and Cosmos DB settings (`Aws__AccessKey`, `EmailService__Password`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
 
-Telemetry is off by default: `Features:Telemetry` is `None` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `Azure` (for example with `LetsTalk__Features__Telemetry=Azure`) and provide the connection string. With `Azure` and no connection string the API stops at start-up with a message that says so.
+Telemetry is off by default: `Features:Telemetry` is `none` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `azure` (for example with `LetsTalk__Features__Telemetry=azure`) and provide the connection string. With `azure` and no connection string the API stops at start-up with a message that says so.
 
 On a server, add the same sections (without the prefix) to `appsettings.json` at deployment, or use prefixed environment variables.
 

@@ -40,7 +40,7 @@ public class TelemetryRegistrationTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddTelemetryAgnosticServices(CreateConfiguration("Azure", ConnectionString));
+        services.AddTelemetryAgnosticServices(CreateConfiguration("azure", ConnectionString));
 
         // Assert
         var descriptor = services.Should().ContainSingle(d => d.ServiceType == typeof(ITelemetryService)).Subject;
@@ -56,11 +56,11 @@ public class TelemetryRegistrationTests
         var services = new ServiceCollection();
 
         // Act
-        var act = () => services.AddTelemetryAgnosticServices(CreateConfiguration("Azure", connectionString));
+        var act = () => services.AddTelemetryAgnosticServices(CreateConfiguration("azure", connectionString));
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage($"*{ConnectionStringKey}*{ModeKey}*None*");
+            .WithMessage($"*{ConnectionStringKey}*{ModeKey}*none*");
     }
 
     [Test]
