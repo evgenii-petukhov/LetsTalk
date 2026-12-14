@@ -80,7 +80,9 @@ try {
     Remove-Item -Path (Join-Path $backendDir "logs") -Recurse -Force -ErrorAction SilentlyContinue
 
     Write-Host "`nStarting backend..."
-    dotnet publish -r win-x64 --self-contained false --configuration Debug
+    # The solution filter lists the services only, so that test projects are not restored or built.
+    # A new service goes both into the filter and into $services below.
+    dotnet publish LetsTalk.Server.Apps.slnf -r win-x64 --self-contained false --configuration Debug
     if ($LASTEXITCODE -ne 0) {
         Write-Host "dotnet publish failed (exit code $LASTEXITCODE). Nothing was launched." -ForegroundColor Red
         exit 1

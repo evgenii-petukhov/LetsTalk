@@ -10,8 +10,8 @@ public static class TelemetryAgnosticServiceCollectionExtensions
 {
     private const string ModeKey = "Features:Telemetry";
     private const string ConnectionStringKey = "ApplicationInsights:ConnectionString";
-    private const string AzureMode = "Azure";
-    private const string NoneMode = "None";
+    private const string AzureMode = "azure";
+    private const string NoneMode = "none";
 
     public static IServiceCollection AddTelemetryAgnosticServices(
         this IServiceCollection services,

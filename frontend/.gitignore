@@ -1,5 +1,8 @@
 # See http://help.github.com/ignore-files/ for more about ignoring files.
 
+# written by scripts/generate-environment.mjs
+/src/environments/environment.generated.ts
+
 # compiled output
 /dist
 /tmp

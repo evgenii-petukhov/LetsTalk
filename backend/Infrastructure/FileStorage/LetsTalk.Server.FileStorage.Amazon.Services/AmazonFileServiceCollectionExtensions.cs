@@ -1,6 +1,5 @@
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Configuration.Validation;
-using LetsTalk.Server.Persistence.Enums;
 using LetsTalk.Server.FileStorage.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +15,7 @@ public static class AmazonFileServiceCollectionExtensions
         services.AddScoped<IFileService, AmazonFileService>();
         // Both file services are always registered, and the storage is chosen per file. The Aws values are
         // required only where Amazon S3 is the configured storage; a local set-up needs none of them.
-        if (FileStorageMode.Of(configuration) == FileStorageTypes.AmazonS3)
+        if (configuration.GetValue<string>("Features:FileStorage") == "aws")
         {
             services.AddValidatedSettings<AwsSettings, AwsSettingsValidator>(configuration, AwsSettingsValidator.Section);
         }

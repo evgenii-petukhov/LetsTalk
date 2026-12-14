@@ -23,7 +23,7 @@ public class AutoMapperRegistrationTests
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                [DatabaseModeKey] = "MySql",
+                [DatabaseModeKey] = "mysql",
                 ["ConnectionStrings:MySql"] = "server=localhost; database=letstalk; user=root; password=test",
                 ["Kafka:Url"] = "127.0.0.1:9092",
                 ["Topics:Notification"] = "test-notification-topic",
@@ -41,9 +41,10 @@ public class AutoMapperRegistrationTests
         services.Where(descriptor => descriptor.ServiceType == typeof(IMapper)).Should().ContainSingle();
     }
 
+    [TestCase("mongodb", typeof(MongoDBServiceCollectionExtensions))]
     [TestCase("MongoDB", typeof(MongoDBServiceCollectionExtensions))]
-    [TestCase("CosmosDB", typeof(CosmosDBServiceCollectionExtensions))]
-    [TestCase("MySql", typeof(EntityFrameworkMySqlServiceCollectionExtensions))]
+    [TestCase("cosmosdb", typeof(CosmosDBServiceCollectionExtensions))]
+    [TestCase("mysql", typeof(EntityFrameworkMySqlServiceCollectionExtensions))]
     [TestCase(null, typeof(EntityFrameworkMySqlServiceCollectionExtensions))]
     public void GetMappingProfilesAssembly_ShouldFollowTheDatabaseMode(string? databaseMode, Type expectedMarker)
     {

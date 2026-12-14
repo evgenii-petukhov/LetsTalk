@@ -39,7 +39,7 @@ public class ApiModeRegistrationTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [ApiModeKey] = mode,
-                ["Features:DatabaseMode"] = "MySql",
+                ["Features:DatabaseMode"] = "mysql",
                 ["ConnectionStrings:MySql"] = "server=localhost; database=letstalk; user=root; password=test",
                 ["Kafka:Url"] = "127.0.0.1:9092",
                 ["Topics:Notification"] = "test-notification-topic",

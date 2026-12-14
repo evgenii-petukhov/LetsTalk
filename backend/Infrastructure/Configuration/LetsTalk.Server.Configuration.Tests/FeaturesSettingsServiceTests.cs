@@ -20,28 +20,9 @@ public class FeaturesSettingsServiceTests
     }
 
     [Test]
-    [TestCase("Local", FileStorageTypes.Local)]
-    [TestCase("AmazonS3", FileStorageTypes.AmazonS3)]
-    [TestCase("AzureBlobStorage", FileStorageTypes.AzureBlobStorage)]
-    public void GetFileStorageType_When_ValidEnumValue_ShouldReturnCorrectType(string fileStorage, FileStorageTypes expected)
-    {
-        // Arrange
-        var settings = new FeaturesSettings { FileStorage = fileStorage };
-        _optionsMock.Setup(x => x.Value).Returns(settings);
-        _service = new FeaturesSettingsService(_optionsMock.Object);
-
-        // Act
-        var result = _service.GetFileStorageType();
-
-        // Assert
-        result.Should().Be(expected);
-    }
-
-    [Test]
-    [TestCase("1", FileStorageTypes.Local)]
-    [TestCase("2", FileStorageTypes.AmazonS3)]
-    [TestCase("3", FileStorageTypes.AzureBlobStorage)]
-    public void GetFileStorageType_When_ValidNumericValue_ShouldReturnCorrectType(string fileStorage, FileStorageTypes expected)
+    [TestCase("local", FileStorageTypes.Local)]
+    [TestCase("aws", FileStorageTypes.AmazonS3)]
+    public void GetFileStorageType_When_KnownValue_ShouldReturnCorrectType(string fileStorage, FileStorageTypes expected)
     {
         // Arrange
         var settings = new FeaturesSettings { FileStorage = fileStorage };
@@ -74,10 +55,10 @@ public class FeaturesSettingsServiceTests
     }
 
     [Test]
-    [TestCase("local")]
-    [TestCase("amazons3")]
-    [TestCase("azureblobstorage")]
-    public void GetFileStorageType_When_CaseInsensitiveValue_ShouldReturnLocal(string fileStorage)
+    [TestCase("AWS")]
+    [TestCase("AmazonS3")]
+    [TestCase("2")]
+    public void GetFileStorageType_When_OtherSpellingOfAws_ShouldReturnLocal(string fileStorage)
     {
         // Arrange
         var settings = new FeaturesSettings { FileStorage = fileStorage };

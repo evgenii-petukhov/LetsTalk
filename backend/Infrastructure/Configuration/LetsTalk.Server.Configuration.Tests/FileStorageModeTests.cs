@@ -8,9 +8,9 @@ namespace LetsTalk.Server.Configuration.Tests;
 [TestFixture]
 public class FileStorageModeTests
 {
-    [TestCase("Local", FileStorageTypes.Local)]
-    [TestCase("AmazonS3", FileStorageTypes.AmazonS3)]
-    [TestCase("AzureBlobStorage", FileStorageTypes.AzureBlobStorage)]
+    [TestCase("aws", FileStorageTypes.AmazonS3)]
+    [TestCase("local", FileStorageTypes.Local)]
+    [TestCase("AmazonS3", FileStorageTypes.Local)]
     [TestCase("unknown", FileStorageTypes.Local)]
     [TestCase("", FileStorageTypes.Local)]
     [TestCase(null, FileStorageTypes.Local)]
