@@ -11,6 +11,7 @@ public static class CosmosDBServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddSingleton<IAccountIdFormat, CosmosDBAccountIdFormat>();
         services.AddScoped<IMessageAgnosticService, MessageCosmosDBService>();
         services.AddScoped<IAccountAgnosticService, AccountCosmosDBService>();
         services.AddScoped<IProfileAgnosticService, ProfileCosmosDBService>();

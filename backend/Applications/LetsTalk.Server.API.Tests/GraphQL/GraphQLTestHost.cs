@@ -11,6 +11,7 @@ using LetsTalk.Server.API.Operations;
 using LetsTalk.Server.Authentication.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using LetsTalk.Server.SignPackage.Abstractions;
 using LetsTalk.Server.SignPackage.Models;
 using MediatR;
@@ -79,6 +80,7 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
 
         builder.Services.AddSingleton(mediator.Object);
         builder.Services.AddSingleton(authenticationClient.Object);
+        builder.Services.AddSingleton(Mock.Of<IAccountIdFormat>(x => x.IsValid(It.IsAny<string>())));
         var signPackageService = new Mock<ISignPackageService>();
         signPackageService
             .Setup(x => x.Validate(It.IsAny<ISignable>()))

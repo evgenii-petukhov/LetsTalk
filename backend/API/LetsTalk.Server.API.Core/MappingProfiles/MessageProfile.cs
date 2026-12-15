@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using LetsTalk.Server.API.Models.Message;
-using LetsTalk.Server.Domain;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.Persistence.AgnosticServices.Models;
@@ -13,8 +12,6 @@ public class MessageProfile : Profile
 	public MessageProfile()
 	{
 		CreateMap<CreateMessageRequest, CreateMessageCommand>();
-		CreateMap<Message, MessageDto>()
-            .ForMember(x => x.Created, x => x.MapFrom(source => source.DateCreatedUnix));
         CreateMap<MessageServiceModel, MessageDto>()
             .ForMember(x => x.Created, x => x.MapFrom(source => source.DateCreatedUnix));
         CreateMap<SetLinkPreviewRequest, SetLinkPreviewCommand>()

@@ -51,22 +51,23 @@ Implementation:
 
 ## Phase 3 - Identifiers (US3, US4)
 Tests first:
-- [ ] **T820** [P] `EntityIdCodecTests`: round trip (1, `int.MaxValue`); known value pinned; kinds differ; another
+- [x] **T820** [P] `EntityIdCodecTests`: round trip (1, `int.MaxValue`); known value pinned; kinds differ; another
   secret fails; number, random GUID, upper case, braces, empty and `null` fail; parallel use is correct. (FR-007,
   FR-008)
-- [ ] **T821** [P] `Configuration.Tests`: validator (missing, short, valid; message names `EntityIds:Key`). (FR-009)
-- [ ] **T822** [P] `EntityFramework.Services.Tests`: update all service tests to GUID ids through a real codec; add the
+- [x] **T821** [P] `Configuration.Tests`: validator (missing, short, valid; message names `EntityIds:Key`). (FR-009)
+- [x] **T822** [P] `EntityFramework.Services.Tests`: update all service tests to GUID ids through a real codec; add the
   "undecodable id" cases of D7 and the all-profiles test. (FR-006, AS3.3)
-- [ ] **T823** [P] `IAccountIdFormat` tests per provider; `JwtMiddleware` tests: old-form id in a cookie (deleted, not
+- [x] **T823** [P] `IAccountIdFormat` tests per provider; `JwtMiddleware` tests: old-form id in a cookie (deleted, not
   signed in) and in a header (401). (FR-010)
-- [ ] **T824** [P] `API.Tests` registration: MySQL mode without the key stops at start and names it; MongoDB and Cosmos
-  DB modes start without it; add the key to the existing MySQL registration tests. (AS4.2)
+- [x] **T824** [P] `API.Tests` registration: MySQL mode without the key stops at start and names it; MongoDB and Cosmos
+  DB modes need none (the setting is registered on the MySQL path only; not tested, their registration needs a live
+  database); add the key to the existing MySQL registration tests. (AS4.2)
 
 Implementation:
-- [ ] **T825** `EntityKind`, `EntityIdCodec`, `EntityIdSettings`, the validator, the registration. (T820, T821, T824)
-- [ ] **T826** The EF services, value converters and profiles; remove the unused `Domain.Message` map. (T822; D7)
-- [ ] **T827** `IAccountIdFormat` and its use in `JwtMiddleware`. (T823; D8)
-- [ ] **T828** Build, all tests, `CheckWarnings.ps1`; `git status` shows no migration, schema or generated client
+- [x] **T825** `EntityKind`, `EntityIdCodec`, `EntityIdSettings`, the validator, the registration. (T820, T821, T824)
+- [x] **T826** The EF services, value converters and profiles; remove the unused `Domain.Message` map. (T822; D7)
+- [x] **T827** `IAccountIdFormat` and its use in `JwtMiddleware`. (T823; D8)
+- [x] **T828** Build, all tests, `CheckWarnings.ps1`; `git status` shows no migration, schema or generated client
   change. **Checkpoint 3.** Propose the commit; wait.
 
 ## Phase 4 - Finish

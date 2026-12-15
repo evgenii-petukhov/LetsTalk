@@ -30,7 +30,8 @@ public class AccountEntityFrameworkServiceTests
             _mockAccountRepository.Object,
             _mockUnitOfWork.Object,
             _mockMapper.Object,
-            _mockEntityFactory.Object);
+            _mockEntityFactory.Object,
+            TestIds.Codec);
     }
 
     [TestFixture]
@@ -52,7 +53,7 @@ public class AccountEntityFrameworkServiceTests
             var result = await _service.GetOrCreateAsync(accountType, email);
 
             // Assert
-            result.Should().Be("123");
+            result.Should().Be(TestIds.Account(123));
             _mockAccountRepository.Verify(x => x.GetByEmailAsync(email, accountType, It.IsAny<CancellationToken>()), Times.Once);
             _mockEntityFactory.Verify(x => x.CreateAccount(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
             _mockAccountRepository.Verify(x => x.CreateAsync(It.IsAny<Account>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -87,7 +88,7 @@ public class AccountEntityFrameworkServiceTests
             var result = await _service.GetOrCreateAsync(accountType, email);
 
             // Assert
-            result.Should().Be("456");
+            result.Should().Be(TestIds.Account(456));
             _mockAccountRepository.Verify(x => x.GetByEmailAsync(email, accountType, It.IsAny<CancellationToken>()), Times.Once);
             _mockEntityFactory.Verify(x => x.CreateAccount((int)accountType, email), Times.Once);
             _mockAccountRepository.Verify(x => x.CreateAsync(newAccount, It.IsAny<CancellationToken>()), Times.Once);
@@ -124,7 +125,7 @@ public class AccountEntityFrameworkServiceTests
             var result = await _service.GetOrCreateAsync(accountType, email);
 
             // Assert
-            result.Should().Be("789");
+            result.Should().Be(TestIds.Account(789));
             _mockAccountRepository.Verify(x => x.GetByEmailAsync(email, accountType, It.IsAny<CancellationToken>()), Times.Exactly(2));
             _mockEntityFactory.Verify(x => x.CreateAccount((int)accountType, email), Times.Once);
             _mockAccountRepository.Verify(x => x.CreateAsync(newAccount, It.IsAny<CancellationToken>()), Times.Once);
@@ -245,7 +246,7 @@ public class AccountEntityFrameworkServiceTests
         public async Task IsAccountIdValidAsync_WithValidId_ShouldReturnTrue()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
 
             _mockAccountRepository
@@ -264,7 +265,7 @@ public class AccountEntityFrameworkServiceTests
         public async Task IsAccountIdValidAsync_WithInvalidId_ShouldReturnFalse()
         {
             // Arrange
-            const string accountId = "999";
+            var accountId = TestIds.Account(999);
             const int accountIdAsInt = 999;
 
             _mockAccountRepository
@@ -283,7 +284,7 @@ public class AccountEntityFrameworkServiceTests
         public async Task IsAccountIdValidAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string accountId = "456";
+            var accountId = TestIds.Account(456);
             const int accountIdAsInt = 456;
             var cancellationToken = new CancellationToken();
 
@@ -299,14 +300,13 @@ public class AccountEntityFrameworkServiceTests
         }
 
         [Test]
-        public void IsAccountIdValidAsync_WithInvalidIdFormat_ShouldThrowFormatException()
+        public async Task IsAccountIdValidAsync_WithInvalidIdFormat_ShouldReturnFalse()
         {
-            // Arrange
-            const string invalidAccountId = "abc";
+            // Act
+            var result = await _service.IsAccountIdValidAsync("44");
 
-            // Act & Assert
-            var act = async () => await _service.IsAccountIdValidAsync(invalidAccountId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeFalse();
         }
     }
 

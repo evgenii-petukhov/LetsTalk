@@ -3,7 +3,6 @@ using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using LetsTalk.Server.Persistence.AgnosticServices.Models;
 using LetsTalk.Server.Persistence.EntityFramework.Repository.Abstractions;
 using LetsTalk.Server.Persistence.Enums;
-using System.Globalization;
 
 namespace LetsTalk.Server.Persistence.EntityFramework.Services;
 
@@ -12,17 +11,19 @@ public class ProfileEntityFrameworkService(
     IImageRepository imageRepository,
     IUnitOfWork unitOfWork,
     IMapper mapper,
-    IEntityFactory entityFactory) : IProfileAgnosticService
+    IEntityFactory entityFactory,
+    IEntityIdCodec codec) : IProfileAgnosticService
 {
     private readonly IAccountRepository _accountRepository = accountRepository;
     private readonly IImageRepository _imageRepository = imageRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
     private readonly IMapper _mapper = mapper;
     private readonly IEntityFactory _entityFactory = entityFactory;
+    private readonly IEntityIdCodec _codec = codec;
 
     public async Task<ProfileServiceModel> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        var account = await _accountRepository.GetByIdAsync(int.Parse(id, CultureInfo.InvariantCulture), cancellationToken);
+        var account = await _accountRepository.GetByIdAsync(_codec.Decode(EntityKind.Account, id), cancellationToken);
 
         return _mapper.Map<ProfileServiceModel>(account);
     }
@@ -33,7 +34,7 @@ public class ProfileEntityFrameworkService(
         string lastName,
         CancellationToken cancellationToken = default)
     {
-        var account = await _accountRepository.GetByIdAsTrackingAsync(int.Parse(accountId, CultureInfo.InvariantCulture), cancellationToken);
+        var account = await _accountRepository.GetByIdAsTrackingAsync(_codec.Decode(EntityKind.Account, accountId), cancellationToken);
         account.UpdateProfile(firstName, lastName);
 
         await _unitOfWork.SaveAsync(cancellationToken);
@@ -53,7 +54,7 @@ public class ProfileEntityFrameworkService(
         CancellationToken cancellationToken = default)
     {
         var image = _entityFactory.CreateImage(imageId, imageFormat, width, height, fileStorageType);
-        var account = await _accountRepository.GetByIdAsTrackingAsync(int.Parse(accountId, CultureInfo.InvariantCulture), cancellationToken);
+        var account = await _accountRepository.GetByIdAsTrackingAsync(_codec.Decode(EntityKind.Account, accountId), cancellationToken);
 
         if (account.Image != null && !string.IsNullOrEmpty(imageId))
         {

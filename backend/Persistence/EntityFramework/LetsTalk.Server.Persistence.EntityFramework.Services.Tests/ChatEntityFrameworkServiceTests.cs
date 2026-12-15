@@ -27,7 +27,8 @@ public class ChatEntityFrameworkServiceTests
             _mockChatRepository.Object,
             _mockChatMemberRepository.Object,
             _mockUnitOfWork.Object,
-            _mockMapper.Object);
+            _mockMapper.Object,
+            TestIds.Codec);
     }
 
     [TestFixture]
@@ -37,10 +38,10 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetChatMemberAccountIdsAsync_WithValidChatId_ShouldReturnAccountIds()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const int chatIdAsInt = 123;
             var accountIds = new List<int> { 1, 2, 3 };
-            var expectedResult = new List<string> { "1", "2", "3" };
+            var expectedResult = new List<string> { TestIds.Account(1), TestIds.Account(2), TestIds.Account(3) };
 
             _mockChatMemberRepository
                 .Setup(x => x.GetChatMemberAccountIdsAsync(chatIdAsInt, It.IsAny<CancellationToken>()))
@@ -58,7 +59,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetChatMemberAccountIdsAsync_WithEmptyResult_ShouldReturnEmptyList()
         {
             // Arrange
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const int chatIdAsInt = 456;
             var accountIds = new List<int>();
 
@@ -78,7 +79,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetChatMemberAccountIdsAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string chatId = "789";
+            var chatId = TestIds.Chat(789);
             const int chatIdAsInt = 789;
             var cancellationToken = new CancellationToken();
             var accountIds = new List<int> { 10, 20 };
@@ -95,14 +96,13 @@ public class ChatEntityFrameworkServiceTests
         }
 
         [Test]
-        public void GetChatMemberAccountIdsAsync_WithInvalidChatId_ShouldThrowFormatException()
+        public async Task GetChatMemberAccountIdsAsync_WithInvalidChatId_ShouldReturnEmptyList()
         {
-            // Arrange
-            const string invalidChatId = "invalid";
+            // Act
+            var result = await _service.GetChatMemberAccountIdsAsync("123");
 
-            // Act & Assert
-            var act = async () => await _service.GetChatMemberAccountIdsAsync(invalidChatId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeEmpty();
         }
     }
 
@@ -113,10 +113,10 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetAccountIdsInIndividualChatsAsync_WithValidAccountId_ShouldReturnAccountIds()
         {
             // Arrange
-            const string accountId = "100";
+            var accountId = TestIds.Account(100);
             const int accountIdAsInt = 100;
             var accountIds = new List<int> { 200, 300, 400 };
-            var expectedResult = new List<string> { "200", "300", "400" };
+            var expectedResult = new List<string> { TestIds.Account(200), TestIds.Account(300), TestIds.Account(400) };
 
             _mockChatRepository
                 .Setup(x => x.GetAccountIdsInIndividualChatsAsync(accountIdAsInt, It.IsAny<CancellationToken>()))
@@ -134,7 +134,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetAccountIdsInIndividualChatsAsync_WithEmptyResult_ShouldReturnEmptyList()
         {
             // Arrange
-            const string accountId = "500";
+            var accountId = TestIds.Account(500);
             const int accountIdAsInt = 500;
             var accountIds = new List<int>();
 
@@ -154,7 +154,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task GetAccountIdsInIndividualChatsAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string accountId = "600";
+            var accountId = TestIds.Account(600);
             const int accountIdAsInt = 600;
             var cancellationToken = new CancellationToken();
             var accountIds = new List<int> { 700, 800 };
@@ -171,14 +171,14 @@ public class ChatEntityFrameworkServiceTests
         }
 
         [Test]
-        public void GetAccountIdsInIndividualChatsAsync_WithInvalidAccountId_ShouldThrowFormatException()
+        public async Task GetAccountIdsInIndividualChatsAsync_WithInvalidAccountId_ShouldThrowFormatException()
         {
             // Arrange
             const string invalidAccountId = "not-a-number";
 
             // Act & Assert
             var act = async () => await _service.GetAccountIdsInIndividualChatsAsync(invalidAccountId);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -189,7 +189,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsChatIdValidAsync_WithValidChatId_ShouldReturnTrue()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const int chatIdAsInt = 123;
 
             _mockChatRepository
@@ -208,7 +208,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsChatIdValidAsync_WithInvalidChatId_ShouldReturnFalse()
         {
             // Arrange
-            const string chatId = "999";
+            var chatId = TestIds.Chat(999);
             const int chatIdAsInt = 999;
 
             _mockChatRepository
@@ -227,7 +227,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsChatIdValidAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const int chatIdAsInt = 456;
             var cancellationToken = new CancellationToken();
 
@@ -243,14 +243,13 @@ public class ChatEntityFrameworkServiceTests
         }
 
         [Test]
-        public void IsChatIdValidAsync_WithInvalidIdFormat_ShouldThrowFormatException()
+        public async Task IsChatIdValidAsync_WithInvalidIdFormat_ShouldReturnFalse()
         {
-            // Arrange
-            const string invalidChatId = "abc";
+            // Act
+            var result = await _service.IsChatIdValidAsync("44");
 
-            // Act & Assert
-            var act = async () => await _service.IsChatIdValidAsync(invalidChatId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeFalse();
         }
     }
 
@@ -261,7 +260,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task CreateIndividualChatAsync_WhenChatDoesNotExist_ShouldCreateNewChatAndReturnId()
         {
             // Arrange
-            var accountIds = new List<string> { "100", "200" };
+            var accountIds = new List<string> { TestIds.Account(100), TestIds.Account(200) };
             var accountIdsAsInt = new List<int> { 100, 200 };
             var newChat = new Chat(accountIdsAsInt);
 
@@ -283,7 +282,7 @@ public class ChatEntityFrameworkServiceTests
             var result = await _service.CreateIndividualChatAsync(accountIds);
 
             // Assert
-            result.Should().Be("0"); // Default ID for new entity
+            result.Should().Be(TestIds.Chat(0)); // Default ID for new entity
             _mockChatRepository.Verify(x => x.GetIndividualChatByAccountIdsAsync(
                 It.Is<List<int>>(ids => ids.SequenceEqual(accountIdsAsInt)), 
                 It.IsAny<CancellationToken>()), Times.Once);
@@ -295,7 +294,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task CreateIndividualChatAsync_WhenChatExists_ShouldReturnExistingChatId()
         {
             // Arrange
-            var accountIds = new List<string> { "300", "400" };
+            var accountIds = new List<string> { TestIds.Account(300), TestIds.Account(400) };
             var accountIdsAsInt = new List<int> { 300, 400 };
             
             // Use reflection to create a chat with a specific ID
@@ -313,7 +312,7 @@ public class ChatEntityFrameworkServiceTests
             var result = await _service.CreateIndividualChatAsync(accountIds);
 
             // Assert
-            result.Should().Be("5");
+            result.Should().Be(TestIds.Chat(5));
             _mockChatRepository.Verify(x => x.GetIndividualChatByAccountIdsAsync(
                 It.Is<List<int>>(ids => ids.SequenceEqual(accountIdsAsInt)), 
                 It.IsAny<CancellationToken>()), Times.Once);
@@ -325,7 +324,7 @@ public class ChatEntityFrameworkServiceTests
         public async Task CreateIndividualChatAsync_WithCancellationToken_ShouldPassTokenToAllMethods()
         {
             // Arrange
-            var accountIds = new List<string> { "500", "600" };
+            var accountIds = new List<string> { TestIds.Account(500), TestIds.Account(600) };
             var accountIdsAsInt = new List<int> { 500, 600 };
             var cancellationToken = new CancellationToken();
 
@@ -355,14 +354,14 @@ public class ChatEntityFrameworkServiceTests
         }
 
         [Test]
-        public void CreateIndividualChatAsync_WithInvalidAccountIds_ShouldThrowFormatException()
+        public async Task CreateIndividualChatAsync_WithInvalidAccountIds_ShouldThrowFormatException()
         {
             // Arrange
-            var invalidAccountIds = new List<string> { "invalid", "200" };
+            var invalidAccountIds = new List<string> { "invalid", TestIds.Account(200) };
 
             // Act & Assert
             var act = async () => await _service.CreateIndividualChatAsync(invalidAccountIds);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
@@ -390,7 +389,7 @@ public class ChatEntityFrameworkServiceTests
             var result = await _service.CreateIndividualChatAsync(accountIds);
 
             // Assert
-            result.Should().Be("0"); // Default ID for new entity
+            result.Should().Be(TestIds.Chat(0)); // Default ID for new entity
             _mockChatRepository.Verify(x => x.GetIndividualChatByAccountIdsAsync(
                 It.Is<List<int>>(ids => ids.SequenceEqual(accountIdsAsInt)), 
                 It.IsAny<CancellationToken>()), Times.Once);
@@ -404,8 +403,8 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsAccountChatMemberAsync_WhenAccountIsMember_ShouldReturnTrue()
         {
             // Arrange
-            const string chatId = "123";
-            const string accountId = "456";
+            var chatId = TestIds.Chat(123);
+            var accountId = TestIds.Account(456);
             const int chatIdAsInt = 123;
             const int accountIdAsInt = 456;
 
@@ -425,8 +424,8 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsAccountChatMemberAsync_WhenAccountIsNotMember_ShouldReturnFalse()
         {
             // Arrange
-            const string chatId = "789";
-            const string accountId = "101";
+            var chatId = TestIds.Chat(789);
+            var accountId = TestIds.Account(101);
             const int chatIdAsInt = 789;
             const int accountIdAsInt = 101;
 
@@ -446,8 +445,8 @@ public class ChatEntityFrameworkServiceTests
         public async Task IsAccountChatMemberAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string chatId = "111";
-            const string accountId = "222";
+            var chatId = TestIds.Chat(111);
+            var accountId = TestIds.Account(222);
             const int chatIdAsInt = 111;
             const int accountIdAsInt = 222;
             var cancellationToken = new CancellationToken();
@@ -464,39 +463,33 @@ public class ChatEntityFrameworkServiceTests
         }
 
         [Test]
-        public void IsAccountChatMemberAsync_WithInvalidChatId_ShouldThrowFormatException()
+        public async Task IsAccountChatMemberAsync_WithInvalidChatId_ShouldReturnFalse()
         {
-            // Arrange
-            const string invalidChatId = "invalid";
-            const string accountId = "123";
+            // Act
+            var result = await _service.IsAccountChatMemberAsync("invalid", TestIds.Account(123));
 
-            // Act & Assert
-            var act = async () => await _service.IsAccountChatMemberAsync(invalidChatId, accountId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeFalse();
         }
 
         [Test]
-        public void IsAccountChatMemberAsync_WithInvalidAccountId_ShouldThrowFormatException()
+        public async Task IsAccountChatMemberAsync_WithInvalidAccountId_ShouldReturnFalse()
         {
-            // Arrange
-            const string chatId = "123";
-            const string invalidAccountId = "invalid";
+            // Act
+            var result = await _service.IsAccountChatMemberAsync(TestIds.Chat(123), "invalid");
 
-            // Act & Assert
-            var act = async () => await _service.IsAccountChatMemberAsync(chatId, invalidAccountId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeFalse();
         }
 
         [Test]
-        public void IsAccountChatMemberAsync_WithBothInvalidIds_ShouldThrowFormatException()
+        public async Task IsAccountChatMemberAsync_WithBothInvalidIds_ShouldReturnFalse()
         {
-            // Arrange
-            const string invalidChatId = "invalid-chat";
-            const string invalidAccountId = "invalid-account";
+            // Act
+            var result = await _service.IsAccountChatMemberAsync("invalid-chat", "invalid-account");
 
-            // Act & Assert
-            var act = async () => await _service.IsAccountChatMemberAsync(invalidChatId, invalidAccountId);
-            act.Should().ThrowAsync<FormatException>();
+            // Assert
+            result.Should().BeFalse();
         }
     }
 }
