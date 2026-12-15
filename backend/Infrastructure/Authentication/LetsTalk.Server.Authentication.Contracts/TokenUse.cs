@@ -1,4 +1,4 @@
-﻿namespace LetsTalk.Server.Authentication.Abstractions;
+﻿namespace LetsTalk.Server.Authentication.Contracts;
 
 /// <summary>
 /// The claim that tells what a token was issued for. Only a background token carries it, so the API can accept the

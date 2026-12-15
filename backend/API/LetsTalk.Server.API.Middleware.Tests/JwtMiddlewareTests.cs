@@ -2,6 +2,7 @@
 using Grpc.Core;
 using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using Microsoft.AspNetCore.Http;

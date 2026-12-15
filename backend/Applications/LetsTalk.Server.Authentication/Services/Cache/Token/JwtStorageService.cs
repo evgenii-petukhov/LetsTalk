@@ -1,4 +1,5 @@
 ﻿using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Authentication.Exceptions;
 using LetsTalk.Server.Authentication.Models;
 using LetsTalk.Server.Configuration.Models;

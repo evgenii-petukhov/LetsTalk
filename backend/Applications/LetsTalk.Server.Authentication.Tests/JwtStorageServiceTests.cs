@@ -1,5 +1,5 @@
 using FluentAssertions;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Authentication.Services.Cache.Token;
 using LetsTalk.Server.Configuration.Models;
 using Microsoft.Extensions.Options;

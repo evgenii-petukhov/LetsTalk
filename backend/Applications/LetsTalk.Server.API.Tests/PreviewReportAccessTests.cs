@@ -7,6 +7,7 @@ using FluentAssertions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Tests.GraphQL;
 using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

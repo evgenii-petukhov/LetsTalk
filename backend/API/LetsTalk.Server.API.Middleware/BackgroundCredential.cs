@@ -1,5 +1,5 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using Microsoft.AspNetCore.Http;
 
 namespace LetsTalk.Server.API.Middleware;

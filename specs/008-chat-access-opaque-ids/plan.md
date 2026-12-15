@@ -21,7 +21,7 @@
   is no such message in that chat (also for an id that cannot be parsed). It serves FR-002 (`not null`) and FR-005.
 - **D3 - A background token is marked** (FR-004). `JwtStorageService.Generate` adds the claim
   `use = background` for `TokenKind.BACKGROUND` (`IJwtCacheService.GenerateAsync` takes the kind). The claim name and
-  value are constants in the authentication abstractions. `JwtMiddleware`, after the Authentication service has
+  value are constants in `LetsTalk.Server.Authentication.Contracts`. `JwtMiddleware`, after the Authentication service has
   validated a token, reads the claim from it (`CanReadToken` first) and stores the fact in `HttpContext.Items`. The
   signature was checked, so the claim cannot be forged, and the gRPC contract does not change.
 - **D4 - `[BackgroundCredentialOnly]`** on `SetLinkPreview` and `SetImagePreview` answers 403 without the claim. The
