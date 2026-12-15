@@ -33,7 +33,7 @@ Same stack as specs 001 to 009. MailKit sends the mail (already used by the Emai
 - `IEmailSender.SendAsync(EmailMessage, CancellationToken)`: one attempt, over the mail server. `DefaultEmailService` becomes `MailKitEmailSender` (the logic is copied unchanged: STARTTLS, authenticate, send, disconnect), so the retry logic is tested with a fake sender.
 
 ### D3. Queue (FR-001, FR-005)
-`Channel.CreateBounded<EmailMessage>(new BoundedChannelOptions(capacity) { FullMode = Wait, SingleReader = true })`, wrapped by a singleton `ChannelEmailQueue` that implements `IEmailQueue` and exposes the reader to the job. `EnqueueAsync` uses `TryWrite`; when it returns false it throws `EmailQueueFullException`. The handler lets the exception go, so the request fails with an error and the user can retry (the existing exception middleware answers; checked in T520).
+`Channel.CreateBounded<EmailMessage>(new BoundedChannelOptions(capacity) { FullMode = Wait, SingleReader = true })`, wrapped by a singleton `ChannelEmailQueue` that implements `IEmailQueue` and exposes the reader to the job. `EnqueueAsync` uses `TryWrite`; when it returns false it throws `EmailQueueFullException`. The handler catches it and throws the existing `ServiceUnavailableException` (API.Middleware) with the queue exception as its inner exception, so the existing exception middleware answers 503 with a message and no stack trace (a plain exception would be a 500 with a stack trace). Decided in T520.
 
 ### D4. The job (FR-004 to FR-008)
 `EmailBackgroundService : BackgroundService`, one reader, one email at a time:
@@ -48,14 +48,14 @@ The job resolves `IEmailSender` as a singleton (MailKit's `SmtpClient` is create
 
 `EmailSettings` gets three properties with defaults in code: `MaxAttempts` = 3, `RetryDelay` = 5 seconds, `QueueCapacity` = 1000. The six existing keys stay required and unchanged. `EmailSettingsValidator` gains ranges (attempts 1 to 10, delay 0 to 5 minutes, capacity 1 to 100000), with messages that name only the key. The environment variables become `LetsTalk__Email__*`.
 
-**Development without mail settings (FR-012, AS4.3).** `AddEmail(configuration, environment)` takes the `IHostEnvironment` (as the other registrations that depend on Development do; checked in T518). It validates the settings itself once at registration, with the same validator:
+**Development without mail settings (FR-012, AS4.3).** `AddEmail(configuration, isDevelopment)` takes the same `bool isDevelopment` that `AddApiServices` already receives from `Program.cs` (T518). It validates the settings itself once at registration, with the same validator:
 - valid: the normal registration (settings through `AddValidatedSettings`, `ChannelEmailQueue`, `MailKitEmailSender`, the hosted service);
-- invalid and `environment.IsDevelopment()`: register `DisabledEmailQueue` (an `IEmailQueue` that discards and logs at debug without any value), register no sender and no hosted service, and log one start-up warning with the failure messages of the validator (they name keys only);
+- invalid and `isDevelopment`: register `DisabledEmailQueue` (an `IEmailQueue` that discards and logs at debug without any value), register no sender and no hosted service, and log one start-up warning with the failure messages of the validator (they name keys only);
 - invalid and not Development: register through `AddValidatedSettings` as today, so the API stops at start with the key's name.
 
 ### D6. API wiring and removal (FR-003, FR-009, FR-010)
 - `GenerateLoginCodeCommandHandler` takes `IEmailQueue` in place of `IProducer<SendEmailRequest>`; text building is untouched.
-- `AddEmail(configuration, environment)` is called in `ApiServiceCollectionExtensions.cs` next to `AddKeepAlive`. It registers the validated settings, the queue (singleton, also as the reader the job needs), the sender and the hosted service, or the disabled queue in Development (D5).
+- `AddEmail(configuration, isDevelopment)` is called in `ApiServiceCollectionExtensions.cs` next to `AddKeepAlive`. It registers the validated settings, the queue (singleton, also as the reader the job needs), the sender and the hosted service, or the disabled queue in Development (D5).
 - Removed: `Applications/LetsTalk.Server.EmailService` (project, entries in `LetsTalk.Server.sln` and `LetsTalk.Server.Apps.slnf`, the `EmailService` line in `RunAll.ps1`); `SendEmailRequest` (and `SendEmailRequestConsumer`); the `SendEmailRequest` producer lines in `CoreServiceCollectionExtensions` (SQS entity name, Kafka producer); `TopicSettings.SendEmailRequest`, `QueueSettings.SendEmailRequest`, their lookups in `ConfigurationHelper` and the `Topics`/`Queues` entries in the API's `appsettings.json`; the test configuration keys `Topics:SendEmailRequest` in the four API test files (and the API tests gain the `EmailService:*` keys, because the API now validates them).
 - Documents: `CLAUDE.md` (services list), `README.md` (diagram node and the microservices table), the constitution (T501), and the notes of specs 001, 002 and 005 stay as history (they describe what was built then).
 

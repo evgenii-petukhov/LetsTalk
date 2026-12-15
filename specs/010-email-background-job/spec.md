@@ -43,7 +43,7 @@ As a user, when I ask for a sign-in code, I receive the email with the code, wit
 - **FR-002** The email MUST have the same sender, subject, plain text and HTML as today. The text of the emails does not change.
 - **FR-003** The handler MUST put an email on the queue only when a new code was created (AS1.2), as today.
 - **FR-004** A failed attempt MUST be repeated up to a configured number of attempts (default 3), with a wait that grows between attempts (default first wait 5 seconds, doubling). The attempts and the first wait are settings with defaults in code, checked at start (spec 005).
-- **FR-005** The queue MUST be limited in size (default 1000 emails). When it is full, putting an email on it MUST fail visibly (the request for the code fails with an error the user can retry), and MUST NOT drop the email silently.
+- **FR-005** The queue MUST be limited in size (default 1000 emails). When it is full, putting an email on it MUST fail visibly (the request for the code answers 503 Service Unavailable with a message that the user can retry later, and no stack trace), and MUST NOT drop the email silently.
 - **FR-006** One failing email MUST NOT stop the job or block the other emails for longer than its own attempts (AS2.3).
 - **FR-007** On shutdown the job MUST stop promptly. Emails still waiting, and an attempt that is running, are abandoned without being sent (AS3.1).
 - **FR-008** A failure MUST be logged as a warning per attempt and as an error after the last one. The logs MUST NOT contain the address, the code, the body or any mail server credential (constitution 1). A success MUST be logged at the information level without the address.

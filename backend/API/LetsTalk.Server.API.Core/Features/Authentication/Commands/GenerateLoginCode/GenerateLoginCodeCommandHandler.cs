@@ -1,8 +1,8 @@
-﻿using LetsTalk.Server.API.Core.Abstractions;
-using LetsTalk.Server.API.Core.Commands;
+﻿using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Authentication.Client.Abstractions;
+using LetsTalk.Server.Email;
 using LetsTalk.Server.Models.Dtos;
-using LetsTalk.Server.Models.Kafka;
 using MediatR;
 using System.Globalization;
 using System.Text;
@@ -11,14 +11,14 @@ namespace LetsTalk.Server.API.Core.Features.Authentication.Commands.GenerateLogi
 
 public class GenerateLoginCodeCommandHandler(
     IAuthenticationClient authenticationClient,
-    IProducer<SendEmailRequest> producer
+    IEmailQueue emailQueue
 ) : IRequestHandler<GenerateLoginCodeCommand, GenerateLoginCodeResponseDto>
 {
     private static readonly CompositeFormat PlainTextTemplate = CompositeFormat.Parse(Localization.LoginCodeEmailPlainText);
     private static readonly CompositeFormat HtmlTemplate = CompositeFormat.Parse(Localization.LoginCodeEmailHtml);
 
     private readonly IAuthenticationClient _authenticationClient = authenticationClient;
-    private readonly IProducer<SendEmailRequest> _producer = producer;
+    private readonly IEmailQueue _emailQueue = emailQueue;
 
     public async Task<GenerateLoginCodeResponseDto> Handle(GenerateLoginCodeCommand request, CancellationToken cancellationToken)
     {
@@ -28,14 +28,21 @@ public class GenerateLoginCodeCommandHandler(
 
         if (isCodeCreated)
         {
-            await _producer.PublishAsync(
-                new SendEmailRequest
-                {
-                    Address = email,
-                    Subject = Localization.LoginCodeEmailSubject,
-                    PlainText = string.Format(CultureInfo.InvariantCulture, PlainTextTemplate, code),
-                    Html = string.Format(CultureInfo.InvariantCulture, HtmlTemplate, code)
-                }, cancellationToken);
+            var message = new EmailMessage(
+                email,
+                Localization.LoginCodeEmailSubject,
+                string.Format(CultureInfo.InvariantCulture, PlainTextTemplate, code),
+                string.Format(CultureInfo.InvariantCulture, HtmlTemplate, code));
+
+            try
+            {
+                await _emailQueue.EnqueueAsync(message, cancellationToken);
+            }
+            catch (EmailQueueFullException ex)
+            {
+                // A 503 the user can retry, instead of a 500 with a stack trace (spec 010, FR-005)
+                throw new ServiceUnavailableException("The email could not be queued, try again later.", ex);
+            }
         }
 
         return new GenerateLoginCodeResponseDto

@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
 
 namespace LetsTalk.Server.Email.Tests;
 
@@ -23,7 +22,7 @@ public class EmailRegistrationTests
         services.AddLogging();
 
         // Act
-        services.AddEmail(Configuration(valid: true), Environment(Environments.Production));
+        services.AddEmail(Configuration(valid: true), false);
         using var provider = services.BuildServiceProvider();
 
         // Assert
@@ -39,21 +38,20 @@ public class EmailRegistrationTests
         // Arrange
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddEmail(Configuration(valid: true), Environment(Environments.Production));
+        services.AddEmail(Configuration(valid: true), false);
         using var provider = services.BuildServiceProvider();
 
         // Act and assert
         provider.GetRequiredService<IEmailQueue>().Should().BeSameAs(provider.GetRequiredService<ChannelEmailQueue>());
     }
 
-    [TestCase("Production")]
-    [TestCase("Staging")]
-    public void AddEmail_WhenASettingIsMissingOutsideDevelopment_ShouldFailValidationWithoutShowingValues(string environment)
+    [Test]
+    public void AddEmail_WhenASettingIsMissingOutsideDevelopment_ShouldFailValidationWithoutShowingValues()
     {
         // Arrange
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddEmail(Configuration(valid: false), Environment(environment));
+        services.AddEmail(Configuration(valid: false), false);
         using var provider = services.BuildServiceProvider();
 
         // Act
@@ -72,7 +70,7 @@ public class EmailRegistrationTests
         services.AddLogging();
 
         // Act
-        services.AddEmail(Configuration(valid: false), Environment(Environments.Development));
+        services.AddEmail(Configuration(valid: false), true);
         using var provider = services.BuildServiceProvider();
 
         // Assert
@@ -88,7 +86,7 @@ public class EmailRegistrationTests
         var logger = new ListLoggerProvider();
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.AddProvider(logger));
-        services.AddEmail(Configuration(valid: false), Environment(Environments.Development));
+        services.AddEmail(Configuration(valid: false), true);
         using var provider = services.BuildServiceProvider();
 
         // Act
@@ -132,13 +130,6 @@ public class EmailRegistrationTests
         }
 
         return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-    }
-
-    private static IHostEnvironment Environment(string name)
-    {
-        var environment = new Mock<IHostEnvironment>();
-        environment.SetupGet(x => x.EnvironmentName).Returns(name);
-        return environment.Object;
     }
 
     private sealed class ListLoggerProvider : ILoggerProvider

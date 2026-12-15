@@ -3,7 +3,6 @@ using LetsTalk.Server.Configuration.Validation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 
 namespace LetsTalk.Server.Email;
 
@@ -17,13 +16,13 @@ public static class EmailServiceCollectionExtensions
     public static IServiceCollection AddEmail(
         this IServiceCollection services,
         IConfiguration configuration,
-        IHostEnvironment environment)
+        bool isDevelopment)
     {
         var section = configuration.GetSection(EmailSettingsValidator.Section);
         var settings = section.Get<EmailSettings>() ?? new EmailSettings();
         var result = new EmailSettingsValidator().Validate(null, settings);
 
-        if (!result.Succeeded && environment.IsDevelopment())
+        if (!result.Succeeded && isDevelopment)
         {
             services.AddSingleton<IEmailQueue, DisabledEmailQueue>();
             services.AddHostedService(provider => new DisabledEmailNotice(
