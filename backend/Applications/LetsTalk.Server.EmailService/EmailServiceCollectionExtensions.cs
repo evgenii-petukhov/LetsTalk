@@ -76,7 +76,7 @@ public static class EmailServiceCollectionExtensions
             }
         });
 
-        services.AddValidatedSettings<EmailServiceSettings, EmailServiceSettingsValidator>(configuration, EmailServiceSettingsValidator.Section);
+        services.AddValidatedSettings<EmailSettings, EmailSettingsValidator>(configuration, EmailSettingsValidator.Section);
         services.AddScoped<IEmailService, DefaultEmailService>();
 
         return services;

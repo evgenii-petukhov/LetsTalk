@@ -6,9 +6,9 @@ using MimeKit;
 
 namespace LetsTalk.Server.EmailService.Services;
 
-public class DefaultEmailService(IOptions<EmailServiceSettings> options) : IEmailService
+public class DefaultEmailService(IOptions<EmailSettings> options) : IEmailService
 {
-    private readonly EmailServiceSettings _settings = options.Value;
+    private readonly EmailSettings _settings = options.Value;
 
     public async Task SendAsync(
         string recipientEmail,
