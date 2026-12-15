@@ -24,8 +24,8 @@ browser history, logs, screenshots and people who were once allowed to see it.
 set it and nothing validates it.
 
 The link preview is stored once per URL (`linkpreviews`, unique on `Url`) and `CreateMessage` reuses it by URL, so
-the sender of a message, not only a stranger, can poison the preview of a URL that is not stored yet. That is why
-"caller is the sender" alone is not enough for the callbacks (FR-004).
+even the user who posted a message can set a false preview for a URL that is not stored yet, and others then see it.
+So checking that the caller posted the message is not enough: the report must also come from the app itself (FR-004).
 
 Both communication modes call the same operations and handlers, so a check in a handler covers REST and GraphQL. The
 preview callbacks are REST in both modes.

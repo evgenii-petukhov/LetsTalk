@@ -21,7 +21,7 @@ public class JwtTokenGrpcService(
         var lifetime = request.Kind == TokenKind.Background
             ? _jwtSettings.BackgroundTokenLifetime
             : _jwtSettings.AccessTokenLifetime;
-        var storedToken = await _jwtCacheService.GenerateAsync(request.AccountId, lifetime);
+        var storedToken = await _jwtCacheService.GenerateAsync(request.AccountId, lifetime, request.Kind);
 
         return new GenerateJwtTokenResponse
         {

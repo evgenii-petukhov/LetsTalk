@@ -43,8 +43,8 @@ public abstract class RefreshSessionServiceTestsBase
     private void SetUpAccessTokens()
     {
         JwtCacheServiceMock
-            .Setup(x => x.GenerateAsync(AccountId, It.IsAny<TimeSpan>()))
-            .ReturnsAsync((string accountId, TimeSpan lifetime) => new StoredToken
+            .Setup(x => x.GenerateAsync(AccountId, It.IsAny<TimeSpan>(), TokenKind.Access))
+            .ReturnsAsync((string accountId, TimeSpan lifetime, TokenKind _) => new StoredToken
             {
                 AccountId = accountId,
                 Token = $"access-{Interlocked.Increment(ref _accessTokenCounter)}",
@@ -72,7 +72,7 @@ public abstract class RefreshSessionServiceTestsBase
         tokens.AccessExpiresAt.Should().Be(Start + Settings.AccessTokenLifetime);
         tokens.RefreshToken.Should().NotBeNullOrWhiteSpace();
         tokens.RefreshExpiresAt.Should().Be(Start + Settings.RefreshIdleLifetime);
-        JwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, Settings.AccessTokenLifetime), Times.Once);
+        JwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, Settings.AccessTokenLifetime, TokenKind.Access), Times.Once);
     }
 
     [Test]
@@ -135,7 +135,7 @@ public abstract class RefreshSessionServiceTestsBase
         var issued = await Service.IssueAsync(AccountId);
         JwtCacheServiceMock.Reset();
         JwtCacheServiceMock
-            .Setup(x => x.GenerateAsync(AccountId, It.IsAny<TimeSpan>()))
+            .Setup(x => x.GenerateAsync(AccountId, It.IsAny<TimeSpan>(), TokenKind.Access))
             .Throws(new InvalidOperationException("The token cache is not available"));
 
         // Act

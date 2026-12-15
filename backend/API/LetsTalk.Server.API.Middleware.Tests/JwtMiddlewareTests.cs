@@ -6,6 +6,8 @@ using LetsTalk.Server.Configuration.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Moq;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace LetsTalk.Server.API.Middleware.Tests;
 
@@ -323,6 +325,72 @@ public class JwtMiddlewareTests
 
         return ctx;
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task InvokeAsync_WhenValidatedTokenIsBackground_ShouldStoreThat(bool fromCookie)
+    {
+        // Arrange
+        var token = CreateJwt(TokenUse.Background);
+        var ctx = fromCookie
+            ? CreateContext(cookieToken: token)
+            : CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeTrue();
+    }
+
+    [TestCase(null)]
+    [TestCase("other")]
+    public async Task InvokeAsync_WhenValidatedTokenIsNotBackground_ShouldNotStoreTheFact(string? use)
+    {
+        // Arrange
+        var token = CreateJwt(use);
+        var ctx = CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task InvokeAsync_WhenBackgroundTokenIsNotValid_ShouldNotStoreTheFact()
+    {
+        // Arrange: the claim counts only after the Authentication service has accepted the token
+        var ctx = CreateContext(cookieToken: CreateJwt(TokenUse.Background));
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    [TestCase("token")]
+    [TestCase("not.a.jwt")]
+    public async Task InvokeAsync_WhenValidatedTokenIsNotReadable_ShouldNotThrow(string token)
+    {
+        // Arrange
+        var ctx = CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    private static string CreateJwt(string? use) =>
+        new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            claims: use is null ? [] : [new Claim(TokenUse.Claim, use)]));
 
     private Task Invoke(HttpContext ctx) => _jwtMiddleware.InvokeAsync(
         ctx,

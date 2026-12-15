@@ -1,5 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using LetsTalk.Server.API.Controllers;
 using LetsTalk.Server.API.Core.MappingProfiles;
@@ -33,6 +35,10 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
     public const string AllowedOrigin = "https://app.example.com";
     public const int MessagesPerPage = 7;
     public const string ValidSignature = "valid-signature";
+
+    /// <summary>A valid token of the same account, issued for a background process (spec 008).</summary>
+    public static readonly string BackgroundToken = new JwtSecurityTokenHandler().WriteToken(
+        new JwtSecurityToken(claims: [new Claim(TokenUse.Claim, TokenUse.Background)]));
 
     private readonly WebApplication _app;
 
@@ -69,6 +75,7 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
         var mediator = new Mock<IMediator>();
         var authenticationClient = new Mock<IAuthenticationClient>();
         authenticationClient.Setup(x => x.ValidateJwtTokenAsync(Token)).ReturnsAsync(AccountId);
+        authenticationClient.Setup(x => x.ValidateJwtTokenAsync(BackgroundToken)).ReturnsAsync(AccountId);
 
         builder.Services.AddSingleton(mediator.Object);
         builder.Services.AddSingleton(authenticationClient.Object);

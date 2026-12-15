@@ -17,8 +17,10 @@ public class MessageProfile : Profile
             .ForMember(x => x.Created, x => x.MapFrom(source => source.DateCreatedUnix));
         CreateMap<MessageServiceModel, MessageDto>()
             .ForMember(x => x.Created, x => x.MapFrom(source => source.DateCreatedUnix));
-        CreateMap<SetLinkPreviewRequest, SetLinkPreviewCommand>();
-        CreateMap<SetImagePreviewRequest, SetImagePreviewCommand>();
+        CreateMap<SetLinkPreviewRequest, SetLinkPreviewCommand>()
+            .ForMember(x => x.AccountId, x => x.Ignore());
+        CreateMap<SetImagePreviewRequest, SetImagePreviewCommand>()
+            .ForMember(x => x.AccountId, x => x.Ignore());
         CreateMap<MessageServiceModel, LinkPreviewDto>()
             .ForMember(x => x.MessageId, x => x.MapFrom(m => m.Id))
             .ForMember(x => x.Title, x => x.MapFrom(m => m.LinkPreview!.Title))

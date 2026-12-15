@@ -1,7 +1,9 @@
 using FluentAssertions;
+using LetsTalk.Server.Authentication.Abstractions;
 using LetsTalk.Server.Authentication.Services.Cache.Token;
 using LetsTalk.Server.Configuration.Models;
 using Microsoft.Extensions.Options;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace LetsTalk.Server.Authentication.Tests;
 
@@ -28,7 +30,7 @@ public class JwtStorageServiceTests
         var before = DateTime.UtcNow;
 
         // Act
-        var storedToken = _service.Generate(AccountId, lifetime);
+        var storedToken = _service.Generate(AccountId, lifetime, TokenKind.Access);
 
         // Assert: the JWT expiry has a resolution of one second
         storedToken.AccountId.Should().Be(AccountId);
@@ -40,7 +42,7 @@ public class JwtStorageServiceTests
     public async Task Generate_WhenLifetimeGiven_ShouldProduceATokenThatValidatesWithTheSameExpiry()
     {
         // Arrange
-        var generated = _service.Generate(AccountId, TimeSpan.FromMinutes(15));
+        var generated = _service.Generate(AccountId, TimeSpan.FromMinutes(15), TokenKind.Access);
 
         // Act
         var stored = await _service.GetStoredTokenAsync(generated.Token);
@@ -48,5 +50,28 @@ public class JwtStorageServiceTests
         // Assert
         stored!.AccountId.Should().Be(AccountId);
         stored.ValidTo.Should().Be(generated.ValidTo);
+    }
+
+    [Test]
+    public void Generate_WhenKindIsBackground_ShouldMarkTheToken()
+    {
+        // Act
+        var storedToken = _service.Generate(AccountId, TimeSpan.FromHours(1), TokenKind.Background);
+
+        // Assert
+        new JwtSecurityTokenHandler().ReadJwtToken(storedToken.Token).Claims
+            .Should().ContainSingle(claim => claim.Type == TokenUse.Claim)
+            .Which.Value.Should().Be(TokenUse.Background);
+    }
+
+    [Test]
+    public void Generate_WhenKindIsAccess_ShouldNotMarkTheToken()
+    {
+        // Act
+        var storedToken = _service.Generate(AccountId, TimeSpan.FromMinutes(15), TokenKind.Access);
+
+        // Assert
+        new JwtSecurityTokenHandler().ReadJwtToken(storedToken.Token).Claims
+            .Should().NotContain(claim => claim.Type == TokenUse.Claim);
     }
 }

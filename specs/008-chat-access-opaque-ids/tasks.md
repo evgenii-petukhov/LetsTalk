@@ -32,21 +32,21 @@ Implementation:
 
 ## Phase 2 - Preview reports (US2)
 Tests first:
-- [ ] **T810** [P] `Authentication.Tests`: a background token carries the claim, an access token does not, a refreshed
+- [x] **T810** [P] `Authentication.Tests`: a background token carries the claim, an access token does not, a refreshed
   access token does not. (D3)
-- [ ] **T811** [P] `API.Middleware.Tests`: the background fact is stored only for a validated token with the claim;
+- [x] **T811** [P] `API.Middleware.Tests`: a request is marked as background only for a validated token with the claim;
   a token that is not a readable JWT does not throw. (D3)
-- [ ] **T812** [P] `API.Tests`: both preview routes answer 403 to an access credential (cookie and header) and 200 to a
-  background credential. (FR-004)
-- [ ] **T813** [P] `API.Core.Tests`: both Set handlers refuse an account that is not the sender and a message outside
+- [x] **T812** [P] `API.Tests`: both preview routes answer 403 to a user's own token (cookie and header) and 200 to a
+  background token. (FR-004)
+- [x] **T813** [P] `API.Core.Tests`: both Set handlers refuse a user who did not post the message, and a message outside
   the chat; nothing is stored or published; the link handler's fallback does not swallow the refusal. (FR-005)
 
 Implementation:
-- [ ] **T814** The claim: constants, `JwtStorageService`, `IJwtCacheService` and both cache services,
+- [x] **T814** The claim: constants, `JwtStorageService`, `IJwtCacheService` and both cache services,
   `JwtTokenGrpcService`. (T810)
-- [ ] **T815** `JwtMiddleware`, `[BackgroundCredentialOnly]`, the account id in the two commands, the handler checks.
+- [x] **T815** `JwtMiddleware`, `[BackgroundCredentialOnly]`, the user id in the two commands, the handler checks.
   (T811 to T813; D3, D4)
-- [ ] **T816** Build, all tests, `CheckWarnings.ps1`. **Checkpoint 2.** Run quickstart Q2 with the owner. Propose the
+- [x] **T816** Build, all tests, `CheckWarnings.ps1`. **Checkpoint 2.** Run quickstart Q2 with the owner. Propose the
   commit; wait.
 
 ## Phase 3 - Identifiers (US3, US4)

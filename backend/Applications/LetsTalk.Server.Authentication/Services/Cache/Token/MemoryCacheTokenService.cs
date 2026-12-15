@@ -27,9 +27,9 @@ public class MemoryCacheTokenService(
             });
     }
 
-    public ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime)
+    public ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime, TokenKind kind)
     {
-        var storedToken = _jwtStorageService.Generate(accountId, lifetime);
+        var storedToken = _jwtStorageService.Generate(accountId, lifetime, kind);
         _memoryCache.Set(GetTokenKey(storedToken.Token!), storedToken.AccountId, storedToken.ValidTo);
         return new ValueTask<StoredToken>(storedToken);
     }

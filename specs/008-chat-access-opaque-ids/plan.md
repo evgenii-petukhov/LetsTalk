@@ -19,15 +19,15 @@
 - **D2 - One new persistence method**, in all three providers:
   `IMessageAgnosticService.GetSenderIdAsync(messageId, chatId)` returns the sender's account id, or `null` when there
   is no such message in that chat (also for an id that cannot be parsed). It serves FR-002 (`not null`) and FR-005.
-- **D3 - A background credential is recognisable** (FR-004). `JwtStorageService.Generate` adds the claim
+- **D3 - A background token is marked** (FR-004). `JwtStorageService.Generate` adds the claim
   `use = background` for `TokenKind.BACKGROUND` (`IJwtCacheService.GenerateAsync` takes the kind). The claim name and
   value are constants in the authentication abstractions. `JwtMiddleware`, after the Authentication service has
   validated a token, reads the claim from it (`CanReadToken` first) and stores the fact in `HttpContext.Items`. The
   signature was checked, so the claim cannot be forged, and the gRPC contract does not change.
 - **D4 - `[BackgroundCredentialOnly]`** on `SetLinkPreview` and `SetImagePreview` answers 403 without the claim. The
-  controller passes the account id into the two commands; the handlers compare it with `GetSenderIdAsync` and throw
-  `NotFoundException` on a mismatch. The check in the link handler is **before** the `try`, so its `catch` cannot
-  swallow it. The account id is set by the server, never bound from the request body.
+  controller puts the user id from the token into the two commands; the handlers compare it with `GetSenderIdAsync` and
+  throw `NotFoundException` on a mismatch. The check in the link handler is **before** the `try`, so its `catch` cannot
+  swallow it. The user id is set by the server, never taken from the request body.
 
 ### Identifiers (MySQL only)
 - **D5 - `IEntityIdCodec`** in `Persistence.EntityFramework.Services`, a singleton:
@@ -53,9 +53,9 @@
   - The unused map `Domain.Message -> MessageDto` in `API.Core` is removed (it would bypass the codec), after
     confirming that nothing calls it.
 - **D8 - Old sessions** (FR-010). `IAccountIdFormat.IsValid(string)` in `AgnosticServices.Abstractions`, registered by
-  each provider (EF: the codec; MongoDB: `ObjectId.TryParse`; Cosmos DB: `Guid.TryParse`), no database call. `JwtMiddleware` treats
-  a validated token with an invalid account id like an invalid token: the cookie is deleted and the request is not
-  signed in; a header token gets 401.
+  each provider (EF: the codec; MongoDB: `ObjectId.TryParse`; Cosmos DB: `Guid.TryParse`), no database call.
+  `JwtMiddleware` treats a token whose user id has the wrong form like an invalid token: the cookie is deleted and the
+  request is not signed in; a header token gets 401.
 - **D9 - Nothing else changes.** The Authentication, Notifications and FileStorage services, the broker messages, the
   Lambdas and both front ends pass identifiers through as strings. Cache keys change with the identifiers and the old
   entries expire within two minutes. No schema, client or migration is regenerated.
@@ -67,7 +67,7 @@
   provider, because only that provider has counting numbers.
 - 4 Test-first: every task group lists its tests before the code.
 - 5 Front ends untouched. 6 Breaking changes, stated: one forced sign-in, old numbered addresses stop working, the
-  preview routes refuse a session credential. Migration path in `deployment.md`.
+  preview routes refuse a signed-in user's own token. Migration path in `deployment.md`.
 - 7 This folder is committed before the code.
 - 8 Both modes are covered by D1; the preview callbacks are not mirrored (table in principle 8).
 

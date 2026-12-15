@@ -57,15 +57,18 @@ public class JwtStorageService : IJwtStorageService
         };
     }
 
-    public StoredToken Generate(string accountId, TimeSpan lifetime)
+    public StoredToken Generate(string accountId, TimeSpan lifetime, TokenKind kind)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
+        List<Claim> claims = [new Claim(CLAIM_ID, accountId)];
+        if (kind == TokenKind.Background)
+        {
+            claims.Add(new Claim(TokenUse.Claim, TokenUse.Background));
+        }
+
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(CLAIM_ID, accountId)
-            ]),
+            Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.Add(lifetime),
             SigningCredentials = _signingCredentials
         };
