@@ -6,7 +6,8 @@
     .unread-count {
         width: 24px;
         height: 24px;
-        background: #ffd356;
+        background: var(--lt-badge-bg);
+        color: var(--lt-badge-text);
         border-radius: 50%;
         display: flex;
         justify-content: center;

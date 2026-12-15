@@ -3,11 +3,11 @@
 @use "../../../../shared-styles/variables" as *;
 
 :host {
-    background: rgb(255 197 35);
+    background: var(--lt-header-from);
     background: linear-gradient(
         90deg,
-        rgb(255 197 35 / 100%) 0%,
-        rgb(255 211 86 / 100%) 100%
+        var(--lt-header-from) 0%,
+        var(--lt-header-to) 100%
     );
 
     app-avatar {

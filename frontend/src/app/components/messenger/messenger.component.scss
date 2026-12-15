@@ -4,12 +4,12 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 0 0 6px rgb(255 255 255 / 40%);
+    box-shadow: 0 0 0 6px var(--lt-surface-ring);
     width: 1000px;
     margin: 28px auto;
     max-height: calc(100vh - 56px);
     border-radius: 10px;
-    background: #fff;
+    background: var(--lt-surface);
     overflow: hidden;
 
     .messenger-container {

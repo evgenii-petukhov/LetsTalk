@@ -4,9 +4,10 @@
     button {
         flex: 1;
         border: none;
-        background: rgb(248, 248, 248);
+        background: var(--lt-control-bg);
+        color: var(--lt-text);
         border-radius: 50vh;
-        box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.35);
+        box-shadow: 0 1px 1px 0 var(--lt-control-shadow);
         display: flex;
         justify-content: center;
         align-items: center;
@@ -14,13 +15,13 @@
         font-size: 14px;
 
         &.accept-call {
-            background: #44b351;
-            color: white;
+            background: var(--lt-accept);
+            color: var(--lt-on-call);
         }
 
         &.end-call {
-            background: red;
-            color: white;
+            background: var(--lt-decline);
+            color: var(--lt-on-call);
 
             ::ng-deep svg {
                 transform: rotate(135deg);

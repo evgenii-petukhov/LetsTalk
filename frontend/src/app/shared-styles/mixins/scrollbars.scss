@@ -3,8 +3,8 @@
     $radius: 4px,
     $border-thickness: 1px,
     $background-color: transparent,
-    $foreground-color: rgb(0 0 0 / 10%),
-    $border-color: rgb(0 0 0 / 20%)
+    $foreground-color: var(--lt-scrollbar-thumb),
+    $border-color: var(--lt-scrollbar-border)
 ) {
     // For Chrome & Safari
     &::-webkit-scrollbar {

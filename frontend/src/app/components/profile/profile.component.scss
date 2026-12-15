@@ -33,7 +33,7 @@
 
                 .avatar-border {
                     border-radius: 50%;
-                    border: 2px solid rgb(0 0 0 / 40%);
+                    border: 2px solid var(--lt-border);
                     overflow: hidden;
 
                     .avatar {
@@ -48,13 +48,13 @@
                             display: none;
                             position: absolute;
                             inset: 0;
-                            background: rgb(0 0 0 / 40%);
+                            background: var(--lt-overlay);
                             align-items: center;
                             justify-content: center;
 
                             .avatar-upload-text {
                                 font-size: 40px;
-                                color: rgb(255 255 255 / 80%);
+                                color: var(--lt-overlay-text);
                             }
 
                             input[type="file"] {

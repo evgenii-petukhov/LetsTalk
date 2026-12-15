@@ -4,8 +4,9 @@
     button {
         flex: 1;
         border: none;
-        background: rgb(248, 248, 248);
+        background: var(--lt-control-bg);
+        color: var(--lt-text);
         border-radius: 50%;
-        box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.35);
+        box-shadow: 0 1px 1px 0 var(--lt-control-shadow);
     }
 }
