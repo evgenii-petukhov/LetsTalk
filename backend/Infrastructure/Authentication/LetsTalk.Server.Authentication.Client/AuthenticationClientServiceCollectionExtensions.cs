@@ -1,4 +1,4 @@
-﻿using LetsTalk.Server.Authentication.Abstractions;
+﻿using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Configuration.Validation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

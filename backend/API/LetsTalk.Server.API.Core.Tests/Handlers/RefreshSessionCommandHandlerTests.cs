@@ -3,7 +3,7 @@ using AutoMapper;
 using FluentAssertions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Authentication.Commands.RefreshSession;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using Moq;
 
 namespace LetsTalk.Server.API.Core.Tests.Handlers;

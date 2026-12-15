@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Infrastructure\Authentication\LetsTalk.Server.Authentication.Abstractions\LetsTalk.Server.Authentication.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\Authentication\LetsTalk.Server.Authentication.Client.Abstractions\LetsTalk.Server.Authentication.Client.Abstractions.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Authentication\LetsTalk.Server.Authentication.Contracts\LetsTalk.Server.Authentication.Contracts.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Configuration\LetsTalk.Server.Configuration\LetsTalk.Server.Configuration.csproj" />
     <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Cors\LetsTalk.Server.Cors.csproj" />

@@ -6,7 +6,7 @@ using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.CreateMessage;
 using LetsTalk.Server.API.Core.Models.HtmlGenerator;
 using LetsTalk.Server.API.Models.Message;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Exceptions;
 using LetsTalk.Server.Models.Kafka;

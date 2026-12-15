@@ -1,5 +1,5 @@
 using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using MediatR;
 
 namespace LetsTalk.Server.API.Core.Features.Authentication.Commands.Logout;

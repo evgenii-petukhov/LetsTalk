@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 
 namespace LetsTalk.Server.API.Core.Features.Authentication.Commands.EmailLogin;
 

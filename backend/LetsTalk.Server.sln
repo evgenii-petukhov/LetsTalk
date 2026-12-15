@@ -135,7 +135,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Configurati
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Configuration.Tests", "Infrastructure\Configuration\LetsTalk.Server.Configuration.Tests\LetsTalk.Server.Configuration.Tests.csproj", "{2C2259D5-D70C-BD21-D021-C17093A81B25}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Abstractions", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Abstractions\LetsTalk.Server.Authentication.Abstractions.csproj", "{35BA9F51-BC8D-78F8-7C7C-131C06666C57}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Client.Abstractions", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Client.Abstractions\LetsTalk.Server.Authentication.Client.Abstractions.csproj", "{35BA9F51-BC8D-78F8-7C7C-131C06666C57}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Contracts", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Contracts\LetsTalk.Server.Authentication.Contracts.csproj", "{7D04E0E8-D32F-4A6D-95F8-9871A317217B}"
 EndProject

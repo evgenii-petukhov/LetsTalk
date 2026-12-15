@@ -8,7 +8,7 @@ using LetsTalk.Server.API.Core.MappingProfiles;
 using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Middleware;
 using LetsTalk.Server.API.Operations;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;

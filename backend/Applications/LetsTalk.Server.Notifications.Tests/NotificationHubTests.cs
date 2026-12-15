@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Grpc.Core;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
 using LetsTalk.Server.Notifications.Abstractions;

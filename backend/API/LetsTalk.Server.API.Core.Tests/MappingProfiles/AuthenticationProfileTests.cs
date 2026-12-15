@@ -3,7 +3,7 @@ using AutoMapper;
 using FluentAssertions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.MappingProfiles;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LetsTalk.Server.API.Core.Tests.MappingProfiles;

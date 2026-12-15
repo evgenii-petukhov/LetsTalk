@@ -1,4 +1,4 @@
-﻿namespace LetsTalk.Server.Authentication.Abstractions;
+﻿namespace LetsTalk.Server.Authentication.Client.Abstractions;
 
 public interface IAuthenticationClient
 {

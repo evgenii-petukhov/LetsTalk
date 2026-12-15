@@ -1,7 +1,7 @@
 using FluentAssertions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Authentication.Commands.EmailLogin;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using Moq;
 
 namespace LetsTalk.Server.API.Core.Tests.Validators;
