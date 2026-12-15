@@ -2,7 +2,7 @@
 @use "../../../../shared-styles/mixins/avatar-styles" as *;
 
 :host {
-    background: rgb(0 0 0 / 10%);
+    background: var(--lt-panel-tint);
 
     app-user-details {
         padding: 0;

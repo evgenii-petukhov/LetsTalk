@@ -20,7 +20,7 @@
     --lt-header-to: rgb(255 211 86);
     --lt-accent: #ffc523;
     --lt-badge-bg: #ffd356;
-    --lt-badge-text: #212529;
+    --lt-badge-text: #000;
     --lt-accept: #44b351;
     --lt-decline: red;
     --lt-on-call: white;
@@ -64,5 +64,12 @@
         --lt-overlay-text: rgb(255 255 255 / 80%);
         --lt-scrollbar-thumb: rgb(255 255 255 / 15%);
         --lt-scrollbar-border: rgb(255 255 255 / 25%);
+    }
+
+    // Bootstrap keeps its blue outline button in dark, which is hard to read there (spec 009, NFR-001).
+    // `:root .btn` outranks the copies of the rule in component styles.
+    :root .btn.btn-outline-primary {
+        --bs-btn-color: #6ea8fe;
+        --bs-btn-border-color: #6ea8fe;
     }
 }

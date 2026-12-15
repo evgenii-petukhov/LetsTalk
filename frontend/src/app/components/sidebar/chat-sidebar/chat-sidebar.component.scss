@@ -15,11 +15,11 @@
         font-size: 40px;
         line-height: 40px;
         border: none;
-        color: #ffc523;
+        color: var(--lt-accent);
         padding: 0;
 
         fa-icon {
-            filter: drop-shadow(0 1px 0 rgb(0 0 0 / 35%));
+            filter: drop-shadow(0 1px 0 var(--lt-control-shadow));
         }
     }
 

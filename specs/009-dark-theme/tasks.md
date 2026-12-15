@@ -23,15 +23,16 @@ Then:
 
 ## Phase 2 - Components (US2)
 Tests first:
-- [ ] **T910** `theme.spec.ts`: every used token is defined; no colour literal outside the allowed files. (NFR-002)
+- [x] **T910** `theme.spec.ts`: every used token is defined; no colour literal outside the allowed files. (NFR-002)
 
 Then:
-- [ ] **T911** [P] Shared mixins and partials: `scrollbars`, `center-container`; shared `top-panel`, `avatar`.
-- [ ] **T912** [P] Pages: `messenger`, `privacy-policy`, `profile`; the outline button rule. (D4)
-- [ ] **T913** [P] Sidebar: header, rows, selection, new chat button, log out, unread counter.
-- [ ] **T914** [P] Chat: bubble, compose area and textarea, send and attach, round and call buttons, error and not
+- [x] **T911** [P] Shared mixins and partials: `scrollbars`, `center-container`; shared `top-panel`, `avatar`.
+- [x] **T912** [P] Pages: `messenger`, `privacy-policy`, `profile`; the outline button rule. (D4)
+- [x] **T913** [P] Sidebar: header, rows, selection, new chat button, log out, unread counter.
+- [x] **T914** [P] Chat: bubble, compose area and textarea, send and attach, round and call buttons, error and not
   found states. (D4)
-- [ ] **T915** `npm run test:run`, `npm run lint`, `npm run build`. **Checkpoint 2.**
+- [x] **T915** `npm run test:run`, lint, `npm run build`. Lint is run without `--fix` and must add no finding to
+  the ones `master` already has. **Checkpoint 2.**
 
 ## Phase 3 - Verification and documentation
 - [ ] **T920** Walk through [quickstart.md](quickstart.md) in both themes; tune dark values if needed, in the theme

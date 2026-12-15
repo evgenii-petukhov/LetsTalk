@@ -2,8 +2,8 @@
  * Guards of the dark theme (spec 009, plan D6). jsdom evaluates neither SCSS nor media queries,
  * so the specs read the source files.
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 
 type Rgba = [number, number, number, number];
 
@@ -21,6 +21,32 @@ const ICON_RATIO = 3;
 
 const readSource = (path: string): string =>
     readFileSync(resolve(SOURCE_ROOT, path), 'utf8');
+
+/** The call screens and the image viewer are dark in both themes (spec 009, FR-006). */
+const ALWAYS_DARK = [
+    'video-call.component.scss',
+    'incoming-call.component.scss',
+    'ongoing-call-panel.component.scss',
+    'image-viewer.component.scss',
+];
+const THEME_FILE = 'app/shared-styles/_theme.scss';
+const COLOR_LITERAL =
+    /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|:[^;{}]*(?<![-\w$])(?:white|black|red|green|blue|yellow|gr[ae]y)(?![-\w])/g;
+
+/** Every stylesheet except the theme file, as paths relative to the source folder. */
+const listStylesheets = (): string[] =>
+    readdirSync(SOURCE_ROOT, { recursive: true, encoding: 'utf8' })
+        .filter((path) => path.endsWith('.scss'))
+        .map((path) =>
+            relative(SOURCE_ROOT, resolve(SOURCE_ROOT, path)).replaceAll(
+                '\\',
+                '/',
+            ),
+        )
+        .filter((path) => path !== THEME_FILE);
+
+const readWithoutComments = (path: string): string =>
+    readSource(path).replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, '');
 
 const readTokens = (scss: string): Map<string, string> =>
     new Map(
@@ -138,6 +164,53 @@ describe('Theme', () => {
 
             expect(light.size).toBeGreaterThan(0);
             expect([...dark.keys()].sort()).toEqual([...light.keys()].sort());
+        });
+    });
+
+    describe('stylesheets', () => {
+        it('should use only defined tokens', () => {
+            const { light } = readThemes();
+
+            const undefinedTokens = listStylesheets().flatMap((path) =>
+                [...readSource(path).matchAll(/var\((--lt-[\w-]+)/g)]
+                    .filter((match) => !light.has(match[1]))
+                    .map((match) => `${path}: ${match[1]}`),
+            );
+
+            expect(undefinedTokens).toEqual([]);
+        });
+
+        it('should leave colours to the theme file', () => {
+            const literals = listStylesheets()
+                .filter(
+                    (path) => !ALWAYS_DARK.some((file) => path.endsWith(file)),
+                )
+                .flatMap((path) =>
+                    [...readWithoutComments(path).matchAll(COLOR_LITERAL)].map(
+                        (match) => `${path}: ${match[0]}`,
+                    ),
+                );
+
+            expect(literals).toEqual([]);
+        });
+    });
+
+    describe('dark outline button', () => {
+        // Component copies of Bootstrap use `.btn-outline-primary[_ngcontent]`, so the rule must outrank them.
+        const RULE =
+            /:root \.btn\.btn-outline-primary\s*\{[^}]*--bs-btn-color:\s*(#[0-9a-f]{6});[^}]*\}/;
+
+        it('should be readable on the surface and outrank component styles', () => {
+            const [, dark] = readSource(THEME_FILE).split(DARK_MEDIA_QUERY);
+            const color = RULE.exec(dark)?.[1];
+
+            expect(color).toBeDefined();
+            expect(
+                contrast(
+                    parseColor(color as string),
+                    parseColor(BOOTSTRAP_DARK_BODY_BG),
+                ),
+            ).toBeGreaterThanOrEqual(TEXT_RATIO);
         });
     });
 

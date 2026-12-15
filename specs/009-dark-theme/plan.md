@@ -67,7 +67,7 @@ Bootstrap gives floating labels.
 | `--lt-bubble-shadow` | `rgb(0 0 0 / 70%)` | `rgb(0 0 0 / 80%)` | message |
 | `--lt-header-from` / `-to` | `rgb(255 197 35)` / `rgb(255 211 86)` | `#6e5310` / `#7c601a` | chat list header |
 | `--lt-accent` | `#ffc523` | `#ffc523` | new chat button |
-| `--lt-badge-bg` / `-text` | `#ffd356` / `#212529` | `#ffd356` / `#212529` | unread counter |
+| `--lt-badge-bg` / `-text` | `#ffd356` / `#000` | `#ffd356` / `#212529` | unread counter |
 | `--lt-accept` / `--lt-decline` / `--lt-on-call` | `#44b351` / `red` / `white` | same | call buttons |
 | `--lt-error-icon` | `rgb(0 0 0 / 70%)` | `rgb(255 255 255 / 70%)` | error state |
 | `--lt-empty-icon` | `rgb(0 0 0 / 30%)` | `rgb(255 255 255 / 40%)` | not found state |
@@ -78,9 +78,13 @@ The dark values are a starting point. They may be tuned during the walk-through 
 value is changed in this table too.
 
 ### D4. Places that set no colour today
-- `auto-resize-text-area` textarea: `background: transparent; color: inherit`, so it matches the compose box.
+- `auto-resize-text-area` textarea: `background: transparent; color: var(--lt-text)` (black today), so it matches
+  the compose box.
+- Round and call buttons: `color: var(--lt-text)`, the black the browser gives them today.
 - `.btn-outline-primary` in dark: Bootstrap keeps `#0d6efd`, which is below 4.5:1 on the dark surface. The theme file
-  sets its text and border to `#6ea8fe` inside the media query (NFR-001).
+  sets its text and border to `#6ea8fe` inside the media query (NFR-001). The selector is
+  `:root .btn.btn-outline-primary`, because pages that import Bootstrap carry a scoped copy of the button rule that
+  outranks a plain class selector.
 
 ### D5. Always dark
 `video-call`, `incoming-call`, `ongoing-call-panel` and `image-viewer` keep their fixed colours (FR-006). Buttons

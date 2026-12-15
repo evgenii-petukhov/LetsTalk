@@ -22,6 +22,8 @@
         textarea {
             flex: 1 1 auto;
             resize: none;
+            background: transparent;
+            color: var(--lt-text);
             border: none;
             outline: none;
             font-size: 15px;

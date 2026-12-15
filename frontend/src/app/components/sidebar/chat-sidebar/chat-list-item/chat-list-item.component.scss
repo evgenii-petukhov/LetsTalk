@@ -4,7 +4,7 @@
 a {
     display: flex;
     text-decoration: none;
-    color: #000;
+    color: var(--lt-text);
     padding: 10px;
     align-items: center;
     gap: 10px;

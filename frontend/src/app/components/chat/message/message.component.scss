@@ -10,8 +10,8 @@
         display: inline-block;
         position: relative;
         max-width: 80%;
-        background-color: #ffffeb;
-        box-shadow: 0 0 2px 0 rgb(0 0 0 / 70%);
+        background-color: var(--lt-bubble-bg);
+        box-shadow: 0 0 2px 0 var(--lt-bubble-shadow);
         border-radius: 7px;
 
         .bubble-inner-container {

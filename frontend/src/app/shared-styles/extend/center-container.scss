@@ -7,7 +7,7 @@
 
 %centered {
     flex: 0 1 auto;
-    background: #fff;
-    box-shadow: 0 0 0 6px rgb(255 255 255 / 40%);
+    background: var(--lt-surface);
+    box-shadow: 0 0 0 6px var(--lt-surface-ring);
     border-radius: 10px;
 }

@@ -6,7 +6,7 @@
     z-index: 1;
     
     app-top-panel {
-        background: rgb(0 0 0 / 10%);
+        background: var(--lt-panel-tint);
 
         app-avatar {
             @include avatar-styles($avatar-size-desktop, 42px);
