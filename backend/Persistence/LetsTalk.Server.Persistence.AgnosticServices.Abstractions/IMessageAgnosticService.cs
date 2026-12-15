@@ -62,4 +62,7 @@ public interface IMessageAgnosticService
         int height,
         FileStorageTypes fileStorageType,
         CancellationToken cancellationToken = default);
+
+    /// <summary>The sender's account id, or <c>null</c> when <paramref name="chatId"/> has no such message (spec 008, FR-002).</summary>
+    Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
 }

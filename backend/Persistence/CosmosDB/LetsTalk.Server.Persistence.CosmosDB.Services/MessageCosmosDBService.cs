@@ -178,4 +178,9 @@ public class MessageCosmosDBService(
 
         return mappedMessage;
     }
+
+    public Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        return _messageRepository.GetSenderIdAsync(messageId, chatId, cancellationToken);
+    }
 }

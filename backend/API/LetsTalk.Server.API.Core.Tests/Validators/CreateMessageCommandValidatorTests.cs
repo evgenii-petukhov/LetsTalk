@@ -10,6 +10,8 @@ namespace LetsTalk.Server.API.Core.Tests.Validators;
 public class CreateMessageCommandValidatorTests
 {
     private const string SampleChatId = "1";
+    private const string SampleSenderId = "2";
+    private const string ChatErrorMessage = "Chat must exist";
 
     private CreateMessageCommandValidator _validator;
     private Mock<IChatAgnosticService> _mockChatAgnosticService;
@@ -22,53 +24,61 @@ public class CreateMessageCommandValidatorTests
     }
 
     [Test]
-    public async Task ValidateAsync_When_ChatIdIsValidInteger_TextIsNull_ImageIsNull_DoesNotExistInDatabase_ShouldContainValidationErrors()
+    public async Task ValidateAsync_WhenSenderIsNotChatMember_ShouldContainChatError()
     {
         // Arrange
         var request = new CreateMessageCommand
         {
-            ChatId = SampleChatId
+            ChatId = SampleChatId,
+            SenderId = SampleSenderId
         };
-        var cancellationToken = new CancellationToken();
-
-        _mockChatAgnosticService
-            .Setup(x => x.IsChatIdValidAsync(SampleChatId, cancellationToken))
-            .ReturnsAsync(false);
 
         // Act
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
+        var validationResult = await _validator.ValidateAsync(request);
 
         // Assert
-        validationResult.Should().NotBeNull();
-        validationResult.IsValid.Should().BeFalse();
-        validationResult.Errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo(
-        [
-            "Chat must exist"
-        ]);
-        _mockChatAgnosticService.Verify(x => x.IsChatIdValidAsync(SampleChatId, cancellationToken), Times.Once);
+        validationResult.Errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo([ChatErrorMessage]);
+        _mockChatAgnosticService.Verify(
+            x => x.IsAccountChatMemberAsync(SampleChatId, SampleSenderId, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Test]
-    public async Task ValidateAsync_When_ChatIdIsValidInteger_TextIsNotEmpty_ImageIsNull_ExistsInDatabase_ShouldBeValid()
+    public async Task ValidateAsync_WhenSenderIsChatMember_ShouldBeValid()
     {
         // Arrange
         var request = new CreateMessageCommand
         {
-            ChatId = SampleChatId
+            ChatId = SampleChatId,
+            SenderId = SampleSenderId
         };
-        var cancellationToken = new CancellationToken();
 
         _mockChatAgnosticService
-            .Setup(x => x.IsChatIdValidAsync(SampleChatId, cancellationToken))
+            .Setup(x => x.IsAccountChatMemberAsync(SampleChatId, SampleSenderId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
+        var validationResult = await _validator.ValidateAsync(request);
 
         // Assert
-        validationResult.Should().NotBeNull();
         validationResult.IsValid.Should().BeTrue();
-        validationResult.Errors.Should().BeEmpty();
-        _mockChatAgnosticService.Verify(x => x.IsChatIdValidAsync(SampleChatId, cancellationToken), Times.Once);
+    }
+
+    [TestCase(null)]
+    [TestCase(" ")]
+    public async Task ValidateAsync_WhenChatIdIsBlank_ShouldContainChatErrorWithoutQuery(string? chatId)
+    {
+        // Arrange
+        var request = new CreateMessageCommand
+        {
+            ChatId = chatId,
+            SenderId = SampleSenderId
+        };
+
+        // Act
+        var validationResult = await _validator.ValidateAsync(request);
+
+        // Assert
+        validationResult.Errors.Select(error => error.ErrorMessage).Should().BeEquivalentTo([ChatErrorMessage]);
+        _mockChatAgnosticService.VerifyNoOtherCalls();
     }
 }

@@ -151,4 +151,9 @@ public class MessageMongoDBService(
 
         return _mapper.Map<MessageServiceModel>(message);
     }
+
+    public Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        return _messageRepository.GetSenderIdAsync(messageId, chatId, cancellationToken);
+    }
 }

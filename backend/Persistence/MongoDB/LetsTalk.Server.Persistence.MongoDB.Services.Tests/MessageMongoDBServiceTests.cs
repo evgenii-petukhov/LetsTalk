@@ -1119,4 +1119,42 @@ public class MessageMongoDBServiceTests
             _mockMessageRepository.Verify(x => x.SetImagePreviewAsync(messageId, filename, imageFormat, width, height, fileStorageType, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
+
+    [TestFixture]
+    public class GetSenderIdAsyncTests : MessageMongoDBServiceTests
+    {
+        private const string SenderChatId = "chat";
+        private const string SentMessageId = "message";
+        private const string MessageSenderId = "sender";
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInChat_ShouldReturnSender()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(SentMessageId, SenderChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(MessageSenderId);
+
+            // Act
+            var result = await _service.GetSenderIdAsync(SentMessageId, SenderChatId);
+
+            // Assert
+            result.Should().Be(MessageSenderId);
+        }
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInAnotherChat_ShouldReturnNull()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(SentMessageId, SenderChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string?)null);
+
+            // Act
+            var result = await _service.GetSenderIdAsync(SentMessageId, SenderChatId);
+
+            // Assert
+            result.Should().BeNull();
+        }
+    }
 }

@@ -1089,4 +1089,34 @@ public class ChatMongoDBServiceIntegrationTests
             }
         };
     }
+
+    [Test]
+    public async Task GetSenderId_AgainstRealRepository_ShouldReturnSenderOnlyForTheChatOfTheMessage()
+    {
+        // Arrange
+        var chat = new Chat { AccountIds = [NeilJohnston.Id!, BobPettit.Id!], IsIndividual = true };
+        var otherChat = new Chat { AccountIds = [NeilJohnston.Id!, RickBarry.Id!], IsIndividual = true };
+        await _chatCollection.InsertManyAsync([chat, otherChat]);
+        var message = new Message { ChatId = chat.Id, SenderId = BobPettit.Id };
+        await _messageCollection.InsertOneAsync(message);
+        var repository = new MessageRepository(
+            new MongoClient(_runner.ConnectionString),
+            Options.Create(new MongoDBSettings { DatabaseName = "LetsTalk" }));
+
+        // Act & Assert
+        (await repository.GetSenderIdAsync(message.Id!, chat.Id!)).Should().Be(BobPettit.Id);
+        (await repository.GetSenderIdAsync(message.Id!, otherChat.Id!)).Should().BeNull();
+        (await repository.GetSenderIdAsync("abc", chat.Id!)).Should().BeNull();
+        (await repository.GetSenderIdAsync(message.Id!, null!)).Should().BeNull();
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("abc")]
+    public async Task IsAccountChatMember_WhenIdIsMalformed_ShouldReturnFalse(string? id)
+    {
+        // Act & Assert
+        (await _service.IsAccountChatMemberAsync(id!, NeilJohnston.Id!)).Should().BeFalse();
+        (await _service.IsAccountChatMemberAsync(NeilJohnston.Id!, id!)).Should().BeFalse();
+    }
 }

@@ -48,4 +48,6 @@ public interface IMessageRepository
         int height,
         FileStorageTypes fileStorageType,
         CancellationToken cancellationToken = default);
+
+    Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
 }

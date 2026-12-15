@@ -1,5 +1,6 @@
 ﻿using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using LetsTalk.Server.Telemetry.Abstractions;
@@ -18,6 +19,11 @@ public class HandleIncomingCallCommandHandler(
 
     public async Task<Unit> Handle(HandleIncomingCallCommand request, CancellationToken cancellationToken)
     {
+        if (!await _chatAgnosticService.IsAccountChatMemberAsync(request.ChatId, request.AccountId, cancellationToken))
+        {
+            throw new NotFoundException($"Chat with id '{request.ChatId}' was not found.");
+        }
+
         var accountIds = await _chatAgnosticService.GetChatMemberAccountIdsAsync(request.ChatId, cancellationToken);
 
         var recipientId = accountIds.FirstOrDefault(x => x != request.AccountId);

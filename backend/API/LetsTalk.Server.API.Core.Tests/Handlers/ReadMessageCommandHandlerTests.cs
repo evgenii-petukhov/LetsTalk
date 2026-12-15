@@ -2,6 +2,7 @@ using FluentAssertions;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.ReadMessage;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using MediatR;
 using Moq;
@@ -12,6 +13,7 @@ namespace LetsTalk.Server.API.Core.Tests.Handlers;
 public class ReadMessageCommandHandlerTests
 {
     private Mock<IMessageAgnosticService> _messageAgnosticServiceMock;
+    private Mock<IChatAgnosticService> _chatAgnosticServiceMock;
     private Mock<IChatCacheManager> _chatCacheManagerMock;
     private ReadMessageCommandHandler _handler;
 
@@ -20,9 +22,19 @@ public class ReadMessageCommandHandlerTests
     {
         _messageAgnosticServiceMock = new Mock<IMessageAgnosticService>();
         _chatCacheManagerMock = new Mock<IChatCacheManager>();
-        
+
+        // The caller is a member and the message is in the chat, unless a test says otherwise
+        _chatAgnosticServiceMock = new Mock<IChatAgnosticService>();
+        _chatAgnosticServiceMock
+            .Setup(x => x.IsAccountChatMemberAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("sender-id");
+
         _handler = new ReadMessageCommandHandler(
             _messageAgnosticServiceMock.Object,
+            _chatAgnosticServiceMock.Object,
             _chatCacheManagerMock.Object);
     }
 
@@ -575,5 +587,39 @@ public class ReadMessageCommandHandlerTests
         // Assert
         result.Should().Be(Unit.Value);
         result.Should().NotBeNull();
+    }
+
+    [Test]
+    public void Handle_WhenCallerIsNotChatMember_ShouldRefuseAndStoreNothing()
+    {
+        // Arrange
+        var command = new ReadMessageCommand { ChatId = "chat-123", AccountId = "outsider", MessageId = "message-789" };
+        _chatAgnosticServiceMock
+            .Setup(x => x.IsAccountChatMemberAsync("chat-123", "outsider", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        // Act & Assert
+        Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+
+        _messageAgnosticServiceMock.VerifyNoOtherCalls();
+        _chatCacheManagerMock.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    public void Handle_WhenMessageIsNotInChat_ShouldRefuseAndStoreNothing()
+    {
+        // Arrange
+        var command = new ReadMessageCommand { ChatId = "chat-123", AccountId = "account-456", MessageId = "elsewhere" };
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync("elsewhere", "chat-123", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string?)null);
+
+        // Act & Assert
+        Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+
+        _messageAgnosticServiceMock.Verify(
+            x => x.MarkAsReadAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        _chatCacheManagerMock.VerifyNoOtherCalls();
     }
 }

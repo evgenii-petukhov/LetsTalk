@@ -40,9 +40,10 @@ preview callbacks are REST in both modes.
 Either way the request carries the background token, and the result comes back over the same two API routes.
 
 ## 3. Identifier formats today
-- MongoDB and Cosmos DB use 24-hex-digit ObjectIds, not GUIDs. They are not consecutive, but they are built from a
-  time, a random value of the creating process and a counter, so whoever has seen one can try its neighbours: they are
-  hard to guess, but not secrets. The access checks protect these providers.
+- Cosmos DB uses version 7 GUIDs, written as 32 hex digits without dashes (`Guid.CreateVersion7().ToString("N")`):
+  a time and 74 random bits, so a neighbour cannot be guessed.
+- MongoDB uses 24-hex-digit ObjectIds: a time, a random value of the creating process and a counter, so whoever has
+  seen one can try its neighbours. They are hard to guess, but not secrets. The access checks protect both providers.
 - MySQL uses `int` keys, turned into strings in the EntityFramework services and mapping profiles only. Everything
   above that layer (API, GraphQL, notifications, broker messages, the Authentication service, caches, Angular) treats
   identifiers as opaque strings. `frontend-next` does too. The Angular "not yet created chat" identifiers are negative

@@ -225,4 +225,31 @@ public class MessageRepository(
         }
         return messages;
     }
+
+    public async Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(messageId) || string.IsNullOrWhiteSpace(chatId))
+        {
+            return null;
+        }
+
+        // A query, not a point read: any text is safe as a parameter, while some characters are not valid in an item id
+        var query = new QueryDefinition("SELECT VALUE c.senderId FROM c WHERE c.id = @id")
+            .WithParameter("@id", messageId);
+
+        using var iterator = _messageContainer.GetItemQueryIterator<string>(
+            query,
+            requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(chatId) });
+
+        while (iterator.HasMoreResults)
+        {
+            var page = await iterator.ReadNextAsync(cancellationToken);
+            if (page.Count > 0)
+            {
+                return page.First();
+            }
+        }
+
+        return null;
+    }
 }

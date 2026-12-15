@@ -697,4 +697,56 @@ public class MessageEntityFrameworkServiceTests
     {
         return new ChatMessageStatus(chatId, accountId, messageId);
     }
+
+    [TestFixture]
+    public class GetSenderIdAsyncTests : MessageEntityFrameworkServiceTests
+    {
+        private const int ChatId = 456;
+        private const int MessageId = 789;
+        private const int SenderId = 123;
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInChat_ShouldReturnSender()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(MessageId, ChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(SenderId);
+
+            // Act
+            var result = await _service.GetSenderIdAsync("789", "456");
+
+            // Assert
+            result.Should().Be("123");
+        }
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInAnotherChat_ShouldReturnNull()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(MessageId, ChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int?)null);
+
+            // Act
+            var result = await _service.GetSenderIdAsync("789", "456");
+
+            // Assert
+            result.Should().BeNull();
+        }
+
+        [TestCase(null, "456")]
+        [TestCase("abc", "456")]
+        [TestCase("789", null)]
+        [TestCase("789", "")]
+        public async Task GetSenderId_WhenIdIsMalformed_ShouldReturnNull(string? messageId, string? chatId)
+        {
+            // Act
+            var result = await _service.GetSenderIdAsync(messageId!, chatId!);
+
+            // Assert
+            result.Should().BeNull();
+            _mockMessageRepository.VerifyNoOtherCalls();
+        }
+    }
 }

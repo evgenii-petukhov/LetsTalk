@@ -164,6 +164,22 @@ public class MessageEntityFrameworkService(
         return _mapper.Map<MessageServiceModel>(message);
     }
 
+    public async Task<string?> GetSenderIdAsync(
+        string messageId,
+        string chatId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!int.TryParse(messageId, CultureInfo.InvariantCulture, out var messageIdAsInt)
+            || !int.TryParse(chatId, CultureInfo.InvariantCulture, out var chatIdAsInt))
+        {
+            return null;
+        }
+
+        var senderId = await _messageRepository.GetSenderIdAsync(messageIdAsInt, chatIdAsInt, cancellationToken);
+
+        return senderId?.ToString(CultureInfo.InvariantCulture);
+    }
+
     private async Task MarkAsReadAsync(int chatId, int accountId, int messageId, CancellationToken cancellationToken = default)
     {
         var chatMessageStatus = _entityFactory.CreateChatMessageStatus(chatId, accountId, messageId);

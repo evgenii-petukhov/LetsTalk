@@ -10,23 +10,24 @@
 Run `BE/CheckWarnings.ps1` before reporting a phase.
 
 ## Phase 0 - Setup
-- [ ] **T800** Branch `008-chat-access-opaque-ids` from `master`; confirm the spec files are committed in their own
+- [x] **T800** Branch `008-chat-access-opaque-ids` from `master`; confirm the spec files are committed in their own
   commit before any code.
 
 ## Phase 1 - Members only (US1)
 Tests first:
-- [ ] **T801** [P] `MessageEntityFrameworkServiceTests`, `MessageMongoDBServiceTests`, `MessageCosmosDBServiceTests`:
+- [x] **T801** [P] `MessageEntityFrameworkServiceTests`, `MessageMongoDBServiceTests`, `MessageCosmosDBServiceTests`:
   `GetSenderId_WhenMessageIsInChat_ShouldReturnSender`, `..._WhenMessageIsInAnotherChat_ShouldReturnNull`,
-  `..._WhenIdIsMalformed_ShouldReturnNull`. (D2)
-- [ ] **T802** [P] `API.Core.Tests`: for `CreateMessage`, `ReadMessage`, `StartOutgoingCall`, `HandleIncomingCall`,
+  `..._WhenIdIsMalformed_ShouldReturnNull`; for MongoDB the malformed cases, also of `IsAccountChatMember`, run
+  against the real repository in the integration tests (Cosmos DB has no such tests). (D1, D2)
+- [x] **T802** [P] `API.Core.Tests`: for `CreateMessage`, `ReadMessage`, `StartOutgoingCall`, `HandleIncomingCall`,
   `LogConnectionEstablished`, `LogRtcError`: a non-member is refused and nothing is stored, published or tracked; a
   member succeeds; for `ReadMessage` also a message of another chat. Update the existing tests that expect the old
   rule. (FR-001 to FR-003)
 
 Implementation:
-- [ ] **T803** `GetSenderIdAsync` in the abstraction, the three services and their repositories. (T801; D2)
-- [ ] **T804** The checks of D1 in the handlers and validators. (T802)
-- [ ] **T805** `dotnet build`, `dotnet test BE/LetsTalk.Server.sln`, `CheckWarnings.ps1`. **Checkpoint 1.** Propose the
+- [x] **T803** `GetSenderIdAsync` in the abstraction, the three services and their repositories. (T801; D2)
+- [x] **T804** The checks of D1 in the handlers and validators. (T802)
+- [x] **T805** `dotnet build`, `dotnet test BE/LetsTalk.Server.sln`, `CheckWarnings.ps1`. **Checkpoint 1.** Propose the
   commit; wait.
 
 ## Phase 2 - Preview reports (US2)

@@ -10,9 +10,12 @@
   - `CreateMessageCommandValidator`: the "chat exists" rule becomes "the sender is a member"; the message stays
     `Chat must exist` (FR-003).
   - `ReadMessageCommandHandler`: member, and the message is in the chat; otherwise `NotFoundException`.
-  - `StartOutgoingCall` and `HandleIncomingCall`: they already load the member ids; if the caller is not among them,
-    `NotFoundException` before anything is published or recorded.
+  - `StartOutgoingCall` and `HandleIncomingCall`: member, checked **before** the member ids are loaded (MongoDB and
+    Cosmos DB return no list for an unknown chat, which the handlers cannot take); otherwise `NotFoundException`.
   - `LogConnectionEstablished` and `LogRtcError`: the same check before telemetry.
+  - `IsAccountChatMemberAsync` answers `false`, and never throws, for a missing or malformed id: MongoDB and Cosmos DB
+    check this in their chat repositories, as `IsChatIdValidAsync` does (MySQL with D7). The same holds for the
+    MongoDB and Cosmos DB side of D2.
 - **D2 - One new persistence method**, in all three providers:
   `IMessageAgnosticService.GetSenderIdAsync(messageId, chatId)` returns the sender's account id, or `null` when there
   is no such message in that chat (also for an id that cannot be parsed). It serves FR-002 (`not null`) and FR-005.
@@ -50,7 +53,7 @@
   - The unused map `Domain.Message -> MessageDto` in `API.Core` is removed (it would bypass the codec), after
     confirming that nothing calls it.
 - **D8 - Old sessions** (FR-010). `IAccountIdFormat.IsValid(string)` in `AgnosticServices.Abstractions`, registered by
-  each provider (EF: the codec; MongoDB and Cosmos DB: `ObjectId.TryParse`), no database call. `JwtMiddleware` treats
+  each provider (EF: the codec; MongoDB: `ObjectId.TryParse`; Cosmos DB: `Guid.TryParse`), no database call. `JwtMiddleware` treats
   a validated token with an invalid account id like an invalid token: the cookie is deleted and the request is not
   signed in; a header token gets 401.
 - **D9 - Nothing else changes.** The Authentication, Notifications and FileStorage services, the broker messages, the

@@ -4,6 +4,7 @@ using LetsTalk.Server.Persistence.MongoDB.Models;
 using LetsTalk.Server.Persistence.MongoDB.Repository.Abstractions;
 using LetsTalk.Server.DateHelpers;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using MongoDB.Driver.Linq;
 
@@ -172,5 +173,21 @@ public class MessageRepository : IMessageRepository
                 ReturnDocument = ReturnDocument.After
             },
             cancellationToken: cancellationToken);
+    }
+
+    public async Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        // The driver throws on a value that is not an ObjectId
+        if (!ObjectId.TryParse(messageId, out _) || !ObjectId.TryParse(chatId, out _))
+        {
+            return null;
+        }
+
+        return await _messageCollection
+            .Find(Builders<Message>.Filter.And(
+                Builders<Message>.Filter.Eq(x => x.Id, messageId),
+                Builders<Message>.Filter.Eq(x => x.ChatId, chatId)))
+            .Project(x => x.SenderId)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }
