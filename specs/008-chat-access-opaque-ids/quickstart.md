@@ -1,5 +1,7 @@
 # Quickstart: manual checks
 
+**Result:** Q1 to Q5 passed (run by the owner, 2026-12-15, on `ce9f59d2`).
+
 Set the secret once (any random text of 32 characters or more), for example in PowerShell:
 `[Environment]::SetEnvironmentVariable('LetsTalk__EntityIds__Key', [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'), 'User')`,
 then open a new terminal and start the app with `RunAll.ps1` (MySQL mode).

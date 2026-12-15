@@ -1,7 +1,7 @@
 # Feature Spec: Chat access checks and non-guessable identifiers
 
 **Feature folder**: `specs/008-chat-access-opaque-ids`\
-**Status**: In progress (started 2026-12-15). Findings and options are in `research.md`.\
+**Status**: Implemented (2026-12-15). Findings and options are in `research.md`.\
 **Created**: 2026-12-14\
 **Depends on**: none (specs 001 to 007 are merged)
 

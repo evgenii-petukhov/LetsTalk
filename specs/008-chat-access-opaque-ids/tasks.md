@@ -71,7 +71,7 @@ Implementation:
   change. **Checkpoint 3.** Propose the commit; wait.
 
 ## Phase 4 - Finish
-- [ ] **T830** `CLAUDE.md`: `EntityIds:Key` (needed with `mysql`, set by `LetsTalk__EntityIds__Key`), the member rule
+- [x] **T830** `CLAUDE.md`: `EntityIds:Key` (needed with `mysql`, set by `LetsTalk__EntityIds__Key`), the member rule
   and the background-only preview routes.
-- [ ] **T831** Run [quickstart.md](quickstart.md) Q1 to Q5 with the owner and record the results. **Checkpoint 4.**
+- [x] **T831** Run [quickstart.md](quickstart.md) Q1 to Q5 with the owner and record the results. **Checkpoint 4.**
   Propose the commit; wait.

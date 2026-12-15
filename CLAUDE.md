@@ -58,6 +58,11 @@ Layout of the rest of `backend/`:
 
 When adding a persistence feature, implement it across all providers and keep behavior consistent with the agnostic contract.
 
+### Chat access and identifiers (spec 008)
+- Only members act in a chat. A new operation that takes a chat id checks `IsAccountChatMemberAsync` in its MediatR handler or validator (so REST and GraphQL both get it) and answers a non-member as it answers an unknown chat; one that also takes a message id checks that the message is in that chat (`IMessageAgnosticService.GetSenderIdAsync`).
+- `PATCH api/Message/SetLinkPreview` and `SetImagePreview` accept a background token only (`[BackgroundCredentialOnly]`), for a message that the token's user posted. A background token is marked with the claim `use = background`.
+- With `mysql`, the ids outside the database layer are GUIDs: `EntityIdCodec` encrypts the number with the secret `EntityIds:Key` (at least 32 characters; locally `LetsTalk__EntityIds__Key`; the API does not start without it). Changing the secret changes every address and signs everybody out. In `Persistence/EntityFramework`, never turn an id into text or back without the codec, also not in an AutoMapper profile (use the converters in `IdValueConverters.cs`). The ids of MongoDB (ObjectId) and Cosmos DB (GUID) are unchanged.
+
 ### Two communication modes (spec 007)
 One mode at a time: REST + SignalR (the default) or GraphQL. The back end mode is `Features:ApiMode` (`rest` or `graphql`, case ignored, any other value stops the service) in the `appsettings.json` of the API and of Notifications; the Angular mode is `apiMode` in `frontend/src/environments/environment.ts` (`rest`), and the production build takes it from `LetsTalk__Features__ApiMode` (`rest` when not set), together with the service addresses (`scripts/generate-environment.mjs`, run by `npm run build`). All three must agree; the app fails at start on any other value. In GraphQL mode:
 - The API serves queries and mutations at `POST /graphql` (no GET, batching or multipart; introspection and the IDE page only in Development). The 13 REST actions marked `[MirroredInGraphQL]` answer 404 and leave Swagger; the session actions and the preview callbacks stay REST. A new REST action must be marked or listed as an exception (`ApiModeActionTests`).
