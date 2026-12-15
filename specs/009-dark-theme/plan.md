@@ -70,7 +70,7 @@ Bootstrap gives floating labels.
 | `--lt-badge-bg` / `-text` | `#ffd356` / `#212529` | `#ffd356` / `#212529` | unread counter |
 | `--lt-accept` / `--lt-decline` / `--lt-on-call` | `#44b351` / `red` / `white` | same | call buttons |
 | `--lt-error-icon` | `rgb(0 0 0 / 70%)` | `rgb(255 255 255 / 70%)` | error state |
-| `--lt-empty-icon` | `rgb(0 0 0 / 30%)` | `rgb(255 255 255 / 30%)` | not found state |
+| `--lt-empty-icon` | `rgb(0 0 0 / 30%)` | `rgb(255 255 255 / 40%)` | not found state |
 | `--lt-overlay` / `-text` | `rgb(0 0 0 / 40%)` / `rgb(255 255 255 / 80%)` | same | avatar upload |
 | `--lt-scrollbar-thumb` / `-border` | `rgb(0 0 0 / 10%)` / `rgb(0 0 0 / 20%)` | `rgb(255 255 255 / 15%)` / `rgb(255 255 255 / 25%)` | scroll bars |
 

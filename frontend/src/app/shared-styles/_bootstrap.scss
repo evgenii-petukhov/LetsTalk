@@ -1,0 +1,5 @@
+// Bootstrap whose dark colour mode follows the device setting (spec 009, FR-001).
+// Every stylesheet that emits global styles must load Bootstrap from here.
+@forward "bootstrap/scss/bootstrap" with (
+    $color-mode-type: media-query
+);

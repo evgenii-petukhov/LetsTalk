@@ -1,4 +1,4 @@
-@use "bootstrap/scss/bootstrap" as *;
+@use "shared-styles/bootstrap" as *;
 
 html {
     height: 100%;
@@ -8,16 +8,11 @@ body {
     min-height: 100%;
     display: flex;
     flex-direction: column;
-    background-color: #4158d0;
-    background-image: linear-gradient(
-        192deg,
-        #4158d0 0%,
-        #c850c0 46%,
-        #ffcc70 100%
-    );
+    background-color: var(--lt-page-bg);
+    background-image: var(--lt-page-gradient);
 
     @include media-breakpoint-down(sm) {
-        background-color: #fff;
+        background-color: var(--lt-surface);
         background-image: none;
     }
 

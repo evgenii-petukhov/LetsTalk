@@ -1,0 +1,68 @@
+// The app's colours. Every token has a light and a dark value (spec 009, NFR-002).
+:root {
+    --lt-page-bg: #4158d0;
+    --lt-page-gradient: linear-gradient(192deg, #4158d0 0%, #c850c0 46%, #ffcc70 100%);
+    --lt-surface: var(--bs-body-bg);
+    --lt-surface-ring: rgb(255 255 255 / 40%);
+    --lt-text: #000;
+    --lt-icon: #5a5a5a;
+    --lt-icon-disabled: #aaa9a9;
+    --lt-border: rgb(0 0 0 / 40%);
+    --lt-panel-tint: rgb(0 0 0 / 10%);
+    --lt-hover: rgb(0 0 0 / 5%);
+    --lt-selected: rgb(0 0 0 / 10%);
+    --lt-shadow: rgb(0 0 0 / 20%);
+    --lt-control-bg: rgb(248 248 248);
+    --lt-control-shadow: rgb(0 0 0 / 35%);
+    --lt-bubble-bg: #ffffeb;
+    --lt-bubble-shadow: rgb(0 0 0 / 70%);
+    --lt-header-from: rgb(255 197 35);
+    --lt-header-to: rgb(255 211 86);
+    --lt-accent: #ffc523;
+    --lt-badge-bg: #ffd356;
+    --lt-badge-text: #212529;
+    --lt-accept: #44b351;
+    --lt-decline: red;
+    --lt-on-call: white;
+    --lt-error-icon: rgb(0 0 0 / 70%);
+    --lt-empty-icon: rgb(0 0 0 / 30%);
+    --lt-overlay: rgb(0 0 0 / 40%);
+    --lt-overlay-text: rgb(255 255 255 / 80%);
+    --lt-scrollbar-thumb: rgb(0 0 0 / 10%);
+    --lt-scrollbar-border: rgb(0 0 0 / 20%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --lt-page-bg: #1b2250;
+        --lt-page-gradient: linear-gradient(192deg, #1b2250 0%, #4a1f48 46%, #5c4320 100%);
+        --lt-surface: var(--bs-body-bg);
+        --lt-surface-ring: rgb(255 255 255 / 12%);
+        --lt-text: #dee2e6;
+        --lt-icon: #c4c7cc;
+        --lt-icon-disabled: #6c7078;
+        --lt-border: rgb(255 255 255 / 30%);
+        --lt-panel-tint: rgb(255 255 255 / 7%);
+        --lt-hover: rgb(255 255 255 / 6%);
+        --lt-selected: rgb(255 255 255 / 12%);
+        --lt-shadow: rgb(0 0 0 / 50%);
+        --lt-control-bg: #373b41;
+        --lt-control-shadow: rgb(0 0 0 / 60%);
+        --lt-bubble-bg: #36342a;
+        --lt-bubble-shadow: rgb(0 0 0 / 80%);
+        --lt-header-from: #6e5310;
+        --lt-header-to: #7c601a;
+        --lt-accent: #ffc523;
+        --lt-badge-bg: #ffd356;
+        --lt-badge-text: #212529;
+        --lt-accept: #44b351;
+        --lt-decline: red;
+        --lt-on-call: white;
+        --lt-error-icon: rgb(255 255 255 / 70%);
+        --lt-empty-icon: rgb(255 255 255 / 40%);
+        --lt-overlay: rgb(0 0 0 / 40%);
+        --lt-overlay-text: rgb(255 255 255 / 80%);
+        --lt-scrollbar-thumb: rgb(255 255 255 / 15%);
+        --lt-scrollbar-border: rgb(255 255 255 / 25%);
+    }
+}

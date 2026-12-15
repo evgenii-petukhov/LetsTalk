@@ -10,15 +10,16 @@
 
 ## Phase 1 - Foundation (US1)
 Tests first:
-- [ ] **T901** `theme.spec.ts`: `index.html` declares `light dark`; the two global stylesheets import Bootstrap only
+- [x] **T901** `theme.spec.ts`: `index.html` declares `light dark`; the two global stylesheets import Bootstrap only
   through `_bootstrap.scss`; light and dark define the same tokens; dark contrast pairs. (FR-001, NFR-001)
 
 Then:
-- [ ] **T902** `_bootstrap.scss`; use it in `styles.scss` and `app.component.scss`. (D2)
-- [ ] **T903** `_theme.scss` with the tokens of D3; `color-scheme` in `index.html`. (D1, D3)
-- [ ] **T904** Backdrop and mobile body in `app.component.scss` use tokens. (FR-007)
-- [ ] **T905** `npm run test:run`, `npm run build`; the built CSS has the dark media query and no
-  `data-bs-theme` selector in the global styles. **Checkpoint 1.**
+- [x] **T902** `_bootstrap.scss`; use it in `styles.scss` and `app.component.scss`. (D2)
+- [x] **T903** `_theme.scss` with the tokens of D3; `color-scheme` in `index.html`. (D1, D3)
+- [x] **T904** Backdrop and mobile body in `app.component.scss` use tokens. (FR-007)
+- [x] **T905** `npm run test:run`, `npm run build`; the built CSS has the dark media query and no
+  `[data-bs-theme=dark]` colour-mode block in the global styles (Bootstrap always writes `[data-bs-theme=light]`
+  next to `:root`). **Checkpoint 1.**
 
 ## Phase 2 - Components (US2)
 Tests first:

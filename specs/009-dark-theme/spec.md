@@ -44,7 +44,8 @@ As a user in dark mode, I can read and operate every part of the app.
 
 ## Non-Functional Requirements
 - **NFR-001** In the dark look, text MUST have a contrast of at least 4.5:1 against its background, and icons and
-  large text at least 3:1.
+  large text at least 3:1. The white labels on the green and red call buttons are excepted: these buttons are the same in
+  both themes (FR-007) and were below this before the feature.
 - **NFR-002** Colours used by the app MUST be defined in one place, so a later change to a theme is made once.
 - **NFR-003** No back-end change and no new data.
 
