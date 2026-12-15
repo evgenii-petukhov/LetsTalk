@@ -15,7 +15,7 @@ Non-negotiable rules that every spec, plan and task list is checked against. Der
 - Only regenerate the clients a feature needs. `frontend-next/` is out of bounds unless a spec says otherwise.
 
 ### 3. Back end: event-driven microservices with provider-neutral persistence
-- Services stay separate (API, Authentication, FileStorage, Notifications, ...). Cross-service calls go through the existing gRPC and broker clients.
+- Services stay separate where they have their own state, scaling or security boundary (API, Authentication, FileStorage, Notifications, ...). A stateless job with a single caller runs as a background job inside that caller instead of as a service of its own (the sign-in email, `specs/010-email-background-job`). Cross-service calls go through the existing gRPC and broker clients.
 - Application code depends on `*AgnosticService` abstractions only. A persistence feature is implemented for every provider (EntityFramework/MySQL, MongoDB, CosmosDB) with identical behavior.
 - Shared registration lives in `Infrastructure/DependencyInjection`. A static class that registers a feature is named `<Feature>ServiceCollectionExtensions` (file and class), its method `Add<Feature>` or `Add<Feature>Services`. Do not reuse a framework class name (the EF Core class is `EntityFrameworkServiceCollectionExtensions`, hence `EntityFrameworkMySql...`).
 
@@ -55,4 +55,4 @@ Non-negotiable rules that every spec, plan and task list is checked against. Der
 - The constitution is amended by editing this file in its own commit, with the reason in the message.
 - A plan that violates a principle must list the violation and its justification in its "Constitution check" section.
 
-**Version**: 1.2.1 | **Ratified**: 2026-10-25 | **Amended**: 2026-12-11 (principle 8: the rule for the time before spec 007 is removed, since spec 007 is implemented; earlier, 1.2.0: GraphQL mirrors REST and SignalR, 1.1.2: naming of registration classes, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
+**Version**: 1.3.0 | **Ratified**: 2026-10-25 | **Amended**: 2026-12-15 (principle 3: a stateless single-caller job may run inside its caller, because the Email service did one job for one caller and cost a process, a topic and a queue; earlier, 1.2.1, 2026-12-11: principle 8: the rule for the time before spec 007 is removed, since spec 007 is implemented; earlier, 1.2.0: GraphQL mirrors REST and SignalR, 1.1.2: naming of registration classes, 1.1.1: where secrets come from, 1.1.0: the specification is committed before implementation starts)
