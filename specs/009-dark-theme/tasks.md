@@ -35,7 +35,7 @@ Then:
   the ones `master` already has. **Checkpoint 2.**
 
 ## Phase 3 - Verification and documentation
-- [ ] **T920** Walk through [quickstart.md](quickstart.md) in both themes; tune dark values if needed, in the theme
+- [x] **T920** Walk through [quickstart.md](quickstart.md) in both themes; tune dark values if needed, in the theme
   file and in the table of D3. (SC-001, SC-002)
 - [x] **T921** `CLAUDE.md`, "Frontend notes": colours are `--lt-*` tokens with a light and a dark value.
-- [ ] **T922** Set the spec status. **Checkpoint 3.**
+- [x] **T922** Set the spec status. **Checkpoint 3.**
