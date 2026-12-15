@@ -48,9 +48,9 @@ public class RedisCacheTokenService(
         return JsonSerializer.Deserialize<string?>(cachedAccountId!.ToString())!;
     }
 
-    public async ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime)
+    public async ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime, TokenKind kind)
     {
-        var storedToken = _jwtStorageService.Generate(accountId, lifetime);
+        var storedToken = _jwtStorageService.Generate(accountId, lifetime, kind);
 
         var key = new RedisKey(GetTokenKey(storedToken.Token!));
 

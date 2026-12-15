@@ -58,22 +58,28 @@ public class MessageController(
         return Ok();
     }
 
+    [BackgroundCredentialOnly]
     [HttpPatch("SetLinkPreview")]
     public async Task<ActionResult> SetLinkPreviewAsync(
         SetLinkPreviewRequest request,
         CancellationToken cancellationToken)
     {
         var cmd = _mapper.Map<SetLinkPreviewCommand>(request);
+        // Never from the body: the handler compares it with the sender of the message
+        cmd.AccountId = GetAccountId();
         await _mediator.Send(cmd, cancellationToken);
         return Ok();
     }
 
+    [BackgroundCredentialOnly]
     [HttpPatch("SetImagePreview")]
     public async Task<ActionResult> SetImagePreviewAsync(
         SetImagePreviewRequest request,
         CancellationToken cancellationToken)
     {
         var cmd = _mapper.Map<SetImagePreviewCommand>(request);
+        // Never from the body: the handler compares it with the sender of the message
+        cmd.AccountId = GetAccountId();
         await _mediator.Send(cmd, cancellationToken);
         return Ok();
     }

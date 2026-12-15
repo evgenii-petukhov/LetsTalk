@@ -1,14 +1,18 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using LetsTalk.Server.API.Controllers;
 using LetsTalk.Server.API.Core.MappingProfiles;
 using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Middleware;
 using LetsTalk.Server.API.Operations;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using LetsTalk.Server.SignPackage.Abstractions;
 using LetsTalk.Server.SignPackage.Models;
 using MediatR;
@@ -33,6 +37,10 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
     public const string AllowedOrigin = "https://app.example.com";
     public const int MessagesPerPage = 7;
     public const string ValidSignature = "valid-signature";
+
+    /// <summary>A valid token of the same account, issued for a background process (spec 008).</summary>
+    public static readonly string BackgroundToken = new JwtSecurityTokenHandler().WriteToken(
+        new JwtSecurityToken(claims: [new Claim(TokenUse.Claim, TokenUse.Background)]));
 
     private readonly WebApplication _app;
 
@@ -69,9 +77,11 @@ internal sealed class GraphQLTestHost : IAsyncDisposable
         var mediator = new Mock<IMediator>();
         var authenticationClient = new Mock<IAuthenticationClient>();
         authenticationClient.Setup(x => x.ValidateJwtTokenAsync(Token)).ReturnsAsync(AccountId);
+        authenticationClient.Setup(x => x.ValidateJwtTokenAsync(BackgroundToken)).ReturnsAsync(AccountId);
 
         builder.Services.AddSingleton(mediator.Object);
         builder.Services.AddSingleton(authenticationClient.Object);
+        builder.Services.AddSingleton(Mock.Of<IAccountIdFormat>(x => x.IsValid(It.IsAny<string>())));
         var signPackageService = new Mock<ISignPackageService>();
         signPackageService
             .Setup(x => x.Validate(It.IsAny<ISignable>()))

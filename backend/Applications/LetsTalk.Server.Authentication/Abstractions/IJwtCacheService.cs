@@ -6,7 +6,7 @@ public interface IJwtCacheService
 {
     Task<string?> GetAccountIdAsync(string? token);
 
-    ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime);
+    ValueTask<StoredToken> GenerateAsync(string accountId, TimeSpan lifetime, TokenKind kind);
 
     Task RevokeAsync(string token);
 }

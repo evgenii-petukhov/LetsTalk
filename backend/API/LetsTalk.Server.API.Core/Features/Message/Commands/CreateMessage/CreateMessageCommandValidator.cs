@@ -11,15 +11,19 @@ public class CreateMessageCommandValidator : AbstractValidator<CreateMessageComm
     public CreateMessageCommandValidator(IChatAgnosticService chatAgnosticService)
     {
         RuleFor(model => model.ChatId)
-            .MustAsync(IsChatIdValidAsync!)
+            .MustAsync(IsSenderChatMemberAsync!)
             .WithMessage("Chat must exist");
 
         _chatAgnosticService = chatAgnosticService;
     }
 
-    private async Task<bool> IsChatIdValidAsync(string id, CancellationToken cancellationToken)
+    // Membership implies that the chat exists, so both cases get the same answer (spec 008, FR-003)
+    private async Task<bool> IsSenderChatMemberAsync(
+        CreateMessageCommand command,
+        string chatId,
+        CancellationToken cancellationToken)
     {
-        return !string.IsNullOrWhiteSpace(id)
-            && await _chatAgnosticService.IsChatIdValidAsync(id, cancellationToken);
+        return !string.IsNullOrWhiteSpace(chatId)
+            && await _chatAgnosticService.IsAccountChatMemberAsync(chatId, command.SenderId!, cancellationToken);
     }
 }

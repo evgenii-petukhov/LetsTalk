@@ -1,4 +1,4 @@
-namespace LetsTalk.Server.Authentication.Abstractions;
+namespace LetsTalk.Server.Authentication.Client.Abstractions;
 
 /// <param name="RefreshToken">Null when only a new access token was issued (the refresh token was reused within the grace period).</param>
 /// <param name="RefreshExpiresAt">Null together with <paramref name="RefreshToken"/>.</param>

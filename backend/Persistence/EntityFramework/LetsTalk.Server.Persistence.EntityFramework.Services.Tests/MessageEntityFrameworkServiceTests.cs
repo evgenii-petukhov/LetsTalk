@@ -36,7 +36,8 @@ public class MessageEntityFrameworkServiceTests
             _mockLinkPreviewRepository.Object,
             _mockEntityFactory.Object,
             _mockUnitOfWork.Object,
-            _mockMapper.Object);
+            _mockMapper.Object,
+            TestIds.Codec);
     }
 
     [TestFixture]
@@ -46,11 +47,11 @@ public class MessageEntityFrameworkServiceTests
         public async Task CreateMessageAsync_WithValidLinkPreviewId_ShouldCreateMessageAndReturnMappedResult()
         {
             // Arrange
-            const string senderId = "123";
-            const string chatId = "456";
+            var senderId = TestIds.Account(123);
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
-            const string linkPreviewId = "789";
+            var linkPreviewId = TestIds.LinkPreview(789);
             var message = CreateMessageWithId(1);
             var retrievedMessage = CreateMessageWithId(1);
             var expectedResult = new MessageServiceModel { Id = "1", Text = text };
@@ -86,8 +87,8 @@ public class MessageEntityFrameworkServiceTests
         public async Task CreateMessageAsync_WithInvalidLinkPreviewId_ShouldCreateMessageWithNullLinkPreview()
         {
             // Arrange
-            const string senderId = "123";
-            const string chatId = "456";
+            var senderId = TestIds.Account(123);
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
             const string linkPreviewId = "invalid";
@@ -124,8 +125,8 @@ public class MessageEntityFrameworkServiceTests
         public async Task CreateMessageAsync_WithEmptyLinkPreviewId_ShouldCreateMessageWithNullLinkPreview()
         {
             // Arrange
-            const string senderId = "123";
-            const string chatId = "456";
+            var senderId = TestIds.Account(123);
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
             const string linkPreviewId = "";
@@ -157,33 +158,33 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void CreateMessageAsync_WithInvalidSenderId_ShouldThrowFormatException()
+        public async Task CreateMessageAsync_WithInvalidSenderId_ShouldThrowFormatException()
         {
             // Arrange
             const string senderId = "invalid";
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
-            const string linkPreviewId = "789";
+            var linkPreviewId = TestIds.LinkPreview(789);
 
             // Act & Assert
             var act = async () => await _service.CreateMessageAsync(senderId, chatId, text, textHtml, false, 0, linkPreviewId, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
-        public void CreateMessageAsync_WithInvalidChatId_ShouldThrowFormatException()
+        public async Task CreateMessageAsync_WithInvalidChatId_ShouldThrowFormatException()
         {
             // Arrange
-            const string senderId = "123";
+            var senderId = TestIds.Account(123);
             const string chatId = "invalid";
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
-            const string linkPreviewId = "789";
+            var linkPreviewId = TestIds.LinkPreview(789);
 
             // Act & Assert
             var act = async () => await _service.CreateMessageAsync(senderId, chatId, text, textHtml, false, 0, linkPreviewId, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -194,8 +195,8 @@ public class MessageEntityFrameworkServiceTests
         public async Task CreateMessageAsync_WithImage_ShouldCreateMessageWithImageAndReturnMappedResult()
         {
             // Arrange
-            const string senderId = "123";
-            const string chatId = "456";
+            var senderId = TestIds.Account(123);
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
             const string imageId = "image123";
@@ -236,11 +237,11 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void CreateMessageAsync_WithImageAndInvalidSenderId_ShouldThrowFormatException()
+        public async Task CreateMessageAsync_WithImageAndInvalidSenderId_ShouldThrowFormatException()
         {
             // Arrange
             const string senderId = "invalid";
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
             const string imageId = "image123";
@@ -251,14 +252,14 @@ public class MessageEntityFrameworkServiceTests
 
             // Act & Assert
             var act = async () => await _service.CreateMessageAsync(senderId, chatId, text, textHtml, imageId, width, height, imageFormat, fileStorageType, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
-        public void CreateMessageAsync_WithImageAndInvalidChatId_ShouldThrowFormatException()
+        public async Task CreateMessageAsync_WithImageAndInvalidChatId_ShouldThrowFormatException()
         {
             // Arrange
-            const string senderId = "123";
+            var senderId = TestIds.Account(123);
             const string chatId = "invalid";
             const string text = "Hello world";
             const string textHtml = "<p>Hello world</p>";
@@ -270,7 +271,7 @@ public class MessageEntityFrameworkServiceTests
 
             // Act & Assert
             var act = async () => await _service.CreateMessageAsync(senderId, chatId, text, textHtml, imageId, width, height, imageFormat, fileStorageType, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -281,7 +282,7 @@ public class MessageEntityFrameworkServiceTests
         public async Task GetPagedAsync_WithValidParameters_ShouldReturnMappedMessages()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const int pageIndex = 0;
             const int messagesPerPage = 10;
             var messages = new List<Message> { CreateMessageWithId(1), CreateMessageWithId(2) };
@@ -312,7 +313,7 @@ public class MessageEntityFrameworkServiceTests
         public async Task GetPagedAsync_WithEmptyResult_ShouldReturnEmptyList()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const int pageIndex = 0;
             const int messagesPerPage = 10;
             var messages = new List<Message>();
@@ -338,7 +339,7 @@ public class MessageEntityFrameworkServiceTests
         public async Task GetPagedAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const int pageIndex = 0;
             const int messagesPerPage = 10;
             var cancellationToken = new CancellationToken();
@@ -361,7 +362,7 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void GetPagedAsync_WithInvalidChatId_ShouldThrowFormatException()
+        public async Task GetPagedAsync_WithInvalidChatId_ShouldThrowFormatException()
         {
             // Arrange
             const string chatId = "invalid";
@@ -370,7 +371,7 @@ public class MessageEntityFrameworkServiceTests
 
             // Act & Assert
             var act = async () => await _service.GetPagedAsync(chatId, pageIndex, messagesPerPage);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -381,9 +382,9 @@ public class MessageEntityFrameworkServiceTests
         public async Task SetLinkPreviewAsync_WithValidIds_ShouldSetLinkPreviewAndReturnMappedResult()
         {
             // Arrange
-            const string messageId = "123";
-            const string chatId = "456";
-            const string linkPreviewId = "456";
+            var messageId = TestIds.Message(123);
+            var chatId = TestIds.Chat(456);
+            var linkPreviewId = TestIds.LinkPreview(456);
             var linkPreview = CreateLinkPreview("https://example.com");
             var message = CreateMessageWithId(123);
             var expectedResult = new MessageServiceModel { Id = "123", Text = "Test message" };
@@ -416,29 +417,29 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void SetLinkPreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
+        public async Task SetLinkPreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
         {
             // Arrange
             const string messageId = "invalid";
-            const string chatId = "456";
-            const string linkPreviewId = "456";
+            var chatId = TestIds.Chat(456);
+            var linkPreviewId = TestIds.LinkPreview(456);
 
             // Act & Assert
             var act = async () => await _service.SetLinkPreviewAsync(messageId, chatId, linkPreviewId);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
-        public void SetLinkPreviewAsync_WithInvalidLinkPreviewId_ShouldThrowFormatException()
+        public async Task SetLinkPreviewAsync_WithInvalidLinkPreviewId_ShouldThrowFormatException()
         {
             // Arrange
-            const string messageId = "123";
-            const string chatId = "456";
+            var messageId = TestIds.Message(123);
+            var chatId = TestIds.Chat(456);
             const string linkPreviewId = "invalid";
 
             // Act & Assert
             var act = async () => await _service.SetLinkPreviewAsync(messageId, chatId, linkPreviewId);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -449,8 +450,8 @@ public class MessageEntityFrameworkServiceTests
         public async Task SetLinkPreviewAsync_WithValidData_ShouldCreateLinkPreviewAndReturnMappedResult()
         {
             // Arrange
-            const string messageId = "123";
-            const string chatId = "456";
+            var messageId = TestIds.Message(123);
+            var chatId = TestIds.Chat(456);
             const string url = "https://example.com";
             const string title = "Example Title";
             const string imageUrl = "https://example.com/image.jpg";
@@ -486,18 +487,18 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void SetLinkPreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
+        public async Task SetLinkPreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
         {
             // Arrange
             const string messageId = "invalid";
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const string url = "https://example.com";
             const string title = "Example Title";
             const string imageUrl = "https://example.com/image.jpg";
 
             // Act & Assert
             var act = async () => await _service.SetLinkPreviewAsync(messageId, chatId, url, title, imageUrl);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -508,9 +509,9 @@ public class MessageEntityFrameworkServiceTests
         public async Task MarkAsReadAsync_WithValidIds_ShouldCreateChatMessageStatusAndSave()
         {
             // Arrange
-            const string chatId = "123";
-            const string accountId = "456";
-            const string messageId = "789";
+            var chatId = TestIds.Chat(123);
+            var accountId = TestIds.Account(456);
+            var messageId = TestIds.Message(789);
             var chatMessageStatus = CreateChatMessageStatus(123, 456, 789);
 
             _mockEntityFactory
@@ -538,9 +539,9 @@ public class MessageEntityFrameworkServiceTests
         public async Task MarkAsReadAsync_WhenDbUpdateExceptionOccurs_ShouldRetryWithAttachToContext()
         {
             // Arrange
-            const string chatId = "123";
-            const string accountId = "456";
-            const string messageId = "789";
+            var chatId = TestIds.Chat(123);
+            var accountId = TestIds.Account(456);
+            var messageId = TestIds.Message(789);
             var chatMessageStatus1 = CreateChatMessageStatus(123, 456, 789);
             var chatMessageStatus2 = CreateChatMessageStatus(123, 456, 789);
 
@@ -572,42 +573,42 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void MarkAsReadAsync_WithInvalidChatId_ShouldThrowFormatException()
+        public async Task MarkAsReadAsync_WithInvalidChatId_ShouldThrowFormatException()
         {
             // Arrange
             const string chatId = "invalid";
-            const string accountId = "456";
-            const string messageId = "789";
+            var accountId = TestIds.Account(456);
+            var messageId = TestIds.Message(789);
 
             // Act & Assert
             var act = async () => await _service.MarkAsReadAsync(chatId, accountId, messageId, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
-        public void MarkAsReadAsync_WithInvalidAccountId_ShouldThrowFormatException()
+        public async Task MarkAsReadAsync_WithInvalidAccountId_ShouldThrowFormatException()
         {
             // Arrange
-            const string chatId = "123";
+            var chatId = TestIds.Chat(123);
             const string accountId = "invalid";
-            const string messageId = "789";
+            var messageId = TestIds.Message(789);
 
             // Act & Assert
             var act = async () => await _service.MarkAsReadAsync(chatId, accountId, messageId, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
 
         [Test]
-        public void MarkAsReadAsync_WithInvalidMessageId_ShouldThrowFormatException()
+        public async Task MarkAsReadAsync_WithInvalidMessageId_ShouldThrowFormatException()
         {
             // Arrange
-            const string chatId = "123";
-            const string accountId = "456";
+            var chatId = TestIds.Chat(123);
+            var accountId = TestIds.Account(456);
             const string messageId = "invalid";
 
             // Act & Assert
             var act = async () => await _service.MarkAsReadAsync(chatId, accountId, messageId, CancellationToken.None);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -618,8 +619,8 @@ public class MessageEntityFrameworkServiceTests
         public async Task SaveImagePreviewAsync_WithValidParameters_ShouldCreateImageAndSetPreview()
         {
             // Arrange
-            const string messageId = "123";
-            const string chatId = "456";
+            var messageId = TestIds.Message(123);
+            var chatId = TestIds.Chat(456);
             const string filename = "preview.jpg";
             const ImageFormats imageFormat = ImageFormats.Jpeg;
             const int width = 200;
@@ -658,11 +659,11 @@ public class MessageEntityFrameworkServiceTests
         }
 
         [Test]
-        public void SaveImagePreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
+        public async Task SaveImagePreviewAsync_WithInvalidMessageId_ShouldThrowFormatException()
         {
             // Arrange
             const string messageId = "invalid";
-            const string chatId = "456";
+            var chatId = TestIds.Chat(456);
             const string filename = "preview.jpg";
             const ImageFormats imageFormat = ImageFormats.Jpeg;
             const int width = 200;
@@ -671,7 +672,7 @@ public class MessageEntityFrameworkServiceTests
 
             // Act & Assert
             var act = async () => await _service.SaveImagePreviewAsync(messageId, chatId, filename, imageFormat, width, height, fileStorageType);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -696,5 +697,59 @@ public class MessageEntityFrameworkServiceTests
     private static ChatMessageStatus CreateChatMessageStatus(int chatId, int accountId, int messageId)
     {
         return new ChatMessageStatus(chatId, accountId, messageId);
+    }
+
+    [TestFixture]
+    public class GetSenderIdAsyncTests : MessageEntityFrameworkServiceTests
+    {
+        private const int ChatId = 456;
+        private const int MessageId = 789;
+        private const int SenderId = 123;
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInChat_ShouldReturnSender()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(MessageId, ChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(SenderId);
+
+            // Act
+            var result = await _service.GetSenderIdAsync(TestIds.Message(MessageId), TestIds.Chat(ChatId));
+
+            // Assert
+            result.Should().Be(TestIds.Account(SenderId));
+        }
+
+        [Test]
+        public async Task GetSenderId_WhenMessageIsInAnotherChat_ShouldReturnNull()
+        {
+            // Arrange
+            _mockMessageRepository
+                .Setup(x => x.GetSenderIdAsync(MessageId, ChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int?)null);
+
+            // Act
+            var result = await _service.GetSenderIdAsync(TestIds.Message(MessageId), TestIds.Chat(ChatId));
+
+            // Assert
+            result.Should().BeNull();
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("abc")]
+        [TestCase("789")]
+        public async Task GetSenderId_WhenIdIsMalformed_ShouldReturnNull(string? id)
+        {
+            // Act
+            var badMessageId = await _service.GetSenderIdAsync(id!, TestIds.Chat(ChatId));
+            var badChatId = await _service.GetSenderIdAsync(TestIds.Message(MessageId), id!);
+
+            // Assert
+            badMessageId.Should().BeNull();
+            badChatId.Should().BeNull();
+            _mockMessageRepository.VerifyNoOtherCalls();
+        }
     }
 }

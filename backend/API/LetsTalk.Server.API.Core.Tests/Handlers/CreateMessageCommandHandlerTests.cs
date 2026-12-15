@@ -6,7 +6,7 @@ using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.CreateMessage;
 using LetsTalk.Server.API.Core.Models.HtmlGenerator;
 using LetsTalk.Server.API.Models.Message;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Exceptions;
 using LetsTalk.Server.Models.Kafka;
@@ -536,7 +536,7 @@ public class CreateMessageCommandHandlerTests
         var validationResult = new ValidationResult(validationFailures);
 
         _chatAgnosticServiceMock
-            .Setup(x => x.IsChatIdValidAsync("invalid-chat", cancellationToken))
+            .Setup(x => x.IsAccountChatMemberAsync("invalid-chat", "sender-123", cancellationToken))
             .ReturnsAsync(false);
 
         // Act & Assert
@@ -855,7 +855,7 @@ public class CreateMessageCommandHandlerTests
     private void SetupValidValidation()
     {
         _chatAgnosticServiceMock
-            .Setup(x => x.IsChatIdValidAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.IsAccountChatMemberAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
     }
 
@@ -931,5 +931,28 @@ public class CreateMessageCommandHandlerTests
         {
             _chatCacheManagerMock.Verify(x => x.ClearAsync(accountId), Times.Once);
         }
+    }
+
+    [Test]
+    public void Handle_WhenSenderIsNotChatMember_ShouldRefuseAndStoreAndNotifyNothing()
+    {
+        // Arrange
+        var command = new CreateMessageCommand
+        {
+            SenderId = "outsider",
+            ChatId = "chat-456",
+            Text = "Hello world"
+        };
+
+        // Act
+        var exception = Assert.ThrowsAsync<BadRequestException>(
+            () => _handler.Handle(command, CancellationToken.None));
+
+        // Assert
+        exception!.Message.Should().Be("Invalid request");
+        _messageAgnosticServiceMock.VerifyNoOtherCalls();
+        _notificationProducerMock.VerifyNoOtherCalls();
+        _linkPreviewLauncherMock.VerifyNoOtherCalls();
+        _authenticationClientMock.VerifyNoOtherCalls();
     }
 }

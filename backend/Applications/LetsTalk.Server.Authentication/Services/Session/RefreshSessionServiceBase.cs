@@ -60,7 +60,7 @@ public abstract partial class RefreshSessionServiceBase(
         if (now - firstUse.Value <= _jwtSettings.RefreshReuseGrace)
         {
             // Another tab renewed a moment ago and already holds the successor; only the short credential is needed
-            var access = await _jwtCacheService.GenerateAsync(record.AccountId, _jwtSettings.AccessTokenLifetime);
+            var access = await _jwtCacheService.GenerateAsync(record.AccountId, _jwtSettings.AccessTokenLifetime, TokenKind.Access);
             return new SessionTokens { AccessToken = access.Token!, AccessExpiresAt = access.ValidTo };
         }
 
@@ -117,7 +117,7 @@ public abstract partial class RefreshSessionServiceBase(
             lifetime);
         await SetChainHeadAsync(chainId, hash, lifetime);
 
-        var access = await _jwtCacheService.GenerateAsync(accountId, _jwtSettings.AccessTokenLifetime);
+        var access = await _jwtCacheService.GenerateAsync(accountId, _jwtSettings.AccessTokenLifetime, TokenKind.Access);
         return new SessionTokens
         {
             AccessToken = access.Token!,

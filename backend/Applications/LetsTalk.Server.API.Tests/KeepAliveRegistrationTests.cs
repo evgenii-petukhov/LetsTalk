@@ -67,6 +67,7 @@ public class KeepAliveRegistrationTests
                 [DatabaseModeKey] = "mysql",
                 [MySqlConnectionStringKey] = MySqlConnectionString,
                 ["ConnectionStrings:Redis"] = "localhost:6379",
+                ["EntityIds:Key"] = "registration-test-secret-of-32-characters",
                 ["Kafka:Url"] = "127.0.0.1:9092",
                 ["Topics:Notification"] = "test-notification-topic",
                 ["Topics:LinkPreviewRequest"] = "test-link-preview-request-topic",

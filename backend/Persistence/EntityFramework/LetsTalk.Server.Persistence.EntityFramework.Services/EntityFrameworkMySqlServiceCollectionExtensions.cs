@@ -1,4 +1,6 @@
-﻿using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
+﻿using LetsTalk.Server.Configuration.Models;
+using LetsTalk.Server.Configuration.Validation;
+using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using LetsTalk.Server.Persistence.EntityFramework.Repository;
@@ -11,6 +13,9 @@ public static class EntityFrameworkMySqlServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddValidatedSettings<EntityIdSettings, EntityIdSettingsValidator>(configuration, EntityIdSettingsValidator.Section);
+        services.AddSingleton<IEntityIdCodec, EntityIdCodec>();
+        services.AddSingleton<IAccountIdFormat, EntityAccountIdFormat>();
         services.AddScoped<IMessageAgnosticService, MessageEntityFrameworkService>();
         services.AddScoped<IAccountAgnosticService, AccountEntityFrameworkService>();
         services.AddScoped<IProfileAgnosticService, ProfileEntityFrameworkService>();

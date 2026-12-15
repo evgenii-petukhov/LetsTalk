@@ -32,7 +32,8 @@ public class ProfileEntityFrameworkServiceTests
             _mockImageRepository.Object,
             _mockUnitOfWork.Object,
             _mockMapper.Object,
-            _mockEntityFactory.Object);
+            _mockEntityFactory.Object,
+            TestIds.Codec);
     }
 
     [TestFixture]
@@ -42,7 +43,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task GetByIdAsync_WithValidId_ShouldReturnMappedProfile()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             var account = CreateAccountWithId(accountIdAsInt);
             var expectedProfile = new ProfileServiceModel { Id = accountId, FirstName = "John", LastName = "Doe" };
@@ -68,7 +69,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task GetByIdAsync_WithCancellationToken_ShouldPassTokenToRepository()
         {
             // Arrange
-            const string accountId = "456";
+            var accountId = TestIds.Account(456);
             const int accountIdAsInt = 456;
             var cancellationToken = new CancellationToken();
             var account = CreateAccountWithId(accountIdAsInt);
@@ -90,14 +91,14 @@ public class ProfileEntityFrameworkServiceTests
         }
 
         [Test]
-        public void GetByIdAsync_WithInvalidId_ShouldThrowFormatException()
+        public async Task GetByIdAsync_WithInvalidId_ShouldThrowFormatException()
         {
             // Arrange
             const string invalidAccountId = "invalid";
 
             // Act & Assert
             var act = async () => await _service.GetByIdAsync(invalidAccountId);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 
@@ -108,7 +109,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task UpdateProfileAsync_WithoutImage_ShouldUpdateProfileAndReturnMappedResult()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             const string firstName = "John";
             const string lastName = "Doe";
@@ -141,7 +142,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task UpdateProfileAsync_WithImage_ShouldUpdateProfileWithImageAndReturnMappedResult()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             const string firstName = "John";
             const string lastName = "Doe";
@@ -190,7 +191,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task UpdateProfileAsync_WithImageButNoExistingImage_ShouldNotDeleteImage()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             const string firstName = "John";
             const string lastName = "Doe";
@@ -231,7 +232,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task UpdateProfileAsync_WithEmptyImageId_ShouldNotDeleteExistingImage()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             const string firstName = "John";
             const string lastName = "Doe";
@@ -275,7 +276,7 @@ public class ProfileEntityFrameworkServiceTests
         public async Task UpdateProfileAsync_WithCancellationToken_ShouldPassTokenToAllMethods()
         {
             // Arrange
-            const string accountId = "123";
+            var accountId = TestIds.Account(123);
             const int accountIdAsInt = 123;
             const string firstName = "John";
             const string lastName = "Doe";
@@ -304,7 +305,7 @@ public class ProfileEntityFrameworkServiceTests
         }
 
         [Test]
-        public void UpdateProfileAsync_WithInvalidAccountId_ShouldThrowFormatException()
+        public async Task UpdateProfileAsync_WithInvalidAccountId_ShouldThrowFormatException()
         {
             // Arrange
             const string invalidAccountId = "invalid";
@@ -313,7 +314,7 @@ public class ProfileEntityFrameworkServiceTests
 
             // Act & Assert
             var act = async () => await _service.UpdateProfileAsync(invalidAccountId, firstName, lastName);
-            act.Should().ThrowAsync<FormatException>();
+            await act.Should().ThrowAsync<FormatException>();
         }
     }
 

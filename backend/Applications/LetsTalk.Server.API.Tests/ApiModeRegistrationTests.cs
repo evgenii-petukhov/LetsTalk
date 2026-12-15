@@ -41,6 +41,7 @@ public class ApiModeRegistrationTests
                 [ApiModeKey] = mode,
                 ["Features:DatabaseMode"] = "mysql",
                 ["ConnectionStrings:MySql"] = "server=localhost; database=letstalk; user=root; password=test",
+                ["EntityIds:Key"] = "registration-test-secret-of-32-characters",
                 ["Kafka:Url"] = "127.0.0.1:9092",
                 ["Topics:Notification"] = "test-notification-topic",
                 ["Topics:LinkPreviewRequest"] = "test-link-preview-request-topic",

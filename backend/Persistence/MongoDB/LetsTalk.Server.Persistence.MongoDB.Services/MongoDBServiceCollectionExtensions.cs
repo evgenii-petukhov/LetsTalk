@@ -13,6 +13,7 @@ public static class MongoDBServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddSingleton<IAccountIdFormat, MongoDBAccountIdFormat>();
         services.AddScoped<IMessageAgnosticService, MessageMongoDBService>();
         services.AddScoped<IAccountAgnosticService, AccountMongoDBService>();
         services.AddScoped<IProfileAgnosticService, ProfileMongoDBService>();

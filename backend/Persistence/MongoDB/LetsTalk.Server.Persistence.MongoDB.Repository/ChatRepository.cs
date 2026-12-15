@@ -134,6 +134,11 @@ public class ChatRepository : IChatRepository
 
     public Task<bool> IsAccountChatMemberAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
     {
+        if (!IsValidObjectId(chatId) || !IsValidObjectId(accountId))
+        {
+            return Task.FromResult(false);
+        }
+
         return _chatCollection
             .Find(Builders<Chat>.Filter.And(
                 Builders<Chat>.Filter.Eq(x => x.Id, chatId),

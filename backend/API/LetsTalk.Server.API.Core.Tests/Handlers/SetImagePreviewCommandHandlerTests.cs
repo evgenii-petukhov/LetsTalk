@@ -3,6 +3,7 @@ using FluentAssertions;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.SetImagePreview;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
@@ -23,10 +24,17 @@ public class SetImagePreviewCommandHandlerTests
     private Mock<IMessageCacheManager> _messageCacheManagerMock;
     private SetImagePreviewCommandHandler _handler;
 
+    private const string SenderAccountId = "sender-account";
+
     [SetUp]
     public void SetUp()
     {
         _messageAgnosticServiceMock = new Mock<IMessageAgnosticService>();
+
+        // The message is in the chat and was sent by the reporting account, unless a test says otherwise
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SenderAccountId);
         _chatAgnosticServiceMock = new Mock<IChatAgnosticService>();
         _producerMock = new Mock<IProducer<Notification>>();
         _mapperMock = new Mock<IMapper>();
@@ -46,6 +54,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -149,6 +158,7 @@ public class SetImagePreviewCommandHandlerTests
         {
             var command = new SetImagePreviewCommand
             {
+                AccountId = SenderAccountId,
                 MessageId = "message-123",
                 ChatId = "chat-456",
                 Filename = $"image.{format.ToString().ToLower()}",
@@ -215,6 +225,7 @@ public class SetImagePreviewCommandHandlerTests
         {
             var command = new SetImagePreviewCommand
             {
+                AccountId = SenderAccountId,
                 MessageId = "message-123",
                 ChatId = "chat-456",
                 Filename = "image.jpg",
@@ -277,6 +288,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -318,6 +330,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -359,6 +372,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -400,6 +414,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = null,
             ChatId = null,
             Filename = null,
@@ -465,6 +480,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -502,6 +518,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -544,6 +561,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -593,6 +611,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -656,6 +675,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -724,6 +744,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -777,6 +798,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -830,6 +852,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image.jpg",
@@ -877,6 +900,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "image with spaces & special chars!@#$%^&*().jpg",
@@ -918,6 +942,7 @@ public class SetImagePreviewCommandHandlerTests
         // Arrange
         var command = new SetImagePreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Filename = "图片-🖼️-صورة.jpg",
@@ -987,5 +1012,30 @@ public class SetImagePreviewCommandHandlerTests
         _messageCacheManagerMock
             .Setup(x => x.ClearAsync(It.IsAny<string>()))
             .Returns(Task.CompletedTask);
+    }
+
+    [TestCase("another-account")]
+    [TestCase(null)]
+    public void Handle_WhenAccountDidNotSendTheMessageOfTheChat_ShouldRefuseAndStoreAndPublishNothing(string? senderId)
+    {
+        // Arrange: another sender, or no such message in the chat
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync("message-123", "chat-456", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(senderId);
+        var command = new SetImagePreviewCommand
+        {
+            AccountId = SenderAccountId,
+            MessageId = "message-123",
+            ChatId = "chat-456"
+        };
+
+        // Act & Assert
+        Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+
+        _messageAgnosticServiceMock.Verify(
+            x => x.GetSenderIdAsync("message-123", "chat-456", It.IsAny<CancellationToken>()), Times.Once);
+        _messageAgnosticServiceMock.VerifyNoOtherCalls();
+        _producerMock.VerifyNoOtherCalls();
+        _messageCacheManagerMock.VerifyNoOtherCalls();
     }
 }

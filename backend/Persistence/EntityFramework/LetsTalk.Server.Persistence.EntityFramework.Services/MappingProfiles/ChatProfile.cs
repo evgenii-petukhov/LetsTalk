@@ -7,6 +7,7 @@ public class ChatProfile : Profile
 {
     public ChatProfile()
     {
-        CreateMap<Domain.Chat, ChatServiceModel>();
+        CreateMap<Domain.Chat, ChatServiceModel>()
+            .ForMember(x => x.Id, x => x.ConvertUsing<ChatIdConverter, int>(source => source.Id));
     }
 }

@@ -1,11 +1,15 @@
 ﻿using FluentAssertions;
 using Grpc.Core;
 using LetsTalk.Server.API.Middleware.Exceptions;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
+using LetsTalk.Server.Authentication.Contracts;
 using LetsTalk.Server.Configuration.Models;
+using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Moq;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace LetsTalk.Server.API.Middleware.Tests;
 
@@ -31,6 +35,7 @@ public class JwtMiddlewareTests
     private Mock<RequestDelegate> _mockRequestDelegate;
     private Mock<IAuthenticationClient> _mockAuthenticationClient;
     private AuthCookieSettings _cookieSettings;
+    private Mock<IAccountIdFormat> _mockAccountIdFormat;
 
     [SetUp]
     public void SetUp()
@@ -38,6 +43,8 @@ public class JwtMiddlewareTests
         _mockRequestDelegate = new Mock<RequestDelegate>();
         _mockAuthenticationClient = new Mock<IAuthenticationClient>();
         _cookieSettings = new AuthCookieSettings();
+        _mockAccountIdFormat = new Mock<IAccountIdFormat>();
+        _mockAccountIdFormat.Setup(x => x.IsValid(It.IsAny<string>())).Returns(true);
         _jwtMiddleware = new JwtMiddleware(_mockRequestDelegate.Object);
     }
 
@@ -324,8 +331,109 @@ public class JwtMiddlewareTests
         return ctx;
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task InvokeAsync_WhenValidatedTokenIsBackground_ShouldStoreThat(bool fromCookie)
+    {
+        // Arrange
+        var token = CreateJwt(TokenUse.Background);
+        var ctx = fromCookie
+            ? CreateContext(cookieToken: token)
+            : CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeTrue();
+    }
+
+    [TestCase(null)]
+    [TestCase("other")]
+    public async Task InvokeAsync_WhenValidatedTokenIsNotBackground_ShouldNotStoreTheFact(string? use)
+    {
+        // Arrange
+        var token = CreateJwt(use);
+        var ctx = CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task InvokeAsync_WhenBackgroundTokenIsNotValid_ShouldNotStoreTheFact()
+    {
+        // Arrange: the claim counts only after the Authentication service has accepted the token
+        var ctx = CreateContext(cookieToken: CreateJwt(TokenUse.Background));
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    [TestCase("token")]
+    [TestCase("not.a.jwt")]
+    public async Task InvokeAsync_WhenValidatedTokenIsNotReadable_ShouldNotThrow(string token)
+    {
+        // Arrange
+        var ctx = CreateContext(authorizationHeader: $"Bearer {token}");
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(token)).ReturnsAsync(AccountIdValue);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.ContainsKey(BackgroundCredential.ItemKey).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task InvokeAsync_WhenCookieAccountIdHasTheOldForm_ShouldDeleteTheCookieAndNotSignIn()
+    {
+        // Arrange: a session from before the update (spec 008, FR-010)
+        var ctx = CreateContext(cookieToken: CookieToken);
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(CookieToken)).ReturnsAsync(CookieAccountIdValue);
+        _mockAccountIdFormat.Setup(x => x.IsValid(CookieAccountIdValue)).Returns(false);
+
+        // Act
+        await Invoke(ctx);
+
+        // Assert
+        ctx.Items.Should().BeEmpty();
+        ctx.Response.Headers.SetCookie.ToString().Should().Contain(CookieName).And.Contain(ExpiredCookieDate);
+        _mockRequestDelegate.Verify(x => x.Invoke(ctx), Times.Once);
+    }
+
+    [Test]
+    public async Task InvokeAsync_WhenHeaderAccountIdHasTheOldForm_ShouldThrowUnauthorized()
+    {
+        // Arrange
+        var ctx = CreateContext(authorizationHeader: AuthorizationHeaderValue);
+        _mockAuthenticationClient.Setup(x => x.ValidateJwtTokenAsync(SampleToken)).ReturnsAsync(AccountIdValue);
+        _mockAccountIdFormat.Setup(x => x.IsValid(AccountIdValue)).Returns(false);
+
+        // Act
+        var act = () => Invoke(ctx);
+
+        // Assert
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        ctx.Items.Should().NotContainKey(AccountIdKey);
+        _mockRequestDelegate.Verify(x => x.Invoke(ctx), Times.Never);
+    }
+
+    private static string CreateJwt(string? use) =>
+        new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            claims: use is null ? [] : [new Claim(TokenUse.Claim, use)]));
+
     private Task Invoke(HttpContext ctx) => _jwtMiddleware.InvokeAsync(
         ctx,
         _mockAuthenticationClient.Object,
+        _mockAccountIdFormat.Object,
         Options.Create(_cookieSettings));
 }

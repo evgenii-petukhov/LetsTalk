@@ -14,7 +14,8 @@ public class LinkPreviewEntityFrameworkServiceTests
     public void SetUp()
     {
         _mockLinkPreviewRepository = new Mock<ILinkPreviewRepository>();
-        _service = new LinkPreviewEntityFrameworkService(_mockLinkPreviewRepository.Object);
+        _service = new LinkPreviewEntityFrameworkService(_mockLinkPreviewRepository.Object,
+            TestIds.Codec);
     }
 
     [TestFixture]
@@ -26,7 +27,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "https://example.com";
             const int linkPreviewId = 123;
-            const string expectedResult = "123";
+            var expectedResult = TestIds.LinkPreview(123);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -122,7 +123,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "https://example.com/large-id";
             const int linkPreviewId = int.MaxValue;
-            var expectedResult = int.MaxValue.ToString();
+            var expectedResult = TestIds.LinkPreview(int.MaxValue);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -142,7 +143,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "https://example.com/negative";
             const int linkPreviewId = -1;
-            const string expectedResult = "-1";
+            var expectedResult = TestIds.LinkPreview(linkPreviewId);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -162,7 +163,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "https://example.com/path/to/resource?param1=value1&param2=value2#fragment";
             const int linkPreviewId = 789;
-            const string expectedResult = "789";
+            var expectedResult = TestIds.LinkPreview(789);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -182,7 +183,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "http://example.com";
             const int linkPreviewId = 101;
-            const string expectedResult = "101";
+            var expectedResult = TestIds.LinkPreview(101);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -240,7 +241,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             var url = "https://example.com/" + new string('a', 1000);
             const int linkPreviewId = 999;
-            const string expectedResult = "999";
+            var expectedResult = TestIds.LinkPreview(999);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))
@@ -260,7 +261,7 @@ public class LinkPreviewEntityFrameworkServiceTests
             // Arrange
             const string url = "https://example.com/path with spaces/åäö/中文/🚀";
             const int linkPreviewId = 555;
-            const string expectedResult = "555";
+            var expectedResult = TestIds.LinkPreview(555);
 
             _mockLinkPreviewRepository
                 .Setup(x => x.GetIdByUrlAsync(url, It.IsAny<CancellationToken>()))

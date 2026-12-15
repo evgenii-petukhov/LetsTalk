@@ -86,7 +86,7 @@ public class AuthenticationClientRegistrationTests
         using var provider = Build(new GrpcStubHandler(0));
 
         // Act
-        var client = provider.GetRequiredService<LetsTalk.Server.Authentication.Abstractions.IAuthenticationClient>();
+        var client = provider.GetRequiredService<LetsTalk.Server.Authentication.Client.Abstractions.IAuthenticationClient>();
 
         // Assert
         client.Should().BeOfType<AuthenticationClient>();

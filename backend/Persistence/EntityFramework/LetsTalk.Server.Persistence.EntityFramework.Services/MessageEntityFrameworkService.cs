@@ -5,7 +5,6 @@ using LetsTalk.Server.Persistence.AgnosticServices.Models;
 using LetsTalk.Server.Persistence.EntityFramework.Repository.Abstractions;
 using LetsTalk.Server.Persistence.Enums;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 
 namespace LetsTalk.Server.Persistence.EntityFramework.Services;
 
@@ -15,7 +14,8 @@ public class MessageEntityFrameworkService(
     ILinkPreviewRepository linkPreviewRepository,
     IEntityFactory entityFactory,
     IUnitOfWork unitOfWork,
-    IMapper mapper) : IMessageAgnosticService
+    IMapper mapper,
+    IEntityIdCodec codec) : IMessageAgnosticService
 {
     private readonly IMessageRepository _messageRepository = messageRepository;
     private readonly IChatMessageStatusRepository _chatMessageStatusRepository = chatMessageStatusRepository;
@@ -23,6 +23,7 @@ public class MessageEntityFrameworkService(
     private readonly IEntityFactory _entityFactory = entityFactory;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
     private readonly IMapper _mapper = mapper;
+    private readonly IEntityIdCodec _codec = codec;
 
     public async Task<MessageServiceModel> CreateMessageAsync(
         string senderId,
@@ -35,13 +36,13 @@ public class MessageEntityFrameworkService(
         CancellationToken cancellationToken)
     {
         var message = new Message(
-            int.Parse(senderId, CultureInfo.InvariantCulture),
-            int.Parse(chatId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Account, senderId),
+            _codec.Decode(EntityKind.Chat, chatId),
             text,
             textHtml,
             emojisOnly,
             emojiCount,
-            int.TryParse(linkPreviewId, out int linkPreviewIdInt) ? linkPreviewIdInt : null);
+            _codec.TryDecode(EntityKind.LinkPreview, linkPreviewId, out var linkPreviewIdInt) ? linkPreviewIdInt : null);
         await _messageRepository.CreateAsync(message, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
         return _mapper.Map<MessageServiceModel>(await _messageRepository.GetByIdAsync(message.Id, cancellationToken));
@@ -62,8 +63,8 @@ public class MessageEntityFrameworkService(
         var image = _entityFactory.CreateImage(imageId, imageFormat, width, height, fileStorageType);
 
         var message = new Message(
-            int.Parse(senderId, CultureInfo.InvariantCulture),
-            int.Parse(chatId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Account, senderId),
+            _codec.Decode(EntityKind.Chat, chatId),
             text,
             textHtml,
             false,
@@ -82,7 +83,7 @@ public class MessageEntityFrameworkService(
         CancellationToken cancellationToken = default)
     {
         var messages = await _messageRepository.GetPagedAsync(
-            int.Parse(chatId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Chat, chatId),
             pageIndex,
             messagesPerPage,
             cancellationToken);
@@ -97,11 +98,11 @@ public class MessageEntityFrameworkService(
         CancellationToken cancellationToken = default)
     {
         var linkPreview = await _linkPreviewRepository.GetByIdAsync(
-            int.Parse(linkPreviewId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.LinkPreview, linkPreviewId),
             cancellationToken);
 
         var message = await _messageRepository.GetByIdAsTrackingAsync(
-            int.Parse(messageId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Message, messageId),
             cancellationToken);
 
         message.SetLinkPreview(linkPreview);
@@ -121,7 +122,7 @@ public class MessageEntityFrameworkService(
         var linkPreview = _entityFactory.CreateLinkPreview(url, title, imageUrl);
 
         var message = await _messageRepository.GetByIdAsTrackingAsync(
-            int.Parse(messageId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Message, messageId),
             cancellationToken);
 
         message.SetLinkPreview(linkPreview);
@@ -137,9 +138,9 @@ public class MessageEntityFrameworkService(
         CancellationToken cancellationToken)
     {
         return MarkAsReadAsync(
-            int.Parse(chatId, CultureInfo.InvariantCulture),
-            int.Parse(accountId, CultureInfo.InvariantCulture),
-            int.Parse(messageId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Chat, chatId),
+            _codec.Decode(EntityKind.Account, accountId),
+            _codec.Decode(EntityKind.Message, messageId),
             cancellationToken);
     }
 
@@ -155,13 +156,29 @@ public class MessageEntityFrameworkService(
     {
         var image = _entityFactory.CreateImage(filename, imageFormat, width, height, fileStorageType);
         var message = await _messageRepository.GetByIdAsTrackingAsync(
-            int.Parse(messageId, CultureInfo.InvariantCulture),
+            _codec.Decode(EntityKind.Message, messageId),
             cancellationToken);
         message.SetImagePreview(image);
 
         await _unitOfWork.SaveAsync(cancellationToken);
 
         return _mapper.Map<MessageServiceModel>(message);
+    }
+
+    public async Task<string?> GetSenderIdAsync(
+        string messageId,
+        string chatId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_codec.TryDecode(EntityKind.Message, messageId, out var messageIdAsInt)
+            || !_codec.TryDecode(EntityKind.Chat, chatId, out var chatIdAsInt))
+        {
+            return null;
+        }
+
+        var senderId = await _messageRepository.GetSenderIdAsync(messageIdAsInt, chatIdAsInt, cancellationToken);
+
+        return senderId is null ? null : _codec.Encode(EntityKind.Account, senderId.Value);
     }
 
     private async Task MarkAsReadAsync(int chatId, int accountId, int messageId, CancellationToken cancellationToken = default)

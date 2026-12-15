@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
@@ -26,6 +27,13 @@ public class SetLinkPreviewCommandHandler(
 
     public async Task<Unit> Handle(SetLinkPreviewCommand request, CancellationToken cancellationToken)
     {
+        // Only the user who posted the message can get a preview added to it (spec 008, FR-005)
+        var senderId = await _messageAgnosticService.GetSenderIdAsync(request.MessageId!, request.ChatId!, cancellationToken);
+        if (senderId is null || senderId != request.AccountId)
+        {
+            throw new NotFoundException($"Message with id '{request.MessageId}' was not found.");
+        }
+
         MessageServiceModel message;
         try
         {

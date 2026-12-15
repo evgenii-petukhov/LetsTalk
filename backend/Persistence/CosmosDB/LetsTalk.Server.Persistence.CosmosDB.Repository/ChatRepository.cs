@@ -159,8 +159,10 @@ public class ChatRepository(
         string accountId,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(chatId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(accountId);
+        if (!IsValidObjectId(chatId) || string.IsNullOrWhiteSpace(accountId))
+        {
+            return false;
+        }
 
         try
         {

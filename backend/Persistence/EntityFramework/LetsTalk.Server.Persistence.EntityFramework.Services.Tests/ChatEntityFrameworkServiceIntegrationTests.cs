@@ -63,7 +63,8 @@ public class ChatEntityFrameworkServiceIntegrationTests
             _chatRepository,
             Mock.Of<IChatMemberRepository>(),
             Mock.Of<IUnitOfWork>(),
-            _mapper);
+            _mapper,
+            TestIds.Codec);
 
         NeilJohnston = CreateAccount(Accounts.NeilJohnston);
         BobPettit = CreateAccount(Accounts.BobPettit);
@@ -92,13 +93,13 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        var chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        var chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -107,27 +108,27 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Bob Pettit)
-        chats = await _service.GetChatsAsync(BobPettit.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(BobPettit.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -136,27 +137,27 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = bobWithRick.Id.ToString(),
+                Id = TestIds.Chat(bobWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -165,11 +166,11 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = bobWithRick.Id.ToString(),
+                Id = TestIds.Chat(bobWithRick.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -178,13 +179,13 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
         ]);
 
         // Act (as George Gervin)
-        chats = await _service.GetChatsAsync(GeorgeGervin.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(GeorgeGervin.Id));
 
         // Assert
         chats.Should().BeEmpty();
@@ -218,23 +219,23 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        var chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        var chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 4,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -243,21 +244,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 3,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Bob Pettit)
-        chats = await _service.GetChatsAsync(BobPettit.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(BobPettit.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -266,21 +267,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 2,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -289,15 +290,15 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 3,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as George Gervin)
-        chats = await _service.GetChatsAsync(GeorgeGervin.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(GeorgeGervin.Id));
 
         // Assert
         chats.Should().BeEmpty();
@@ -307,23 +308,23 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 4,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -332,21 +333,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email,
             }
         ]);
 
         // Act (as Bob Pettit)
-        chats = await _service.GetChatsAsync(BobPettit.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(BobPettit.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -355,21 +356,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 2,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -378,9 +379,9 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 3,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
@@ -390,13 +391,13 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -405,31 +406,31 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Neil Johnston)
-        chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 4,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -438,9 +439,9 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
@@ -450,23 +451,23 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -475,21 +476,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -498,9 +499,9 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
@@ -547,23 +548,23 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        var chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        var chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -572,21 +573,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 1,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Bob Pettit)
-        chats = await _service.GetChatsAsync(BobPettit.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(BobPettit.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -595,21 +596,21 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 1,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as Rick Barry)
-        chats = await _service.GetChatsAsync(RickBarry.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(RickBarry.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{NeilJohnston.FirstName} {NeilJohnston.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -618,15 +619,15 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 3,
-                LastMessageId = messages[11].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[11].Id),
                 LastMessageDate = messages[11].DateCreatedUnix,
-                AccountIds = [NeilJohnston.Id.ToString()],
+                AccountIds = [TestIds.Account(NeilJohnston.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             }
         ]);
 
         // Act (as George Gervin)
-        chats = await _service.GetChatsAsync(GeorgeGervin.Id.ToString());
+        chats = await _service.GetChatsAsync(TestIds.Account(GeorgeGervin.Id));
 
         // Assert
         chats.Should().BeEmpty();
@@ -748,13 +749,13 @@ public class ChatEntityFrameworkServiceIntegrationTests
         await _context.SaveChangesAsync();
 
         // Act (as Neil Johnston)
-        var chats = await _service.GetChatsAsync(NeilJohnston.Id.ToString());
+        var chats = await _service.GetChatsAsync(TestIds.Account(NeilJohnston.Id));
 
         // Assert
         chats.Should().BeEquivalentTo<ChatServiceModel>(
         [
             new() {
-                Id = neilWithBob.Id.ToString(),
+                Id = TestIds.Chat(neilWithBob.Id),
                 ChatName = $"{BobPettit.FirstName} {BobPettit.LastName}",
                 Image = new ImageServiceModel
                 {
@@ -763,39 +764,39 @@ public class ChatEntityFrameworkServiceIntegrationTests
                 },
                 IsIndividual = true,
                 UnreadCount = 3,
-                LastMessageId = messages[4].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[4].Id),
                 LastMessageDate = messages[4].DateCreatedUnix,
-                AccountIds = [BobPettit.Id.ToString()],
+                AccountIds = [TestIds.Account(BobPettit.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithRick.Id.ToString(),
+                Id = TestIds.Chat(neilWithRick.Id),
                 ChatName = $"{RickBarry.FirstName} {RickBarry.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[6].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[6].Id),
                 LastMessageDate = messages[6].DateCreatedUnix,
-                AccountIds = [RickBarry.Id.ToString()],
+                AccountIds = [TestIds.Account(RickBarry.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithGervin.Id.ToString(),
+                Id = TestIds.Chat(neilWithGervin.Id),
                 ChatName = $"{GeorgeGervin.FirstName} {GeorgeGervin.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[8].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[8].Id),
                 LastMessageDate = messages[8].DateCreatedUnix,
-                AccountIds = [GeorgeGervin.Id.ToString()],
+                AccountIds = [TestIds.Account(GeorgeGervin.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
             new() {
-                Id = neilWithAlex.Id.ToString(),
+                Id = TestIds.Chat(neilWithAlex.Id),
                 ChatName = $"{AlexEnglish.FirstName} {AlexEnglish.LastName}",
                 IsIndividual = true,
                 UnreadCount = 0,
-                LastMessageId = messages[10].Id.ToString(),
+                LastMessageId = TestIds.Message(messages[10].Id),
                 LastMessageDate = messages[10].DateCreatedUnix,
-                AccountIds = [AlexEnglish.Id.ToString()],
+                AccountIds = [TestIds.Account(AlexEnglish.Id)],
                 AccountTypeId = (int)AccountTypes.Email
             },
         ]);

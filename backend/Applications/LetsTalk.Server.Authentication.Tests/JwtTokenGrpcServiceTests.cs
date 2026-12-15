@@ -46,7 +46,7 @@ public class JwtTokenGrpcServiceTests
         // Arrange
         var validTo = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         _jwtCacheServiceMock
-            .Setup(x => x.GenerateAsync(AccountId, _jwtSettings.AccessTokenLifetime))
+            .Setup(x => x.GenerateAsync(AccountId, _jwtSettings.AccessTokenLifetime, TokenKind.Access))
             .ReturnsAsync(new StoredToken { AccountId = AccountId, Token = Token, ValidTo = validTo });
 
         // Act
@@ -64,7 +64,7 @@ public class JwtTokenGrpcServiceTests
     {
         // Arrange
         _jwtCacheServiceMock
-            .Setup(x => x.GenerateAsync(AccountId, _jwtSettings.BackgroundTokenLifetime))
+            .Setup(x => x.GenerateAsync(AccountId, _jwtSettings.BackgroundTokenLifetime, TokenKind.Background))
             .ReturnsAsync(new StoredToken { AccountId = AccountId, Token = Token, ValidTo = AccessExpiresAt });
 
         // Act
@@ -74,8 +74,8 @@ public class JwtTokenGrpcServiceTests
 
         // Assert
         response.Token.Should().Be(Token);
-        _jwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, _jwtSettings.BackgroundTokenLifetime), Times.Once);
-        _jwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, _jwtSettings.AccessTokenLifetime), Times.Never);
+        _jwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, _jwtSettings.BackgroundTokenLifetime, TokenKind.Background), Times.Once);
+        _jwtCacheServiceMock.Verify(x => x.GenerateAsync(AccountId, _jwtSettings.AccessTokenLifetime, TokenKind.Access), Times.Never);
     }
 
     [Test]

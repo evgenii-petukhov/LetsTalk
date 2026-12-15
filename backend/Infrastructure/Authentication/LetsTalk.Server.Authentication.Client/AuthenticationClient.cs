@@ -1,5 +1,5 @@
 ﻿using Grpc.Core;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using static LetsTalk.Server.Authentication.JwtTokenGrpcService;
 using static LetsTalk.Server.Authentication.LoginCodeGrpcService;
 

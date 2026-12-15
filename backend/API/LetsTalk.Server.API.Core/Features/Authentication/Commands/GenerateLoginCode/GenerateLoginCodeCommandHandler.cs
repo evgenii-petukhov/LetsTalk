@@ -1,6 +1,6 @@
 ﻿using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Models.Kafka;
 using MediatR;

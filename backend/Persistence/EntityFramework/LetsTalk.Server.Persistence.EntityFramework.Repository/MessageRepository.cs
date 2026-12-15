@@ -36,4 +36,12 @@ public class MessageRepository(LetsTalkDbContext context)
             .AsTracking()
             .FirstOrDefaultAsync(message => message.Id == id, cancellationToken)!;
     }
+
+    public Task<int?> GetSenderIdAsync(int messageId, int chatId, CancellationToken cancellationToken = default)
+    {
+        return Context.Messages
+            .Where(message => message.Id == messageId && message.ChatId == chatId)
+            .Select(message => (int?)message.SenderId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

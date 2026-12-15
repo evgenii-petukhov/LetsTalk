@@ -90,7 +90,7 @@ public class ApiModeActionTests
         {
             Content = JsonContent.Create(new { messageId = "message-1", chatId = "chat-1" })
         };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", GraphQLTestHost.Token);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", GraphQLTestHost.BackgroundToken);
 
         using var response = await host.Client.SendAsync(request);
 

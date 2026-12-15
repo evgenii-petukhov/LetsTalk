@@ -3,6 +3,7 @@ using FluentAssertions;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.SetLinkPreview;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
@@ -23,10 +24,17 @@ public class SetLinkPreviewCommandHandlerTests
     private Mock<IMessageCacheManager> _messageCacheManagerMock;
     private SetLinkPreviewCommandHandler _handler;
 
+    private const string SenderAccountId = "sender-account";
+
     [SetUp]
     public void SetUp()
     {
         _messageAgnosticServiceMock = new Mock<IMessageAgnosticService>();
+
+        // The message is in the chat and was sent by the reporting account, unless a test says otherwise
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SenderAccountId);
         _linkPreviewAgnosticServiceMock = new Mock<ILinkPreviewAgnosticService>();
         _chatAgnosticServiceMock = new Mock<IChatAgnosticService>();
         _producerMock = new Mock<IProducer<Notification>>();
@@ -48,6 +56,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -126,6 +135,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -214,6 +224,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -254,6 +265,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -289,6 +301,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = null,
             ChatId = null,
             Url = null,
@@ -336,6 +349,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -388,6 +402,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -436,6 +451,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -493,6 +509,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -555,6 +572,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -604,6 +622,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -653,6 +672,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -696,6 +716,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com/path?param=value&other=test",
@@ -733,6 +754,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com/中文/العربية",
@@ -770,6 +792,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "",
             ChatId = "",
             Url = "",
@@ -817,6 +840,7 @@ public class SetLinkPreviewCommandHandlerTests
         // Arrange
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = "https://example.com",
@@ -883,6 +907,7 @@ public class SetLinkPreviewCommandHandlerTests
 
         var command = new SetLinkPreviewCommand
         {
+            AccountId = SenderAccountId,
             MessageId = "message-123",
             ChatId = "chat-456",
             Url = longUrl,
@@ -970,5 +995,31 @@ public class SetLinkPreviewCommandHandlerTests
         _messageCacheManagerMock.Verify(
             x => x.ClearAsync(messageServiceModel.ChatId!),
             Times.Once);
+    }
+
+    [TestCase("another-account")]
+    [TestCase(null)]
+    public void Handle_WhenAccountDidNotSendTheMessageOfTheChat_ShouldRefuseAndStoreAndPublishNothing(string? senderId)
+    {
+        // Arrange: another sender, or no such message in the chat
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetSenderIdAsync("message-123", "chat-456", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(senderId);
+        var command = new SetLinkPreviewCommand
+        {
+            AccountId = SenderAccountId,
+            MessageId = "message-123",
+            ChatId = "chat-456"
+        };
+
+        // Act & Assert
+        Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
+
+        _messageAgnosticServiceMock.Verify(
+            x => x.GetSenderIdAsync("message-123", "chat-456", It.IsAny<CancellationToken>()), Times.Once);
+        _messageAgnosticServiceMock.VerifyNoOtherCalls();
+        _linkPreviewAgnosticServiceMock.VerifyNoOtherCalls();
+        _producerMock.VerifyNoOtherCalls();
+        _messageCacheManagerMock.VerifyNoOtherCalls();
     }
 }

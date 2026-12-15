@@ -135,7 +135,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Configurati
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Configuration.Tests", "Infrastructure\Configuration\LetsTalk.Server.Configuration.Tests\LetsTalk.Server.Configuration.Tests.csproj", "{2C2259D5-D70C-BD21-D021-C17093A81B25}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Abstractions", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Abstractions\LetsTalk.Server.Authentication.Abstractions.csproj", "{35BA9F51-BC8D-78F8-7C7C-131C06666C57}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Client.Abstractions", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Client.Abstractions\LetsTalk.Server.Authentication.Client.Abstractions.csproj", "{35BA9F51-BC8D-78F8-7C7C-131C06666C57}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Contracts", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Contracts\LetsTalk.Server.Authentication.Contracts.csproj", "{7D04E0E8-D32F-4A6D-95F8-9871A317217B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LetsTalk.Server.Authentication.Client", "Infrastructure\Authentication\LetsTalk.Server.Authentication.Client\LetsTalk.Server.Authentication.Client.csproj", "{AE5ADBB9-4C2E-DD82-FD18-30B7672A6CD9}"
 EndProject
@@ -441,6 +443,10 @@ Global
 		{35BA9F51-BC8D-78F8-7C7C-131C06666C57}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{35BA9F51-BC8D-78F8-7C7C-131C06666C57}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{35BA9F51-BC8D-78F8-7C7C-131C06666C57}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7D04E0E8-D32F-4A6D-95F8-9871A317217B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7D04E0E8-D32F-4A6D-95F8-9871A317217B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7D04E0E8-D32F-4A6D-95F8-9871A317217B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7D04E0E8-D32F-4A6D-95F8-9871A317217B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{AE5ADBB9-4C2E-DD82-FD18-30B7672A6CD9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{AE5ADBB9-4C2E-DD82-FD18-30B7672A6CD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AE5ADBB9-4C2E-DD82-FD18-30B7672A6CD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -694,6 +700,7 @@ Global
 		{6A1E4C7D-3B25-4F8A-9D10-5E7C2B8F4A93} = {FE7EB757-F44A-4C1A-9561-AD0793CC8671}
 		{2C2259D5-D70C-BD21-D021-C17093A81B25} = {FE7EB757-F44A-4C1A-9561-AD0793CC8671}
 		{35BA9F51-BC8D-78F8-7C7C-131C06666C57} = {33BBF78A-2694-42EB-A36C-B9411D95E70D}
+		{7D04E0E8-D32F-4A6D-95F8-9871A317217B} = {33BBF78A-2694-42EB-A36C-B9411D95E70D}
 		{AE5ADBB9-4C2E-DD82-FD18-30B7672A6CD9} = {33BBF78A-2694-42EB-A36C-B9411D95E70D}
 		{F0FEE27C-BFA8-D1A9-8275-73BBB99DC45D} = {AEEA38DD-12D9-4A3B-A544-99FA1FC0E53F}
 		{991BD346-9D10-3F24-B7E8-B57A9240FB7E} = {859FF76A-263A-4C97-A9BE-944BEF6BC3DF}

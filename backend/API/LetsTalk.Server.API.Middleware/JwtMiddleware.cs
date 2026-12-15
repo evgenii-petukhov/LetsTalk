@@ -1,6 +1,7 @@
 ﻿using Grpc.Core;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Configuration.Models;
+using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
@@ -13,6 +14,7 @@ public class JwtMiddleware(RequestDelegate next)
     public async Task InvokeAsync(
         HttpContext context,
         IAuthenticationClient authenticationClient,
+        IAccountIdFormat accountIdFormat,
         IOptions<AuthCookieSettings> cookieSettingsOptions)
     {
         var cookieSettings = cookieSettingsOptions.Value;
@@ -20,12 +22,13 @@ public class JwtMiddleware(RequestDelegate next)
         var cookieToken = context.Request.Cookies[cookieSettings.Name];
         if (!string.IsNullOrEmpty(cookieToken))
         {
-            var accountId = await TryValidateCookieTokenAsync(context, authenticationClient, cookieSettings, cookieToken);
+            var accountId = await TryValidateCookieTokenAsync(context, authenticationClient, accountIdFormat, cookieSettings, cookieToken);
             if (accountId != null)
             {
                 context.Items["AccountId"] = accountId;
                 context.Items["Token"] = cookieToken;
                 context.Items[CredentialSources.ItemKey] = CredentialSources.Cookie;
+                BackgroundCredential.Remember(context, cookieToken);
                 await _next(context);
                 return;
             }
@@ -39,10 +42,16 @@ public class JwtMiddleware(RequestDelegate next)
         {
             try
             {
-                context.Items["AccountId"] = await authenticationClient.ValidateJwtTokenAsync(headerToken)
-                    ?? throw new UnauthorizedAccessException("Invalid token");
+                var accountId = await authenticationClient.ValidateJwtTokenAsync(headerToken);
+                if (accountId == null || !accountIdFormat.IsValid(accountId))
+                {
+                    throw new UnauthorizedAccessException("Invalid token");
+                }
+
+                context.Items["AccountId"] = accountId;
                 context.Items["Token"] = headerToken;
                 context.Items[CredentialSources.ItemKey] = CredentialSources.Header;
+                BackgroundCredential.Remember(context, headerToken);
             }
             catch (RpcException ex) when (ex.IsUnavailable())
             {
@@ -64,15 +73,18 @@ public class JwtMiddleware(RequestDelegate next)
     private static async Task<string?> TryValidateCookieTokenAsync(
         HttpContext context,
         IAuthenticationClient authenticationClient,
+        IAccountIdFormat accountIdFormat,
         AuthCookieSettings cookieSettings,
         string cookieToken)
     {
         try
         {
             var accountId = await authenticationClient.ValidateJwtTokenAsync(cookieToken);
-            if (accountId == null)
+            // An id in another form comes from a sign-in before the switch of spec 008 or under another secret (FR-010)
+            if (accountId == null || !accountIdFormat.IsValid(accountId))
             {
                 context.Response.DeleteAuthCookie(cookieSettings);
+                return null;
             }
 
             return accountId;

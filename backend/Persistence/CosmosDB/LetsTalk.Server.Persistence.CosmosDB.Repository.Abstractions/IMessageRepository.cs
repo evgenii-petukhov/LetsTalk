@@ -52,4 +52,6 @@ public interface IMessageRepository
     Task<List<Message>> GetMessagesByChatIdsAsync(
         IReadOnlyList<string> chatIds,
         CancellationToken cancellationToken = default);
+
+    Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
 }

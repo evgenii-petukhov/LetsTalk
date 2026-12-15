@@ -1,6 +1,6 @@
 ﻿using Grpc.Core;
 using Grpc.Core.Interceptors;
-using LetsTalk.Server.Authentication.Abstractions;
+using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.SignPackage.Abstractions;
 using Microsoft.Extensions.Options;

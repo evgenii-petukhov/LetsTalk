@@ -2,6 +2,7 @@ using FluentAssertions;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.VideoCall.Commands.HandleIncomingCall;
+using LetsTalk.Server.API.Middleware.Exceptions;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Persistence.AgnosticServices.Abstractions;
 using LetsTalk.Server.Telemetry.Abstractions;
@@ -25,6 +26,11 @@ public class HandleIncomingCallCommandHandlerTests
         _notificationProducerMock = new Mock<IProducer<Notification>>();
         _chatAgnosticServiceMock = new Mock<IChatAgnosticService>();
         _telemetryServiceMock = new Mock<ITelemetryService>();
+
+        // The caller is a member, unless a test says otherwise
+        _chatAgnosticServiceMock
+            .Setup(x => x.IsAccountChatMemberAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         _handler = new HandleIncomingCallCommandHandler(
             _notificationProducerMock.Object,
@@ -301,46 +307,29 @@ public class HandleIncomingCallCommandHandlerTests
     }
 
     [Test]
-    public async Task Handle_WhenCallerNotInChatMembers_ShouldSendToFirstMember()
+    public void Handle_WhenCallerIsNotChatMember_ShouldRefuseAndSendAndTrackNothing()
     {
         // Arrange
         var command = new HandleIncomingCallCommand(
             CallId: "call-id",
-            AccountId: "caller-not-in-chat",
+            AccountId: "outsider",
             ChatId: "chat-456",
             Answer: "answer-data",
-            ConnectionDiagnostics: new ConnectionDiagnostics
-            {
-                ConnectionState = "connected",
-                LocalCandidateTypes = "{}",
-                RemoteCandidateTypes = "{}",
-                Browser = "Chrome",
-                Platform = "Win32"
-            },
+            ConnectionDiagnostics: new ConnectionDiagnostics(),
             IceGatheringElapsedMs: 0,
             IceGatheringCollectedAll: false);
-        var cancellationToken = CancellationToken.None;
-
-        var chatMembers = new List<string> { "member-1", "member-2", "member-3" };
 
         _chatAgnosticServiceMock
-            .Setup(x => x.GetChatMemberAccountIdsAsync("chat-456", cancellationToken))
-            .ReturnsAsync(chatMembers);
+            .Setup(x => x.IsAccountChatMemberAsync("chat-456", "outsider", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
 
-        _notificationProducerMock
-            .Setup(x => x.PublishAsync(It.IsAny<Notification>(), cancellationToken))
-            .Returns(Task.CompletedTask);
+        // Act & Assert
+        Assert.ThrowsAsync<NotFoundException>(() => _handler.Handle(command, CancellationToken.None));
 
-        // Act
-        var result = await _handler.Handle(command, cancellationToken);
-
-        // Assert
-        result.Should().Be(Unit.Value);
-
-        _notificationProducerMock.Verify(
-            x => x.PublishAsync(It.Is<Notification>(n =>
-                n.RecipientId == "member-1"), cancellationToken),
-            Times.Once);
+        _chatAgnosticServiceMock.Verify(
+            x => x.GetChatMemberAccountIdsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _notificationProducerMock.VerifyNoOtherCalls();
+        _telemetryServiceMock.VerifyNoOtherCalls();
     }
 
     [Test]
