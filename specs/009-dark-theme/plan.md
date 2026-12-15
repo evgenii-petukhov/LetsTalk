@@ -61,7 +61,7 @@ Bootstrap gives floating labels.
 | `--lt-hover` | `rgb(0 0 0 / 5%)` | `rgb(255 255 255 / 6%)` | rows |
 | `--lt-selected` | `rgb(0 0 0 / 10%)` | `rgb(255 255 255 / 12%)` | rows |
 | `--lt-shadow` | `rgb(0 0 0 / 20%)` | `rgb(0 0 0 / 50%)` | sidebar, top panel |
-| `--lt-control-bg` | `rgb(248 248 248)` | `#373b41` | round and call buttons |
+| `--lt-control-bg` | `rgb(248 248 248)` | `#495057` | round and call buttons |
 | `--lt-control-shadow` | `rgb(0 0 0 / 35%)` | `rgb(0 0 0 / 60%)` | buttons, avatars, new chat icon |
 | `--lt-bubble-bg` | `#ffffeb` | `#36342a` | message |
 | `--lt-bubble-shadow` | `rgb(0 0 0 / 70%)` | `rgb(0 0 0 / 80%)` | message |

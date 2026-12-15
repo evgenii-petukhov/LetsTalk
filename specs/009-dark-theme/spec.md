@@ -1,7 +1,7 @@
 # Feature Spec: Dark theme
 
 **Feature folder**: `specs/009-dark-theme`\
-**Status**: Draft\
+**Status**: Implemented 2026-12-15; walk-through done with mocked data, the items that need the real back end are open (T920)\
 **Created**: 2026-12-15\
 **Depends on**: nothing (`master` includes specs 001 to 008)
 
