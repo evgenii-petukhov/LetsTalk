@@ -9,6 +9,4 @@ public class TopicSettings
     public string? ImageResizeRequest { get; set; }
 
     public string? RemoveImageRequest { get; set; }
-
-    public string? SendEmailRequest { get; set; }
 }

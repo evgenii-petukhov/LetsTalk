@@ -6,6 +6,7 @@ using LetsTalk.Server.API.Core;
 using LetsTalk.Server.API.GraphQL;
 using LetsTalk.Server.API.Operations;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.Email;
 using LetsTalk.Server.KeepAlive;
 using LetsTalk.Server.Logging;
 using LetsTalk.Server.SignPackage;
@@ -24,6 +25,7 @@ public static class ApiServiceCollectionExtensions
         await services.AddCoreServices(configuration);
         services.AddLoggingServices();
         services.AddKeepAlive(configuration);
+        services.AddEmail(configuration, isDevelopment);
         services.AddAuthenticationClientServices(configuration);
         services.AddSignPackageServices(configuration);
         services.AddApiOperations();

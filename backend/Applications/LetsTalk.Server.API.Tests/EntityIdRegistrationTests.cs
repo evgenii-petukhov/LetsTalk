@@ -48,7 +48,12 @@ public class EntityIdRegistrationTests
                 ["Topics:LinkPreviewRequest"] = "test-link-preview-request-topic",
                 ["Topics:ImageResizeRequest"] = "test-image-resize-request-topic",
                 ["Topics:RemoveImageRequest"] = "test-remove-image-request-topic",
-                ["Topics:SendEmailRequest"] = "test-send-email-request-topic",
+                ["Email:SenderEmail"] = "noreply@example.com",
+                ["Email:SenderName"] = "LetsTalk",
+                ["Email:Server"] = "smtp.example.com",
+                ["Email:Port"] = "587",
+                ["Email:UserName"] = "test-user",
+                ["Email:Password"] = "test-password",
             })
             .Build();
         var services = new ServiceCollection();
