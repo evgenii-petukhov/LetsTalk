@@ -40,8 +40,10 @@ public class GenerateLoginCodeCommandHandler(
             }
             catch (EmailQueueFullException ex)
             {
-                // A 503 the user can retry, instead of a 500 with a stack trace (spec 010, FR-005)
-                throw new ServiceUnavailableException("The email could not be queued, try again later.", ex);
+                // The code is stored already, so asking again sends no email before it expires (spec 010, FR-005)
+                throw new ServiceUnavailableException(
+                    "The email was not sent. The code stays valid; ask again after it expires.",
+                    ex);
             }
         }
 

@@ -43,5 +43,5 @@ No log line contains an address, a subject, a code or a mail server error text.
 - **Sent**: `An email was sent on attempt 1` at information level, one line per email.
 - **A failed attempt**: a warning `Sending an email failed on attempt 1 of 3 (<error type>), it will be tried again`.
 - **Given up**: an error `Sending an email failed on all 3 attempts (<error type>), it is dropped`. The API keeps running and sends the next email. The error type (for example `AuthenticationException` for a wrong password, `SocketException` for an unreachable server) is the place to start.
-- **Queue full**: the request for the code answers `503 Service Unavailable` with the message `The email could not be queued, try again later.`.
+- **Queue full**: the request for the code answers `503 Service Unavailable` with the message `The email was not sent. The code stays valid; ask again after it expires.` The code is stored before the email is queued, so asking again before it expires sends no email.
 - **Disabled (Development)**: the start-up warning `Emails are disabled in Development, so sign-in codes are not sent.` followed by the missing keys.

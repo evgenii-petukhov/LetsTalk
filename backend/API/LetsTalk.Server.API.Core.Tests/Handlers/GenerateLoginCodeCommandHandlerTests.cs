@@ -192,6 +192,29 @@ public class GenerateLoginCodeCommandHandlerTests
     }
 
     [Test]
+    public async Task Handle_WhenTheQueueIsFull_ShouldSayThatTheCodeStaysValidUntilItExpires()
+    {
+        // Arrange
+        var email = "test@example.com";
+        var command = new GenerateLoginCodeCommand(email);
+
+        _authenticationClientMock
+            .Setup(x => x.GenerateLoginCodeAsync(email))
+            .ReturnsAsync((123456, true, 300));
+
+        _queueMock
+            .Setup(x => x.EnqueueAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new EmailQueueFullException());
+
+        // Act
+        var act = () => _handler.Handle(command, CancellationToken.None);
+
+        // Assert, the code is stored already, so asking again sends no email until it expires
+        var exception = await act.Should().ThrowAsync<ServiceUnavailableException>();
+        exception.Which.Message.Should().Contain("stays valid").And.Contain("expires").And.NotContain("try again later");
+    }
+
+    [Test]
     public void Handle_WhenAuthenticationClientThrowsException_ShouldPropagateException()
     {
         // Arrange
