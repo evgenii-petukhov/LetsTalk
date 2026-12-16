@@ -74,7 +74,6 @@ flowchart TB
         auth["<b>Authentication</b><br/>gRPC · JWT"]:::svc
         files["<b>File Storage</b><br/>gRPC"]:::svc
         notif["<b>Notifications</b><br/>SignalR hub or GraphQL subscription"]:::svc
-        email["<b>Email Service</b>"]:::svc
     end
 
     broker{{"<b>AWS SNS/SQS</b><br/>event broker (MassTransit)"}}:::broker
@@ -117,12 +116,11 @@ flowchart TB
     %% Asynchronous events
     api == "publish events" ==> broker
     broker == "Notification" ==> notif
-    broker == "SendEmailRequest" ==> email
     broker == "RemoveImageRequest" ==> files
 
     linkStyle 0,1,2,3,4,5 stroke:#2f6fb5
     linkStyle 11,12 stroke:#e07b00
-    linkStyle 16,17,18,19 stroke:#d19a00,stroke-width:3px
+    linkStyle 16,17,18 stroke:#d19a00,stroke-width:3px
 ```
 
 The front end is an Angular single-page application that uses NgRx for reactive state management. It talks to the Chat API over REST or GraphQL, to File Storage over gRPC-web, and receives real-time updates from Notifications over SignalR or a GraphQL subscription, depending on the communication mode. (A new Next.js front end is in progress in `frontend-next/`.)
@@ -133,11 +131,10 @@ The back end follows a microservice, event-driven architecture. In production th
 
 | Service        | Protocol             | Description                                                                                                                                                 |
 | -------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chat API       | REST, GraphQL        | Entry point for the front end: sends messages, manages accounts, profiles and sign-in. Publishes events and invokes the Lambda functions.                   |
+| Chat API       | REST, GraphQL        | Entry point for the front end: sends messages, manages accounts, profiles and sign-in. Publishes events, invokes the Lambda functions and sends the sign-in emails from a background job.|
 | Authentication | gRPC                 | Generates and validates JSON Web Tokens. Called by the Chat API, File Storage and Notifications to validate the caller.                                     |
 | Notifications  | AWS SNS/SQS, SignalR, GraphQL | Consumes new-message events and pushes them to the front end via SignalR or the GraphQL subscription. Validates each user's token through Authentication when the connection is opened. |
 | File Storage   | gRPC, AWS SNS/SQS    | Saves avatars and images uploaded by users to AWS S3 and serves them on request. Consumes image-removal events.                                             |
-| Email Service  | AWS SNS/SQS          | Consumes send-email events and sends emails, such as sign-in codes.                                                                                         |
 
 ### AWS Lambda functions
 
@@ -185,8 +182,9 @@ Secrets are not stored in the `appsettings.json` files. Every back-end service a
 | `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `azure` |
 | `LetsTalk__AutoMapper__LicenseKey`, `LetsTalk__MediatR__LicenseKey` | Library licence keys |
 | `LetsTalk__FileStorage__BasePath` | Folder for local file storage |
+| `LetsTalk__Email__SenderEmail`, `SenderName`, `Server`, `Port`, `UserName`, `Password` | Mail server for the sign-in email (the Chat API refuses to start without them; in Development they can be left unset, and emails are then disabled) |
 
-The AWS, email, link preview and Cosmos DB settings (`Aws__AccessKey`, `EmailService__Password`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
+The AWS, link preview and Cosmos DB settings (`Aws__AccessKey`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
 
 Telemetry is off by default: `Features:Telemetry` is `none` in `appsettings.json`, so the API starts without an Application Insights account. To send video-call telemetry, set `Features:Telemetry` to `azure` (for example with `LetsTalk__Features__Telemetry=azure`) and provide the connection string. With `azure` and no connection string the API stops at start-up with a message that says so.
 

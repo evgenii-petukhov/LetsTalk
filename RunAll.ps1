@@ -98,8 +98,7 @@ try {
         "FileStorage.Service",
         "ImageProcessing.Service",
         "LinkPreview",
-        "Notifications",
-        "EmailService"
+        "Notifications"
     )
     foreach ($service in $services) {
         $name = "LetsTalk.Server.$service"

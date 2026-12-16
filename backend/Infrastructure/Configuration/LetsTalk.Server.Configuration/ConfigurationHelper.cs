@@ -32,7 +32,6 @@ public static class ConfigurationHelper
             LinkPreviewRequest = configuration.GetValue<string>("Topics:LinkPreviewRequest"),
             ImageResizeRequest = configuration.GetValue<string>("Topics:ImageResizeRequest"),
             RemoveImageRequest = configuration.GetValue<string>("Topics:RemoveImageRequest"),
-            SendEmailRequest = configuration.GetValue<string>("Topics:SendEmailRequest"),
         };
     }
 
@@ -44,7 +43,6 @@ public static class ConfigurationHelper
             LinkPreviewRequest = configuration.GetValue<string>("Queues:LinkPreviewRequest"),
             ImageResizeRequest = configuration.GetValue<string>("Queues:ImageResizeRequest"),
             RemoveImageRequest = configuration.GetValue<string>("Queues:RemoveImageRequest"),
-            SendEmailRequest = configuration.GetValue<string>("Queues:SendEmailRequest"),
         };
     }
 }

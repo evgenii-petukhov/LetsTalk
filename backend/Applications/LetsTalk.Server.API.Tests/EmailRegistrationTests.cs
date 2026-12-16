@@ -70,8 +70,7 @@ public class EmailRegistrationTests
             ["Topics:Notification"] = "test-notification-topic",
             ["Topics:LinkPreviewRequest"] = "test-link-preview-request-topic",
             ["Topics:ImageResizeRequest"] = "test-image-resize-request-topic",
-            ["Topics:RemoveImageRequest"] = "test-remove-image-request-topic",
-            ["Topics:SendEmailRequest"] = "test-send-email-request-topic"
+            ["Topics:RemoveImageRequest"] = "test-remove-image-request-topic"
         };
         if (withMailSettings)
         {

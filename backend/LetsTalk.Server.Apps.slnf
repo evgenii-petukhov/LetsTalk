@@ -7,8 +7,7 @@
       "Applications\\LetsTalk.Server.FileStorage.Service\\LetsTalk.Server.FileStorage.Service.csproj",
       "Applications\\LetsTalk.Server.ImageProcessing.Service\\LetsTalk.Server.ImageProcessing.Service.csproj",
       "Applications\\LetsTalk.Server.LinkPreview\\LetsTalk.Server.LinkPreview.csproj",
-      "Applications\\LetsTalk.Server.Notifications\\LetsTalk.Server.Notifications.csproj",
-      "Applications\\LetsTalk.Server.EmailService\\LetsTalk.Server.EmailService.csproj"
+      "Applications\\LetsTalk.Server.Notifications\\LetsTalk.Server.Notifications.csproj"
     ]
   }
 }
