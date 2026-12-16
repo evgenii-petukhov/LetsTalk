@@ -37,15 +37,15 @@ Implementation:
 
 ## Phase 3 - The email
 Tests first:
-- [ ] **T630** `NewMessageEmailBuilderTests` (plan Test plan). [P]
-- [ ] **T631** `OfflineMessageEmailerTests`. [P]
-- [ ] **T632** `NotificationConsumerTests`: fields cleared before delivery; only message notifications reach the emailer. [P]
-- [ ] **T633** Registration tests of Notifications gain the `Email:*` keys; add `AddNotificationsServices_ShouldRegisterTheEmailJob` and the Development case. [P]
+- [x] **T630** (`NewMessageEmailBuilderTests`: including four emojis at the limit; one of my expectations was loose, `NotContain("b")` also matched the word "best" of the footer, and became `NotContain("bbb")`) `NewMessageEmailBuilderTests` (plan Test plan). [P]
+- [x] **T631** (`OfflineMessageEmailerTests`: with a real `ConnectionManager`) `OfflineMessageEmailerTests`. [P]
+- [x] **T632** (the consumer pushes only the payloads, never the `Notification`, so the two fields cannot reach clients and nothing needs clearing) `NotificationConsumerTests`: the message payload is delivered as before and then offered to the emailer; only message notifications reach the emailer. [P]
+- [x] **T633** (the two that resolve every hosted service dispose the provider asynchronously, because MassTransit's hosted service is `IAsyncDisposable` only) Registration tests of Notifications gain the `Email:*` keys; add `AddNotificationsServices_ShouldRegisterTheEmailJob` and the Development case. [P]
 Implementation:
-- [ ] **T634** `Localization.resx` and `Localization.Designer.cs` in the Notifications project (plan D4), and `NewMessageEmailBuilder`.
-- [ ] **T635** `OfflineMessageEmailer`.
-- [ ] **T636** `NotificationConsumer` calls it after delivery; `AddNotificationsServices` calls `AddEmail`, registers the emailer; project reference to `LetsTalk.Server.Email`.
-- [ ] **T637** **Checkpoint 3.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `CheckWarnings.ps1`. Propose the commit; wait for approval.
+- [x] **T634** (nine strings in `Localization.resx`; the designer class is written by hand; the builder escapes the five HTML characters itself, because `WebUtility.HtmlEncode` turns emojis into numeric entities) `Localization.resx` and `Localization.Designer.cs` in the Notifications project (plan D4), and `NewMessageEmailBuilder`.
+- [x] **T635** (`IOfflineMessageEmailer` and `OfflineMessageEmailer`: skip without an address, without a message or with an open connection; never fails because of the email, except for cancellation) `OfflineMessageEmailer`.
+- [x] **T636** (`AddEmail` and the emailer are registered in `AddNotificationsServices`; the Notifications project references the Email project; the delivery test of `SubscriptionTests` passes a do-nothing emailer) `NotificationConsumer` calls it after delivery; `AddNotificationsServices` calls `AddEmail`, registers the emailer; project reference to `LetsTalk.Server.Email`.
+- [x] **T637** (2026-12-16: `Notifications.Tests` 97 pass, 39 of them new, the whole solution builds with 0 errors and every test project passes, `CheckWarnings.ps1` 0 warnings in 11 changed files) **Checkpoint 3.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `CheckWarnings.ps1`. Propose the commit; wait for approval.
 
 ## Phase 4 - Documentation and final check
 - [ ] **T640** Update `README.md` (secrets table, Notifications row), `CLAUDE.md` (Notifications bullet, `Email` sentence).

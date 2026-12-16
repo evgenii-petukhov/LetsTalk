@@ -36,10 +36,26 @@
     <ProjectReference Include="..\..\Infrastructure\Authentication\LetsTalk.Server.Authentication.Client\LetsTalk.Server.Authentication.Client.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Configuration\LetsTalk.Server.Configuration\LetsTalk.Server.Configuration.csproj" />
     <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Cors\LetsTalk.Server.Cors.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Email\LetsTalk.Server.Email.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Logging\LetsTalk.Server.Logging\LetsTalk.Server.Logging.csproj" />
     <ProjectReference Include="..\..\Models\LetsTalk.Server.Models.Kafka\LetsTalk.Server.Models.Kafka.csproj" />
     <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.Notifications\LetsTalk.Server.GraphQL.Types.Notifications.csproj" />
     <ProjectReference Include="..\..\GraphQL\LetsTalk.Server.GraphQL.Types.Common\LetsTalk.Server.GraphQL.Types.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Localization.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Localization.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Localization.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Localization.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

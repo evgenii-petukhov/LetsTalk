@@ -3,6 +3,7 @@ using LetsTalk.Server.Configuration;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Configuration.Validation;
 using LetsTalk.Server.Cors;
+using LetsTalk.Server.Email;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Logging;
 using LetsTalk.Server.Notifications.Abstractions;
@@ -22,6 +23,8 @@ public static class NotificationsServiceCollectionExtensions
         bool isDevelopment = false)
     {
         services.AddSingleton<IConnectionManager, ConnectionManager>();
+        services.AddSingleton<IOfflineMessageEmailer, OfflineMessageEmailer>();
+        services.AddEmail(configuration, isDevelopment);
         services.AddNotificationChannel(configuration, isDevelopment);
         services.AddValidatedSettings<FeaturesSettings, FeaturesSettingsValidator>(configuration, FeaturesSettingsValidator.Section);
         services.AddAuthenticationClientServices(configuration);
