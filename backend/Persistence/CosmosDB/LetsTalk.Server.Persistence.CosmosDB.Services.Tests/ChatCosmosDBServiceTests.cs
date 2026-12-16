@@ -464,6 +464,47 @@ public class ChatCosmosDBServiceTests
         }
 
         [Test]
+        public async Task GetChatsAsync_WhenNothingWasRead_ShouldCountEveryMessageOfOthersAsUnread()
+        {
+            // Arrange
+            var chat = new Chat
+            {
+                Id = ChatId,
+                IsIndividual = true,
+                AccountIds = [AccountId, OtherAccountId]
+            };
+
+            var messages = new List<Message>
+            {
+                new() { Id = "msg-1", ChatId = ChatId, SenderId = OtherAccountId, DateCreatedUnix = 100 },
+                new() { Id = "msg-2", ChatId = ChatId, SenderId = AccountId, DateCreatedUnix = 200 },
+                new() { Id = "msg-3", ChatId = ChatId, SenderId = OtherAccountId, DateCreatedUnix = 300 }
+            };
+
+            _mockChatRepository
+                .Setup(x => x.GetChatsByAccountIdAsync(AccountId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([chat]);
+
+            _mockAccountRepository
+                .Setup(x => x.GetAccountsByChatsAsync(It.IsAny<IEnumerable<Chat>>(), AccountId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync([new Account { Id = OtherAccountId, FirstName = OtherFirstName, LastName = OtherLastName }]);
+
+            _mockMessageRepository
+                .Setup(x => x.GetMessagesByChatIdsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(messages);
+
+            _mockChatMessageStatusRepository
+                .Setup(x => x.GetStatusesByAccountIdAndChatIdsAsync(AccountId, It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([]);
+
+            // Act
+            var result = await _service.GetChatsAsync(AccountId);
+
+            // Assert
+            result.Should().ContainSingle().Which.UnreadCount.Should().Be(2);
+        }
+
+        [Test]
         public async Task GetChatsAsync_WhenAllMessagesSentByCurrentUser_ShouldHaveZeroUnreadCount()
         {
             // Arrange
