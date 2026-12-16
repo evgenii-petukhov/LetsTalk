@@ -10,7 +10,7 @@ public class ConnectionManager : IConnectionManager
 
     public HashSet<string> GetConnectionIds(string accountId)
     {
-        return ConnectionIdAccountIdBy.GetValueOrDefault(accountId)!;
+        return ConnectionIdAccountIdBy.GetValueOrDefault(accountId) ?? [];
     }
 
     public void RemoveConnectionId(string connectionId)

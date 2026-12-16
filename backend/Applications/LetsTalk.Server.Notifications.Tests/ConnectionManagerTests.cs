@@ -15,13 +15,27 @@ public class ConnectionManagerTests
     }
 
     [Test]
-    public void GetConnectionIds_When_AccountIdDoesNotExist_ShouldReturnNull()
+    public void GetConnectionIds_When_AccountIdDoesNotExist_ShouldReturnAnEmptySet()
     {
         // Act
         var result = _connectionManager.GetConnectionIds("nonexistent");
 
         // Assert
-        result.Should().BeNull();
+        result.Should().NotBeNull().And.BeEmpty();
+    }
+
+    [Test]
+    public void GetConnectionIds_When_TheLastConnectionWasRemoved_ShouldReturnAnEmptySet()
+    {
+        // Arrange
+        _connectionManager.AddConnectionId("account1", "connection1");
+        _connectionManager.RemoveConnectionId("connection1");
+
+        // Act
+        var result = _connectionManager.GetConnectionIds("account1");
+
+        // Assert
+        result.Should().NotBeNull().And.BeEmpty();
     }
 
     [Test]

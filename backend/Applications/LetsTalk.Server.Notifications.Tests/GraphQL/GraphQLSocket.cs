@@ -105,6 +105,9 @@ internal sealed class GraphQLSocket : IDisposable
         return message.GetProperty("payload").GetProperty("data").GetProperty("notifications");
     }
 
+    /// <summary>Closes the socket the way a browser does when the tab is closed.</summary>
+    public Task CloseAsync() => _socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+
     private Task SendAsync(object message) => _socket.SendAsync(
         Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message)),
         WebSocketMessageType.Text,

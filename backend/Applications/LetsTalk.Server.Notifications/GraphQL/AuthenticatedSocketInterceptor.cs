@@ -8,6 +8,7 @@ using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Cors;
 using LetsTalk.Server.GraphQL.Types.Notifications;
+using LetsTalk.Server.Notifications.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace LetsTalk.Server.Notifications.GraphQL;
@@ -17,9 +18,12 @@ namespace LetsTalk.Server.Notifications.GraphQL;
 /// - A session cookie counts only from a web app origin (WebSockets are not governed by CORS).
 /// - A socket with a cookie is not offered the explicit token (the cookie says it is a browser).
 /// - Unlike the hub, a socket without a credential is refused (it has no later call to sign in with).
+/// - An accepted socket counts as a connection of its account until it closes, as a hub connection does (spec 011, FR-001).
 /// </summary>
 public sealed class AuthenticatedSocketInterceptor : DefaultSocketSessionInterceptor
 {
+    private const string SocketIdKey = "SocketId";
+
     public override async ValueTask<ConnectionStatus> OnConnectAsync(
         ISocketSession session,
         IOperationMessagePayload connectionInitMessage,
@@ -49,7 +53,22 @@ public sealed class AuthenticatedSocketInterceptor : DefaultSocketSessionInterce
 
         httpContext.Items[NotificationTopics.AccountId] = accountId;
 
+        var socketId = Guid.NewGuid().ToString("N");
+        httpContext.Items[SocketIdKey] = socketId;
+        services.GetRequiredService<IConnectionManager>().AddConnectionId(accountId, socketId);
+
         return ConnectionStatus.Accept();
+    }
+
+    public override ValueTask OnCloseAsync(ISocketSession session, CancellationToken cancellationToken = default)
+    {
+        var httpContext = session.Connection.HttpContext;
+        if (httpContext.Items.TryGetValue(SocketIdKey, out var socketId) && socketId is string id)
+        {
+            httpContext.RequestServices.GetRequiredService<IConnectionManager>().RemoveConnectionId(id);
+        }
+
+        return base.OnCloseAsync(session, cancellationToken);
     }
 
     public override ValueTask OnRequestAsync(

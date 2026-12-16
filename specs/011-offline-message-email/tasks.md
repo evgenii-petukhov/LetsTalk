@@ -28,12 +28,12 @@ Implementation:
 
 ## Phase 2 - Who is connected
 Tests first:
-- [ ] **T621** Extend `ConnectionManagerTests`: an unknown account gives an empty set. [P]
-- [ ] **T622** GraphQL socket tests: an accepted socket is registered, a closed one removed, a rejected one never registered. [P]
+- [x] **T621** (2 tests: an unknown account and an account whose last connection was removed give an empty set) Extend `ConnectionManagerTests`: an unknown account gives an empty set. [P]
+- [x] **T622** (new `SocketPresenceTests`, 6 cases through real sockets on the in-memory server: accepted socket registered, two sockets of one account, closing one keeps the other, closing the last leaves none, two kinds of rejection register nothing; run 3 times without a failure; `GraphQLSocket` gained `CloseAsync`) GraphQL socket tests: an accepted socket is registered, a closed one removed, a rejected one never registered. [P]
 Implementation:
-- [ ] **T623** `ConnectionManager` returns an empty set for an unknown account.
-- [ ] **T624** `AuthenticatedSocketInterceptor` registers the socket after validation and removes it in `OnCloseAsync`.
-- [ ] **T625** **Checkpoint 2.** Build and test `Notifications.Tests`; `CheckWarnings.ps1`. Propose the commit; wait for approval.
+- [x] **T623** (`NotificationService` lost its null handling, which the empty set made dead) `ConnectionManager` returns an empty set for an unknown account.
+- [x] **T624** (a new id per socket is kept in `HttpContext.Items`; `OnCloseAsync` removes it) `AuthenticatedSocketInterceptor` registers the socket after validation and removes it in `OnCloseAsync`.
+- [x] **T625** (2026-12-16: `Notifications.Tests` 58 pass, the whole solution builds with 0 errors and every test project passes, `CheckWarnings.ps1` result below) **Checkpoint 2.** Build and test `Notifications.Tests`; `CheckWarnings.ps1`. Propose the commit; wait for approval.
 
 ## Phase 3 - The email
 Tests first:
