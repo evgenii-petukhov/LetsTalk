@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using LetsTalk.Server.API.Models.Message;
 using LetsTalk.Server.API.Core.Abstractions;
+using LetsTalk.Server.API.Core.Models;
 using LetsTalk.Server.Authentication.Client.Abstractions;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Exceptions;
@@ -23,7 +24,8 @@ public class CreateMessageCommandHandler(
     IProducer<Notification> notificationProducer,
     ILinkPreviewLauncher linkPreviewLauncher,
     IImageProcessingLauncher imageProcessingLauncher,
-    IAuthenticationClient authenticationClient
+    IAuthenticationClient authenticationClient,
+    IUnreadDigestBuilder unreadDigestBuilder
 ) : IRequestHandler<CreateMessageCommand, CreateMessageResponse>
 {
     private readonly IChatAgnosticService _chatAgnosticService = chatAgnosticService;
@@ -37,6 +39,7 @@ public class CreateMessageCommandHandler(
     private readonly ILinkPreviewLauncher _linkPreviewLauncher = linkPreviewLauncher;
     private readonly IImageProcessingLauncher _imageProcessingLauncher = imageProcessingLauncher;
     private readonly IAuthenticationClient _authenticationClient = authenticationClient;
+    private readonly IUnreadDigestBuilder _unreadDigestBuilder = unreadDigestBuilder;
 
     public async Task<CreateMessageResponse> Handle(CreateMessageCommand request, CancellationToken cancellationToken)
     {
@@ -91,14 +94,27 @@ public class CreateMessageCommandHandler(
 
         var accountIds = await _chatAgnosticService.GetChatMemberAccountIdsAsync(request.ChatId!, cancellationToken);
 
+        // Only the Notifications service knows who is connected, so the data for the email about a missed message
+        // goes along for every recipient but the sender (spec 011, FR-006). One after the other: the reads share
+        // the database context of the request.
+        var digests = new List<UnreadDigest?>();
+        foreach (var accountId in accountIds)
+        {
+            digests.Add(accountId == request.SenderId
+                ? null
+                : await _unreadDigestBuilder.BuildAsync(accountId, request.ChatId!, cancellationToken));
+        }
+
         await Task.WhenAll(
-            Task.WhenAll(accountIds.Select(accountId => _notificationProducer.PublishAsync(new Notification
+            Task.WhenAll(accountIds.Select((accountId, index) => _notificationProducer.PublishAsync(new Notification
             {
                 RecipientId = accountId,
                 Message = messageDto with
                 {
                     IsMine = accountId == request.SenderId
-                }
+                },
+                RecipientEmail = digests[index]?.RecipientEmail,
+                UnreadChats = digests[index]?.Chats
             }, cancellationToken))),
             Task.WhenAll(accountIds.Select(_chatCacheManager.ClearAsync)),
             launchLinkPreview
