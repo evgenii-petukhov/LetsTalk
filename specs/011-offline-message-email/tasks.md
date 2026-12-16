@@ -2,21 +2,29 @@
 
 **Inputs**: [spec.md](spec.md), [plan.md](plan.md).\
 **Precondition**: specs 001 to 010 are merged (they are). The first commit holds the specification files only; no code before the owner approves it.\
-**Conventions**: as in spec 010 (tests before code, `Method_WhenCondition_ShouldOutcome`, repeated literals as class-level `private const`; NUnit + Moq + FluentAssertions). `BE` = `backend/`.\
+**Conventions**: as in spec 010 (tests before code, `Method_WhenCondition_ShouldOutcome`, repeated literals as class-level `private const`; NUnit + Moq + FluentAssertions; persistence service tests as in `.github/instructions/persistence-service-tests.instructions.md`). `BE` = `backend/`.\
 **Commit message prefix: `Offline email: `** (one line, no body, no attribution line).\
 **One commit per phase**, made only when the owner approves, with the ticked `tasks.md` included. Stage files by explicit path, and check `git show --stat` straight after each commit.
 
 ## Phase 0 - Setup and specification
-- [x] **T600** (committed with the owner's approval, 2026-12-16) Branch `011-offline-message-email` from `master` (done). Commit `spec.md`, `plan.md`, `tasks.md`, `quickstart.md` and `deployment.md` and wait for the owner's approval before T610. Message: `Offline email: add the specification`.
+- [x] **T600** (committed as `9c8317a7`, approved by the owner 2026-12-16) Branch `011-offline-message-email` from `master`. Commit `spec.md`, `plan.md`, `tasks.md`, `quickstart.md` and `deployment.md`. Message: `Offline email: add the specification`.
 
-## Phase 1 - The API supplies the data
-Tests first:
-- [x] **T610** (15 tests in the new `UnreadDigestBuilderTests`, written first and red; two expectations of mine were corrected: names are trimmed one by one and joined by one space, and the chat that triggers the email is the newest) Add `UnreadDigestBuilderTests` (new, plan D1): `BuildAsync` returns an `UnreadDigest` with `RecipientEmail` and `Chats` (every chat with unread messages, newest first, at most 10, each with the latest message, its sender's name, the picture flag and the unread count) when the unread count of the chat is 1; returns `null` when the count is more than 1 or 0, when the chat is not in the list, or when the profile has no address; reads the profile and the messages only when the count is 1; reads each distinct sender's profile once; returns `null` and logs the exception type only (no address, name or text) when a read fails, but lets cancellation through. (FR-006, plan D1) [P]
-- [x] **T610a** (2 new handler tests: the digest goes to the recipient only, a `null` result leaves both fields empty) Extend `CreateMessageCommandHandlerTests`: for a member other than the sender the notification carries `RecipientEmail` and `UnreadChats` from `IUnreadDigestBuilder`; a `null` result leaves both empty; the sender's copy gets neither and the builder is not called for the sender. (FR-006, plan D1) [P]
+## Phase 1 - A digest of unread chats (done, then replaced)
+Committed as `abc43c22` with the owner's approval. The owner then decided (2026-12-16) on one email per chat showing the first unread message only, because `GetChatsAsync`, which this phase used, is heavy in every persistence provider. Phase 1b replaces the digest; what stays is the `Notification` field `RecipientEmail`, the handler's loop over the recipients and the "never throws" rule.
+- [x] **T610** `UnreadDigestBuilderTests` (15 tests). Replaced by T615.
+- [x] **T610a** Handler tests for the digest. Reworked by T615.
+- [x] **T611** `UnreadChatSummary` and two fields in `Notification`. Reworked by T616.
+- [x] **T612** `UnreadDigestBuilder`, `IUnreadDigestBuilder`, `UnreadDigest`, and the handler loop (sequential: the reads share the request's database context). Replaced by T616.
+- [x] **T613** Checkpoint 1 (343 tests in `API.Core.Tests`, solution builds, `CheckWarnings.ps1` clean).
+
+## Phase 1b - One email per chat: the data from the API
+Tests first (persistence services mock the repositories):
+- [x] **T614** (service tests in the three providers, plus integration tests of the real query: EF in-memory, 5 tests; MongoDB with Mongo2Go, 5 tests; Cosmos DB 5 tests of the rule in the service) `GetUnreadCountAsync` service tests in `Persistence.EntityFramework.Services.Tests`, `Persistence.MongoDB.Services.Tests` and `Persistence.CosmosDB.Services.Tests`: the service decodes or passes the ids, calls its repository once and returns the count. (FR-011) [P]
+- [x] **T615** (`OfflineEmailDataBuilderTests` 17 cases, handler tests reworked; all written first and red) Replace `UnreadDigestBuilderTests` by `OfflineEmailDataBuilderTests` (plan Test plan) and rework the handler tests: the notification carries `RecipientEmail` and `SenderName` from `IOfflineEmailDataBuilder`, a `null` result leaves both empty, the sender's copy gets nothing and the builder is not asked for the sender. (FR-005, FR-006, FR-008) [P]
 Implementation:
-- [x] **T611** (`UnreadChatSummary` in `Models.Kafka`, two fields in `Notification`) Add `RecipientEmail` and `UnreadChats` to `Models.Kafka/Notification.cs`, and the `UnreadChatSummary` record. (plan D1)
-- [x] **T612** (`UnreadDigestBuilder` never throws and logs the exception type only, FR-008; the handler asks for the recipients one after the other because the reads share the request's database context; `UnreadDigest` lives in `API.Core/Models`) `IUnreadDigestBuilder` and `UnreadDigestBuilder` (registered in `CoreServiceCollectionExtensions`) read the unread counts through `IChatAgnosticService.GetChatsAsync`, the latest messages through `IMessageAgnosticService.GetPagedAsync` and the profiles through `IProfileAgnosticService`, and fill the digest. `CreateMessageCommandHandler` calls the builder for each member other than the sender and fills the two fields. (T610, T610a)
-- [x] **T613** (2026-12-16: `API.Core.Tests` 343 pass; the whole solution builds with 0 errors and every test project passes; `CheckWarnings.ps1` 0 warnings in 9 changed files) **Checkpoint 1.** `dotnet build` and `dotnet test` of `API.Core.Tests` and `API.Tests`; `backend/CheckWarnings.ps1` for the changed files. Propose the commit message and file list; wait for approval.
+- [x] **T616** (`GetUnreadCountAsync` in the contract; EF and MongoDB repository queries, Cosmos DB rule in the service; the MongoDB query needed a projection, because `ChatMessageStatus` has no `_id` property) `IChatAgnosticService.GetUnreadCountAsync`; in each provider the repository method (plan D2) and the service method. Remove `GetChatsAsync` from the builder's path.
+- [x] **T617** (`OfflineEmailDataBuilder` and `OfflineEmailData` replace the digest types, which are deleted; `Notification` has `RecipientEmail` and `SenderName`) `IOfflineEmailDataBuilder`, `OfflineEmailDataBuilder` and `OfflineEmailData` replace the digest types; `Notification` loses `UnreadChats` and gets `SenderName`; remove `UnreadChatSummary`, `UnreadDigest`, `IUnreadDigestBuilder`, `UnreadDigestBuilder`; the handler passes the sender's id and fills the two fields.
+- [x] **T618** (2026-12-16: the solution builds with 0 errors, all 25 test projects pass, `CheckWarnings.ps1` 0 warnings in 21 changed files; Q13 and Q14 are left to the owner) **Checkpoint 1b.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `backend/CheckWarnings.ps1`. The new queries cannot be tested without a database: the owner runs the quickstart rows Q13 and Q14 for the providers in use. Propose the commit; wait for approval.
 
 ## Phase 2 - Who is connected
 Tests first:

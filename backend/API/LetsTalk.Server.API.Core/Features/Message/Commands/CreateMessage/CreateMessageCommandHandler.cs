@@ -25,7 +25,7 @@ public class CreateMessageCommandHandler(
     ILinkPreviewLauncher linkPreviewLauncher,
     IImageProcessingLauncher imageProcessingLauncher,
     IAuthenticationClient authenticationClient,
-    IUnreadDigestBuilder unreadDigestBuilder
+    IOfflineEmailDataBuilder offlineEmailDataBuilder
 ) : IRequestHandler<CreateMessageCommand, CreateMessageResponse>
 {
     private readonly IChatAgnosticService _chatAgnosticService = chatAgnosticService;
@@ -39,7 +39,7 @@ public class CreateMessageCommandHandler(
     private readonly ILinkPreviewLauncher _linkPreviewLauncher = linkPreviewLauncher;
     private readonly IImageProcessingLauncher _imageProcessingLauncher = imageProcessingLauncher;
     private readonly IAuthenticationClient _authenticationClient = authenticationClient;
-    private readonly IUnreadDigestBuilder _unreadDigestBuilder = unreadDigestBuilder;
+    private readonly IOfflineEmailDataBuilder _offlineEmailDataBuilder = offlineEmailDataBuilder;
 
     public async Task<CreateMessageResponse> Handle(CreateMessageCommand request, CancellationToken cancellationToken)
     {
@@ -97,12 +97,16 @@ public class CreateMessageCommandHandler(
         // Only the Notifications service knows who is connected, so the data for the email about a missed message
         // goes along for every recipient but the sender (spec 011, FR-006). One after the other: the reads share
         // the database context of the request.
-        var digests = new List<UnreadDigest?>();
+        var emailData = new List<OfflineEmailData?>();
         foreach (var accountId in accountIds)
         {
-            digests.Add(accountId == request.SenderId
+            emailData.Add(accountId == request.SenderId
                 ? null
-                : await _unreadDigestBuilder.BuildAsync(accountId, request.ChatId!, cancellationToken));
+                : await _offlineEmailDataBuilder.BuildAsync(
+                    accountId,
+                    request.SenderId!,
+                    request.ChatId!,
+                    cancellationToken));
         }
 
         await Task.WhenAll(
@@ -113,8 +117,8 @@ public class CreateMessageCommandHandler(
                 {
                     IsMine = accountId == request.SenderId
                 },
-                RecipientEmail = digests[index]?.RecipientEmail,
-                UnreadChats = digests[index]?.Chats
+                RecipientEmail = emailData[index]?.RecipientEmail,
+                SenderName = emailData[index]?.SenderName
             }, cancellationToken))),
             Task.WhenAll(accountIds.Select(_chatCacheManager.ClearAsync)),
             launchLinkPreview

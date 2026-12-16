@@ -72,6 +72,19 @@ public class ChatRepository(LetsTalkDbContext context)
             .FirstOrDefaultAsync(cancellationToken)!;
     }
 
+    public Task<int> GetUnreadCountAsync(int chatId, int accountId, CancellationToken cancellationToken = default)
+    {
+        // The rule of GetChatMetricsAsync for one chat: a message is unread when somebody else sent it and its id
+        // is above the highest message that the account marked as read in the chat (spec 011, FR-011)
+        return Context.Messages
+            .Where(message => message.ChatId == chatId && message.SenderId != accountId)
+            .CountAsync(
+                message => message.Id > (Context.ChatMessageStatuses
+                    .Where(status => status.ChatId == chatId && status.AccountId == accountId)
+                    .Max(status => (int?)status.MessageId) ?? 0),
+                cancellationToken);
+    }
+
     public Task<List<int>> GetAccountIdsInIndividualChatsAsync(int accountId, CancellationToken cancellationToken = default)
     {
         return Context.Chats

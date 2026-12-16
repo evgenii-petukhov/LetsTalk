@@ -41,7 +41,7 @@ public static class CoreServiceCollectionExtensions
         });
         services.AddScoped<IRegexService, RegexService>();
         services.AddScoped<IHtmlGenerator, HtmlGenerator>();
-        services.AddScoped<IUnreadDigestBuilder, UnreadDigestBuilder>();
+        services.AddScoped<IOfflineEmailDataBuilder, OfflineEmailDataBuilder>();
         services.AddScoped<IIceServerConfigurationService, IceServerConfigurationService>();
         services.AddScoped<IMessageService, MessageService>();
         services.AddMassTransit(x =>

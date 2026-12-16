@@ -397,6 +397,65 @@ public class ChatEntityFrameworkServiceTests
     }
 
     [TestFixture]
+    public class GetUnreadCountAsyncTests : ChatEntityFrameworkServiceTests
+    {
+        private const int ChatIdAsInt = 123;
+        private const int AccountIdAsInt = 456;
+
+        [Test]
+        public async Task GetUnreadCountAsync_WithValidIds_ShouldReturnTheCountOfTheRepository()
+        {
+            // Arrange
+            _mockChatRepository
+                .Setup(x => x.GetUnreadCountAsync(ChatIdAsInt, AccountIdAsInt, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(3);
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(TestIds.Chat(ChatIdAsInt), TestIds.Account(AccountIdAsInt));
+
+            // Assert
+            result.Should().Be(3);
+            _mockChatRepository.Verify(x => x.GetUnreadCountAsync(ChatIdAsInt, AccountIdAsInt, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_WithCancellationToken_ShouldPassTokenToRepository()
+        {
+            // Arrange
+            var cancellationToken = new CancellationToken();
+            _mockChatRepository
+                .Setup(x => x.GetUnreadCountAsync(ChatIdAsInt, AccountIdAsInt, cancellationToken))
+                .ReturnsAsync(1);
+
+            // Act
+            await _service.GetUnreadCountAsync(TestIds.Chat(ChatIdAsInt), TestIds.Account(AccountIdAsInt), cancellationToken);
+
+            // Assert
+            _mockChatRepository.Verify(x => x.GetUnreadCountAsync(ChatIdAsInt, AccountIdAsInt, cancellationToken), Times.Once);
+        }
+
+        [TestCase("not-a-chat-id", false)]
+        [TestCase("", false)]
+        [TestCase("bad-account", true)]
+        public async Task GetUnreadCountAsync_WithAnIdThatIsNotValid_ShouldReturnZeroWithoutCallingTheRepository(
+            string? invalid, bool invalidAccount)
+        {
+            // Arrange
+            var chatId = invalidAccount ? TestIds.Chat(ChatIdAsInt) : invalid!;
+            var accountId = invalidAccount ? invalid! : TestIds.Account(AccountIdAsInt);
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(chatId, accountId);
+
+            // Assert
+            result.Should().Be(0);
+            _mockChatRepository.Verify(
+                x => x.GetUnreadCountAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+    }
+
+    [TestFixture]
     public class IsAccountChatMemberAsyncTests : ChatEntityFrameworkServiceTests
     {
         [Test]

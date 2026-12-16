@@ -19,5 +19,5 @@ public class Notification
     // The next two are for the email to a recipient who is not connected; they never reach clients (spec 011, FR-006)
     public string? RecipientEmail { get; set; }
 
-    public List<UnreadChatSummary>? UnreadChats { get; set; }
+    public string? SenderName { get; set; }
 }

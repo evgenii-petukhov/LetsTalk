@@ -19,4 +19,6 @@ public interface IChatRepository
     Task<List<string>> GetAccountIdsInIndividualChatsAsync(string accountId, CancellationToken cancellationToken = default);
 
     Task<bool> IsAccountChatMemberAsync(string chatId, string accountId, CancellationToken cancellationToken = default);
+
+    Task<int> GetUnreadCountAsync(string chatId, string accountId, CancellationToken cancellationToken = default);
 }

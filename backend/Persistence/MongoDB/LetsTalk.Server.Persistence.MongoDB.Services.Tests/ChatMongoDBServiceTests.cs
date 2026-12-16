@@ -457,6 +457,45 @@ public class ChatMongoDBServiceTests
     }
 
     [TestFixture]
+    public class GetUnreadCountAsyncTests : ChatMongoDBServiceTests
+    {
+        private const string ChatId = "507f1f77bcf86cd799439011";
+        private const string AccountId = "507f1f77bcf86cd799439012";
+
+        [Test]
+        public async Task GetUnreadCountAsync_ShouldReturnTheCountOfTheRepository()
+        {
+            // Arrange
+            _mockChatRepository
+                .Setup(x => x.GetUnreadCountAsync(ChatId, AccountId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(3);
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(ChatId, AccountId);
+
+            // Assert
+            result.Should().Be(3);
+            _mockChatRepository.Verify(x => x.GetUnreadCountAsync(ChatId, AccountId, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_WithCancellationToken_ShouldPassTokenToRepository()
+        {
+            // Arrange
+            var cancellationToken = new CancellationToken();
+            _mockChatRepository
+                .Setup(x => x.GetUnreadCountAsync(ChatId, AccountId, cancellationToken))
+                .ReturnsAsync(1);
+
+            // Act
+            await _service.GetUnreadCountAsync(ChatId, AccountId, cancellationToken);
+
+            // Assert
+            _mockChatRepository.Verify(x => x.GetUnreadCountAsync(ChatId, AccountId, cancellationToken), Times.Once);
+        }
+    }
+
+    [TestFixture]
     public class IsAccountChatMemberAsyncTests : ChatMongoDBServiceTests
     {
         [Test]
