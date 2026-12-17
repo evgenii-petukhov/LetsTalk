@@ -139,7 +139,8 @@ public class ChatCosmosDBService(
                 .Where(m => statusesByMessageId.TryGetValue(m.Id!, out _))
                 .Select(m => statusesByMessageId[m.Id!].DateReadUnix)
                 .DefaultIfEmpty(null)
-                .Max();
+                .Max() ?? 0;
+            // A chat that was never read has no read date, and a comparison with null is never true
             var unreadCount = msgs.Count(m => m.DateCreatedUnix > lastReadDate && m.SenderId != accountId);
 
             return new ChatMetric
