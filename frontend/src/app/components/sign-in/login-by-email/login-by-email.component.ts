@@ -64,6 +64,7 @@ export class LoginByEmailComponent {
 
     onTimerExpired(): void {
         this.isCodeRequested.set(false);
+        this.form.controls.code.reset();
     }
 
     onCodeChange(): void {

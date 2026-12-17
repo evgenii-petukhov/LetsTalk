@@ -213,6 +213,37 @@ describe('LoginByEmailComponent', () => {
         expect(component.isCodeRequested()).toBe(false);
     });
 
+    it('should clear the code when the timer expires', () => {
+        // Arrange
+        component.form.setValue({ email: 'test@example.com', code: '1234' });
+
+        // Act
+        component.onTimerExpired();
+
+        // Assert
+        expect(component.form.controls.code.value).toBeFalsy();
+    });
+
+    it('should request a new code, not resubmit the rejected one, after the timer expires', async () => {
+        // Arrange
+        const email = 'test@example.com';
+        component.form.setValue({ email, code: '' });
+        await component.onSubmit();
+        component.form.setValue({ email, code: '1234' });
+        apiService.loginByEmail.mockRejectedValue(new Error('Code has expired'));
+        await component.onSubmit();
+        apiService.loginByEmail.mockClear();
+        apiService.generateLoginCode.mockClear();
+        component.onTimerExpired();
+
+        // Act
+        await component.onSubmit();
+
+        // Assert
+        expect(apiService.generateLoginCode).toHaveBeenCalledWith(email);
+        expect(apiService.loginByEmail).not.toHaveBeenCalled();
+    });
+
     it('should display the countdown timer if code is requested and valid in seconds is greater than 0', () => {
         // Arrange
 
