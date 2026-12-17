@@ -80,6 +80,33 @@ public class ChatRepository : IChatRepository
             .ToDictionary(x => x.ChatId!, StringComparer.Ordinal);
     }
 
+    public async Task<int> GetUnreadCountAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
+    {
+        // The rule of GetChatMetrics for one chat: a message is unread when somebody else sent it and it is newer
+        // than the message that the account marked as read most recently in the chat (spec 011, FR-011)
+        var lastReadMessageId = await _chatMessageStatusCollection
+            .Find(Builders<ChatMessageStatus>.Filter.Where(x => x.ChatId == chatId && x.AccountId == accountId))
+            .SortByDescending(x => x.DateReadUnix)
+            .Limit(1)
+            .Project(x => x.MessageId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var lastReadDate = lastReadMessageId == null
+            ? 0
+            : await _messageCollection
+                .Find(Builders<Message>.Filter.Eq(x => x.Id, lastReadMessageId))
+                .Project(x => x.DateCreatedUnix)
+                .FirstOrDefaultAsync(cancellationToken) ?? 0;
+
+        var unread = await _messageCollection.CountDocumentsAsync(
+            Builders<Message>.Filter.Where(x => x.ChatId == chatId
+                && x.SenderId != accountId
+                && x.DateCreatedUnix > lastReadDate),
+            cancellationToken: cancellationToken);
+
+        return (int)unread;
+    }
+
     public async Task<List<string>> GetChatMemberAccountIdsAsync(string chatId, CancellationToken cancellationToken = default)
     {
         var chat = await _chatCollection

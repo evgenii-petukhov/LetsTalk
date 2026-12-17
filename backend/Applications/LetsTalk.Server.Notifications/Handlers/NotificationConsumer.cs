@@ -5,15 +5,18 @@ using MassTransit;
 namespace LetsTalk.Server.Notifications.Handlers;
 
 public class NotificationConsumer(
-    INotificationService notificationService) : IConsumer<Notification>
+    INotificationService notificationService,
+    IOfflineMessageEmailer offlineMessageEmailer) : IConsumer<Notification>
 {
     private readonly INotificationService _notificationService = notificationService;
+    private readonly IOfflineMessageEmailer _offlineMessageEmailer = offlineMessageEmailer;
 
     public async Task Consume(ConsumeContext<Notification> context)
     {
         if (context.Message.Message != null)
         {
             await SendNotificationAsync(context.Message.RecipientId!, context.Message.Message);
+            await _offlineMessageEmailer.TryQueueAsync(context.Message, context.CancellationToken);
         }
 
         if (context.Message.LinkPreview != null)

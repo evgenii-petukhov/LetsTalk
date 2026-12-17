@@ -43,6 +43,131 @@ public class ChatCosmosDBServiceTests
     }
 
     [TestFixture]
+    public class GetUnreadCountAsyncTests : ChatCosmosDBServiceTests
+    {
+        private const long FirstDate = 1000;
+        private const long SecondDate = 2000;
+        private const long ThirdDate = 3000;
+
+        [Test]
+        public async Task GetUnreadCountAsync_WhenNothingWasRead_ShouldCountTheMessagesOfOthers()
+        {
+            // Arrange
+            SetupMessages(
+                Message("m1", AccountId, FirstDate),
+                Message("m2", OtherAccountId, SecondDate),
+                Message("m3", OtherAccountId, ThirdDate));
+            SetupStatuses();
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(ChatId, AccountId);
+
+            // Assert
+            result.Should().Be(2);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_WhenSomeWereRead_ShouldCountOnlyTheMessagesCreatedAfterTheLastRead()
+        {
+            // Arrange
+            SetupMessages(
+                Message("m1", OtherAccountId, FirstDate),
+                Message("m2", OtherAccountId, SecondDate),
+                Message("m3", OtherAccountId, ThirdDate));
+            SetupStatuses(Status("m1", FirstDate), Status("m2", SecondDate));
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(ChatId, AccountId);
+
+            // Assert
+            result.Should().Be(1);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_WhenTheLastMessageOfOthersWasRead_ShouldReturnZero()
+        {
+            // Arrange
+            SetupMessages(
+                Message("m1", OtherAccountId, FirstDate),
+                Message("m2", AccountId, SecondDate));
+            SetupStatuses(Status("m1", FirstDate));
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(ChatId, AccountId);
+
+            // Assert
+            result.Should().Be(0);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_WhenTheChatHasNoMessages_ShouldReturnZero()
+        {
+            // Arrange
+            SetupMessages();
+            SetupStatuses();
+
+            // Act
+            var result = await _service.GetUnreadCountAsync(ChatId, AccountId);
+
+            // Assert
+            result.Should().Be(0);
+        }
+
+        [Test]
+        public async Task GetUnreadCountAsync_ShouldReadOnlyTheMessagesAndTheStatusesOfThatChat()
+        {
+            // Arrange
+            var cancellationToken = new CancellationToken();
+            SetupMessages(Message("m1", OtherAccountId, FirstDate));
+            SetupStatuses();
+
+            // Act
+            await _service.GetUnreadCountAsync(ChatId, AccountId, cancellationToken);
+
+            // Assert
+            _mockMessageRepository.Verify(
+                x => x.GetMessagesByChatIdsAsync(It.Is<IReadOnlyList<string>>(ids => ids.Single() == ChatId), cancellationToken),
+                Times.Once);
+            _mockChatMessageStatusRepository.Verify(
+                x => x.GetStatusesByAccountIdAndChatIdsAsync(
+                    AccountId,
+                    It.Is<IReadOnlyList<string>>(ids => ids.Single() == ChatId),
+                    cancellationToken),
+                Times.Once);
+            _mockChatRepository.VerifyNoOtherCalls();
+        }
+
+        private static Message Message(string id, string senderId, long created) => new()
+        {
+            Id = id,
+            ChatId = ChatId,
+            SenderId = senderId,
+            DateCreatedUnix = created
+        };
+
+        private static ChatMessageStatus Status(string messageId, long read) => new()
+        {
+            ChatId = ChatId,
+            AccountId = AccountId,
+            MessageId = messageId,
+            DateReadUnix = read
+        };
+
+        private void SetupMessages(params Message[] messages) =>
+            _mockMessageRepository
+                .Setup(x => x.GetMessagesByChatIdsAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([.. messages]);
+
+        private void SetupStatuses(params ChatMessageStatus[] statuses) =>
+            _mockChatMessageStatusRepository
+                .Setup(x => x.GetStatusesByAccountIdAndChatIdsAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<IReadOnlyList<string>>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync([.. statuses]);
+    }
+
+    [TestFixture]
     public class CreateIndividualChatAsyncTests : ChatCosmosDBServiceTests
     {
         [Test]

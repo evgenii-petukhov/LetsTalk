@@ -41,7 +41,9 @@ public class SubscriptionTests
             EstablishConnection = new EstablishConnectionRequest { CallId = "c", Answer = "answer", ChatId = "chat" }
         });
         await using var scope = _host.Services.CreateAsyncScope();
-        var consumer = new NotificationConsumer(scope.ServiceProvider.GetRequiredService<INotificationService>());
+        var consumer = new NotificationConsumer(
+            scope.ServiceProvider.GetRequiredService<INotificationService>(),
+            Mock.Of<IOfflineMessageEmailer>());
 
         // Act
         await consumer.Consume(context.Object);

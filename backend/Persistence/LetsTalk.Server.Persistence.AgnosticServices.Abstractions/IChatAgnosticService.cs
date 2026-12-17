@@ -15,4 +15,10 @@ public interface IChatAgnosticService
     Task<string> CreateIndividualChatAsync(IEnumerable<string> accountIds, CancellationToken cancellationToken = default);
 
     Task<bool> IsAccountChatMemberAsync(string chatId, string accountId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Counts the messages of one chat that the account did not send and has not read (spec 011, FR-011): the rule
+    /// of <see cref="GetChatsAsync"/>, without computing the other chats of the account.
+    /// </summary>
+    Task<int> GetUnreadCountAsync(string chatId, string accountId, CancellationToken cancellationToken = default);
 }

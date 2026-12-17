@@ -97,6 +97,14 @@ public class ChatEntityFrameworkService(
         return _codec.Encode(EntityKind.Chat, chat.Id);
     }
 
+    public Task<int> GetUnreadCountAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
+    {
+        return _codec.TryDecode(EntityKind.Chat, chatId, out var chatIdAsInt)
+            && _codec.TryDecode(EntityKind.Account, accountId, out var accountIdAsInt)
+                ? _chatRepository.GetUnreadCountAsync(chatIdAsInt, accountIdAsInt, cancellationToken)
+                : Task.FromResult(0);
+    }
+
     public Task<bool> IsAccountChatMemberAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
     {
         return _codec.TryDecode(EntityKind.Chat, chatId, out var chatIdAsInt)

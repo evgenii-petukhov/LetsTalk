@@ -4,6 +4,7 @@ using FluentValidation.Results;
 using LetsTalk.Server.API.Core.Abstractions;
 using LetsTalk.Server.API.Core.Commands;
 using LetsTalk.Server.API.Core.Features.Message.Commands.CreateMessage;
+using LetsTalk.Server.API.Core.Models;
 using LetsTalk.Server.API.Core.Models.HtmlGenerator;
 using LetsTalk.Server.API.Models.Message;
 using LetsTalk.Server.Authentication.Client.Abstractions;
@@ -33,6 +34,7 @@ public class CreateMessageCommandHandlerTests
     private Mock<ILinkPreviewLauncher> _linkPreviewLauncherMock;
     private Mock<IImageProcessingLauncher> _imageProcessingLauncherMock;
     private Mock<IAuthenticationClient> _authenticationClientMock;
+    private Mock<IOfflineEmailDataBuilder> _offlineEmailDataBuilderMock;
     private CreateMessageCommandHandler _handler;
 
     [SetUp]
@@ -49,6 +51,7 @@ public class CreateMessageCommandHandlerTests
         _linkPreviewLauncherMock = new Mock<ILinkPreviewLauncher>();
         _imageProcessingLauncherMock = new Mock<IImageProcessingLauncher>();
         _authenticationClientMock = new Mock<IAuthenticationClient>();
+        _offlineEmailDataBuilderMock = new Mock<IOfflineEmailDataBuilder>();
         _authenticationClientMock
             .Setup(x => x.GenerateBackgroundTokenAsync(It.IsAny<string>()))
             .ReturnsAsync((BackgroundToken, DateTime.UtcNow.AddHours(1)));
@@ -64,7 +67,8 @@ public class CreateMessageCommandHandlerTests
             _notificationProducerMock.Object,
             _linkPreviewLauncherMock.Object,
             _imageProcessingLauncherMock.Object,
-            _authenticationClientMock.Object);
+            _authenticationClientMock.Object,
+            _offlineEmailDataBuilderMock.Object);
     }
 
     [Test]
@@ -850,6 +854,68 @@ public class CreateMessageCommandHandlerTests
         _chatCacheManagerMock.Verify(
             x => x.ClearAsync(It.IsAny<string>()),
             Times.Never); // No account cache clearing since no accounts
+    }
+
+    [Test]
+    public async Task Handle_WhenTheBuilderReturnsData_ShouldAddItToTheRecipientsNotificationOnly()
+    {
+        // Arrange
+        var command = new CreateMessageCommand { SenderId = "sender-123", ChatId = "chat-456", Text = "Hello world" };
+        var cancellationToken = CancellationToken.None;
+        var data = new OfflineEmailData("recipient@example.com", "Anna Smith");
+
+        SetupValidValidation();
+        SetupBasicMessageCreation(command, cancellationToken);
+        _chatAgnosticServiceMock
+            .Setup(x => x.GetChatMemberAccountIdsAsync("chat-456", cancellationToken))
+            .ReturnsAsync(["sender-123", "recipient-456"]);
+        _offlineEmailDataBuilderMock
+            .Setup(x => x.BuildAsync("recipient-456", "sender-123", "chat-456", cancellationToken))
+            .ReturnsAsync(data);
+        SetupAsyncOperations(cancellationToken);
+
+        // Act
+        await _handler.Handle(command, cancellationToken);
+
+        // Assert
+        _notificationProducerMock.Verify(
+            x => x.PublishAsync(It.Is<Notification>(n =>
+                n.RecipientId == "recipient-456" &&
+                n.RecipientEmail == data.RecipientEmail &&
+                n.SenderName == data.SenderName), cancellationToken),
+            Times.Once);
+        _notificationProducerMock.Verify(
+            x => x.PublishAsync(It.Is<Notification>(n =>
+                n.RecipientId == "sender-123" &&
+                n.RecipientEmail == null &&
+                n.SenderName == null), cancellationToken),
+            Times.Once);
+        _offlineEmailDataBuilderMock.Verify(
+            x => x.BuildAsync("sender-123", It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Test]
+    public async Task Handle_WhenTheBuilderReturnsNull_ShouldLeaveTheEmailFieldsEmpty()
+    {
+        // Arrange
+        var command = new CreateMessageCommand { SenderId = "sender-123", ChatId = "chat-456", Text = "Hello world" };
+        var cancellationToken = CancellationToken.None;
+
+        SetupValidValidation();
+        SetupBasicMessageCreation(command, cancellationToken);
+        _chatAgnosticServiceMock
+            .Setup(x => x.GetChatMemberAccountIdsAsync("chat-456", cancellationToken))
+            .ReturnsAsync(["sender-123", "recipient-456"]);
+        SetupAsyncOperations(cancellationToken);
+
+        // Act
+        await _handler.Handle(command, cancellationToken);
+
+        // Assert
+        _notificationProducerMock.Verify(
+            x => x.PublishAsync(It.Is<Notification>(n => n.RecipientEmail == null && n.SenderName == null), cancellationToken),
+            Times.Exactly(2));
     }
 
     private void SetupValidValidation()

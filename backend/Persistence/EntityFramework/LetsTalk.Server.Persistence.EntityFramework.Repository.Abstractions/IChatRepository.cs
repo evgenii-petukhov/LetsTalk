@@ -14,4 +14,6 @@ public interface IChatRepository : IGenericRepository<Chat>
     Task<Chat> GetIndividualChatByAccountIdsAsync(IEnumerable<int> accountIds, CancellationToken cancellationToken = default);
 
     Task<List<int>> GetAccountIdsInIndividualChatsAsync(int accountId, CancellationToken cancellationToken = default);
+
+    Task<int> GetUnreadCountAsync(int chatId, int accountId, CancellationToken cancellationToken = default);
 }

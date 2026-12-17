@@ -133,7 +133,7 @@ The back end follows a microservice, event-driven architecture. In production th
 | -------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chat API       | REST, GraphQL        | Entry point for the front end: sends messages, manages accounts, profiles and sign-in. Publishes events, invokes the Lambda functions and sends the sign-in emails from a background job.|
 | Authentication | gRPC                 | Generates and validates JSON Web Tokens. Called by the Chat API, File Storage and Notifications to validate the caller.                                     |
-| Notifications  | AWS SNS/SQS, SignalR, GraphQL | Consumes new-message events and pushes them to the front end via SignalR or the GraphQL subscription. Validates each user's token through Authentication when the connection is opened. |
+| Notifications  | AWS SNS/SQS, SignalR, GraphQL | Consumes new-message events and pushes them to the front end via SignalR or the GraphQL subscription. Validates each user's token through Authentication when the connection is opened. Sends an email about a new message to a recipient who has no open connection, in both modes ([specs/011-offline-message-email](specs/011-offline-message-email/spec.md)). |
 | File Storage   | gRPC, AWS SNS/SQS    | Saves avatars and images uploaded by users to AWS S3 and serves them on request. Consumes image-removal events.                                             |
 
 ### AWS Lambda functions
@@ -182,7 +182,7 @@ Secrets are not stored in the `appsettings.json` files. Every back-end service a
 | `LetsTalk__ApplicationInsights__ConnectionString` | Application Insights, needed only when `Features:Telemetry` is `azure` |
 | `LetsTalk__AutoMapper__LicenseKey`, `LetsTalk__MediatR__LicenseKey` | Library licence keys |
 | `LetsTalk__FileStorage__BasePath` | Folder for local file storage |
-| `LetsTalk__Email__SenderEmail`, `SenderName`, `Server`, `Port`, `UserName`, `Password` | Mail server for the sign-in email (the Chat API refuses to start without them; in Development they can be left unset, and emails are then disabled) |
+| `LetsTalk__Email__SenderEmail`, `SenderName`, `Server`, `Port`, `UserName`, `Password` | Mail server for the sign-in email (Chat API) and for the email about a missed message (Notifications). Both services refuse to start without them; in Development they can be left unset, and emails are then disabled |
 
 The AWS, link preview and Cosmos DB settings (`Aws__AccessKey`, `LinkPreview__SecretKey`, `CosmosDB__PrimaryKey`, and so on) use the same scheme when you enable those features.
 

@@ -71,6 +71,31 @@ public class ChatCosmosDBService(
         })];
     }
 
+    public async Task<int> GetUnreadCountAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
+    {
+        // The rule of GetChatMetricsInternal for one chat (spec 011, FR-011): the chat's own partition is read,
+        // not the chats of the account
+        var messagesTask = _messageRepository.GetMessagesByChatIdsAsync([chatId], cancellationToken);
+        var statusesTask = _chatMessageStatusRepository.GetStatusesByAccountIdAndChatIdsAsync(
+            accountId,
+            [chatId],
+            cancellationToken);
+
+        await Task.WhenAll(messagesTask, statusesTask);
+
+        var messageIds = messagesTask.Result
+            .Select(m => m.Id!)
+            .ToHashSet(StringComparer.Ordinal);
+        var lastReadDate = statusesTask.Result
+            .Where(s => messageIds.Contains(s.MessageId!))
+            .Select(s => s.DateReadUnix)
+            .DefaultIfEmpty(null)
+            .Max() ?? 0;
+
+        // Nothing read yet means every message of the others is unread
+        return messagesTask.Result.Count(m => m.DateCreatedUnix > lastReadDate && m.SenderId != accountId);
+    }
+
     public Task<bool> IsAccountChatMemberAsync(string chatId, string accountId, CancellationToken cancellationToken = default)
     {
         return _chatRepository.IsAccountChatMemberAsync(chatId, accountId, cancellationToken);
