@@ -10,12 +10,13 @@ public class NewMessageEmailBuilderTests
     private const string SenderName = "Anna Smith";
     private const int MaxTextElements = 300;
     private const string Ellipsis = "…";
+    private const string AppUrl = "https://app.example.com";
 
     [Test]
     public void Build_WhenTextMessage_ShouldNameTheSenderAndShowTheText()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, "See you at six", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "See you at six", hasImage: false, appUrl: null);
 
         // Assert
         email.Address.Should().Be(Address);
@@ -30,7 +31,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenPictureWithoutText_ShouldSayThatAPictureWasSentAndShowNoText(string? text)
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: true);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: true, appUrl: null);
 
         // Assert
         email.Subject.Should().Be("New picture from Anna Smith");
@@ -42,7 +43,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenPictureWithText_ShouldShowTheTextAndMentionThePicture()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, "Look at this", hasImage: true);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "Look at this", hasImage: true, appUrl: null);
 
         // Assert
         email.Subject.Should().Be("New message from Anna Smith");
@@ -56,7 +57,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenTheSenderHasNoName_ShouldSaySomeone(string? name)
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, name, "Hello", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, name, "Hello", hasImage: false, appUrl: null);
 
         // Assert
         email.Subject.Should().Be("New message from Someone");
@@ -68,7 +69,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenTheNameHasControlCharacters_ShouldKeepThemOutOfTheSubject()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, "Anna\r\nBcc: someone@example.com", "Hello", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, "Anna\r\nBcc: someone@example.com", "Hello", hasImage: false, appUrl: null);
 
         // Assert
         email.Subject.Should().NotContainAny("\r", "\n");
@@ -79,7 +80,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenTheTextHasMarkup_ShouldEscapeItInTheHtmlAndKeepItInThePlainText()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, "<i>Mallory</i>", "<b>hi</b> & \"bye\" 'now'", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, "<i>Mallory</i>", "<b>hi</b> & \"bye\" 'now'", hasImage: false, appUrl: null);
 
         // Assert
         email.Html.Should().Contain("&lt;b&gt;hi&lt;/b&gt; &amp; &quot;bye&quot; &#39;now&#39;");
@@ -88,10 +89,48 @@ public class NewMessageEmailBuilderTests
     }
 
     [Test]
+    public void Build_WhenTheAppUrlIsSet_ShouldLinkTheWordInTheHtmlAndShowTheAddressInThePlainText()
+    {
+        // Act
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "Hello", hasImage: false, AppUrl);
+
+        // Assert
+        email.Html.Should().Contain("<p>Open <a href=\"https://app.example.com/\">LetsTalk</a> to reply.</p>");
+        email.PlainText.Should().Contain("Open LetsTalk to reply: https://app.example.com/").And.NotContain("<a ");
+    }
+
+    [Test]
+    public void Build_WhenTheAppUrlHasCharactersThatMatterInHtml_ShouldEscapeItInTheAttribute()
+    {
+        // Act
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "Hello", hasImage: false, "https://app.example.com/?a=1&b=\"2\"");
+
+        // Assert
+        email.Html.Should().Contain("a=1&amp;b=").And.NotContain("b=\"2\"");
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase("/relative/path")]
+    [TestCase("not a url")]
+    [TestCase("javascript:alert(1)")]
+    [TestCase("ftp://files.example.com")]
+    public void Build_WhenTheAppUrlIsMissingOrNotHttp_ShouldBuildTheLineWithoutALink(string? appUrl)
+    {
+        // Act
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "Hello", hasImage: false, appUrl);
+
+        // Assert
+        email.Html.Should().Contain("<p>Open LetsTalk to reply.</p>").And.NotContain("<a ").And.NotContain("href");
+        email.PlainText.Should().Contain("Open LetsTalk to reply.").And.NotContain("reply:");
+    }
+
+    [Test]
     public void Build_WhenTheTextHasAUrl_ShouldShowItAsTextWithoutALink()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, "look https://example.com/a?b=1&c=2", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "look https://example.com/a?b=1&c=2", hasImage: false, appUrl: null);
 
         // Assert
         email.Html.Should().Contain("https://example.com/a?b=1&amp;c=2").And.NotContain("<a ").And.NotContain("href");
@@ -102,7 +141,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenTheTextHasLineBreaks_ShouldKeepThemInBothParts()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, "one\r\ntwo\nthree", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "one\r\ntwo\nthree", hasImage: false, appUrl: null);
 
         // Assert
         email.Html.Should().Contain("one<br>two<br>three");
@@ -116,7 +155,7 @@ public class NewMessageEmailBuilderTests
         var text = new string('x', MaxTextElements);
 
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false, appUrl: null);
 
         // Assert
         email.PlainText.Should().Contain(text).And.NotContain(Ellipsis);
@@ -130,7 +169,7 @@ public class NewMessageEmailBuilderTests
         var text = new string('x', MaxTextElements + 100);
 
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false, appUrl: null);
 
         // Assert
         email.PlainText.Should().Contain(new string('x', MaxTextElements) + Ellipsis).And.NotContain(new string('x', MaxTextElements + 1));
@@ -147,7 +186,7 @@ public class NewMessageEmailBuilderTests
         var text = new string('a', MaxTextElements - 1) + emoji + "bbb";
 
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, text, hasImage: false, appUrl: null);
 
         // Assert
         email.PlainText.Should().Contain(emoji + Ellipsis).And.NotContain("bbb");
@@ -160,7 +199,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenTheTextHasEmojis_ShouldKeepThemUnchangedInBothParts()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, "😀 ❤️ 🇫🇮", hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, "😀 ❤️ 🇫🇮", hasImage: false, appUrl: null);
 
         // Assert
         email.PlainText.Should().Contain("😀 ❤️ 🇫🇮");
@@ -171,7 +210,7 @@ public class NewMessageEmailBuilderTests
     public void Build_WhenThereIsNeitherTextNorPicture_ShouldStillBuildAnEmail()
     {
         // Act
-        var email = NewMessageEmailBuilder.Build(Address, SenderName, null, hasImage: false);
+        var email = NewMessageEmailBuilder.Build(Address, SenderName, null, hasImage: false, appUrl: null);
 
         // Assert
         email.Subject.Should().Be("New message from Anna Smith");

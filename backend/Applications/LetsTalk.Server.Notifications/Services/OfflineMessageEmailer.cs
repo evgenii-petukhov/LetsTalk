@@ -1,7 +1,9 @@
+using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Email;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Notifications.Abstractions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace LetsTalk.Server.Notifications.Services;
 
@@ -13,10 +15,12 @@ namespace LetsTalk.Server.Notifications.Services;
 public partial class OfflineMessageEmailer(
     IConnectionManager connectionManager,
     IEmailQueue emailQueue,
+    IOptions<ApplicationUrlSettings> applicationUrls,
     ILogger<OfflineMessageEmailer> logger) : IOfflineMessageEmailer
 {
     private readonly IConnectionManager _connectionManager = connectionManager;
     private readonly IEmailQueue _emailQueue = emailQueue;
+    private readonly ApplicationUrlSettings _applicationUrls = applicationUrls.Value;
     private readonly ILogger<OfflineMessageEmailer> _logger = logger;
 
     public async Task TryQueueAsync(Notification notification, CancellationToken cancellationToken)
@@ -35,7 +39,8 @@ public partial class OfflineMessageEmailer(
                 notification.RecipientEmail,
                 notification.SenderName,
                 notification.Message.Text,
-                notification.Message.Image != null);
+                notification.Message.Image != null,
+                _applicationUrls.Frontend);
 
             await _emailQueue.EnqueueAsync(email, cancellationToken);
             LogQueued();

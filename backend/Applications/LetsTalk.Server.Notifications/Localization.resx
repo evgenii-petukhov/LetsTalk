@@ -144,7 +144,7 @@
 &lt;body&gt;
   &lt;p&gt;{0}&lt;/p&gt;
   {1}
-  &lt;p&gt;Open LetsTalk to reply.&lt;/p&gt;
+  {2}
 
   &lt;p&gt;All the best,&lt;br&gt;LetsTalk team.&lt;/p&gt;
 &lt;/body&gt;
@@ -153,9 +153,21 @@
   <data name="MissedMessagePlainText" xml:space="preserve">
     <value>{0}
 
-{1}Open LetsTalk to reply.
+{1}{2}
 
 All the best,
 LetsTalk team.</value>
+  </data>
+  <data name="MissedMessageOpenHtml" xml:space="preserve">
+    <value>&lt;p&gt;Open &lt;a href="{0}"&gt;LetsTalk&lt;/a&gt; to reply.&lt;/p&gt;</value>
+  </data>
+  <data name="MissedMessageOpenHtmlNoLink" xml:space="preserve">
+    <value>&lt;p&gt;Open LetsTalk to reply.&lt;/p&gt;</value>
+  </data>
+  <data name="MissedMessageOpenPlainText" xml:space="preserve">
+    <value>Open LetsTalk to reply: {0}</value>
+  </data>
+  <data name="MissedMessageOpenPlainTextNoLink" xml:space="preserve">
+    <value>Open LetsTalk to reply.</value>
   </data>
 </root>

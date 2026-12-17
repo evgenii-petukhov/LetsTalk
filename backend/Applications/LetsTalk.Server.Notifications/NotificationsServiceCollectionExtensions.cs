@@ -25,6 +25,7 @@ public static class NotificationsServiceCollectionExtensions
         services.AddSingleton<IConnectionManager, ConnectionManager>();
         services.AddSingleton<IOfflineMessageEmailer, OfflineMessageEmailer>();
         services.AddEmail(configuration, isDevelopment);
+        services.Configure<ApplicationUrlSettings>(configuration.GetSection("ApplicationUrls"));
         services.AddNotificationChannel(configuration, isDevelopment);
         services.AddValidatedSettings<FeaturesSettings, FeaturesSettingsValidator>(configuration, FeaturesSettingsValidator.Section);
         services.AddAuthenticationClientServices(configuration);

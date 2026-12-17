@@ -5,4 +5,6 @@ public class ApplicationUrlSettings
     public string? Api { get; set; }
 
     public string? Authentication { get; set; }
+
+    public string? Frontend { get; set; }
 }

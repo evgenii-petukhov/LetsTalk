@@ -61,24 +61,6 @@ namespace LetsTalk.Server.Notifications {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New message from {0}.
-        /// </summary>
-        internal static string MissedMessageSubject {
-            get {
-                return ResourceManager.GetString("MissedMessageSubject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New picture from {0}.
-        /// </summary>
-        internal static string MissedPictureSubject {
-            get {
-                return ResourceManager.GetString("MissedPictureSubject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} sent you a message:.
         /// </summary>
         internal static string MissedMessageHeadline {
@@ -88,11 +70,20 @@ namespace LetsTalk.Server.Notifications {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} sent you a picture..
+        ///   Looks up a localized string similar to &lt;!doctype html&gt;
+        ///&lt;html&gt;
+        ///&lt;body&gt;
+        ///  &lt;p&gt;{0}&lt;/p&gt;
+        ///  {1}
+        ///  {2}
+        ///
+        ///  &lt;p&gt;All the best,&lt;br&gt;LetsTalk team.&lt;/p&gt;
+        ///&lt;/body&gt;
+        ///&lt;/html&gt;.
         /// </summary>
-        internal static string MissedPictureHeadline {
+        internal static string MissedMessageHtml {
             get {
-                return ResourceManager.GetString("MissedPictureHeadline", resourceCulture);
+                return ResourceManager.GetString("MissedMessageHtml", resourceCulture);
             }
         }
         
@@ -106,15 +97,6 @@ namespace LetsTalk.Server.Notifications {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;blockquote style=&quot;margin: 0 0 16px 0; padding-left: 12px; border-left: 3px solid #cccccc;&quot;&gt;{0}&lt;/blockquote&gt;.
-        /// </summary>
-        internal static string MissedMessageTextHtml {
-            get {
-                return ResourceManager.GetString("MissedMessageTextHtml", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to &lt;p&gt;{0}&lt;/p&gt;.
         /// </summary>
         internal static string MissedMessageNoteHtml {
@@ -124,20 +106,88 @@ namespace LetsTalk.Server.Notifications {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to &lt;!doctype html&gt;.
+        ///   Looks up a localized string similar to &lt;p&gt;Open &lt;a href=&quot;{0}&quot;&gt;LetsTalk&lt;/a&gt; to reply.&lt;/p&gt;.
         /// </summary>
-        internal static string MissedMessageHtml {
+        internal static string MissedMessageOpenHtml {
             get {
-                return ResourceManager.GetString("MissedMessageHtml", resourceCulture);
+                return ResourceManager.GetString("MissedMessageOpenHtml", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}.
+        ///   Looks up a localized string similar to &lt;p&gt;Open LetsTalk to reply.&lt;/p&gt;.
+        /// </summary>
+        internal static string MissedMessageOpenHtmlNoLink {
+            get {
+                return ResourceManager.GetString("MissedMessageOpenHtmlNoLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open LetsTalk to reply: {0}.
+        /// </summary>
+        internal static string MissedMessageOpenPlainText {
+            get {
+                return ResourceManager.GetString("MissedMessageOpenPlainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open LetsTalk to reply..
+        /// </summary>
+        internal static string MissedMessageOpenPlainTextNoLink {
+            get {
+                return ResourceManager.GetString("MissedMessageOpenPlainTextNoLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}
+        ///
+        ///{1}{2}
+        ///
+        ///All the best,
+        ///LetsTalk team..
         /// </summary>
         internal static string MissedMessagePlainText {
             get {
                 return ResourceManager.GetString("MissedMessagePlainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New message from {0}.
+        /// </summary>
+        internal static string MissedMessageSubject {
+            get {
+                return ResourceManager.GetString("MissedMessageSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;blockquote style=&quot;margin: 0 0 16px 0; padding-left: 12px; border-left: 3px solid #cccccc;&quot;&gt;{0}&lt;/blockquote&gt;.
+        /// </summary>
+        internal static string MissedMessageTextHtml {
+            get {
+                return ResourceManager.GetString("MissedMessageTextHtml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sent you a picture..
+        /// </summary>
+        internal static string MissedPictureHeadline {
+            get {
+                return ResourceManager.GetString("MissedPictureHeadline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New picture from {0}.
+        /// </summary>
+        internal static string MissedPictureSubject {
+            get {
+                return ResourceManager.GetString("MissedPictureSubject", resourceCulture);
             }
         }
     }

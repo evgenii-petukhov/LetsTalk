@@ -7,7 +7,7 @@ namespace LetsTalk.Server.Notifications.Services;
 /// <summary>
 /// Builds the email about a message that the recipient has not seen (spec 011, FR-004).
 /// - The text is the raw text of the message, never the generated HTML (it is not escaped).
-/// - The HTML part escapes everything it shows, and a URL stays plain text: no link is made.
+/// - The HTML part escapes everything it shows, and a URL in the text stays plain text: the only link is the one to the app.
 /// </summary>
 public static class NewMessageEmailBuilder
 {
@@ -23,8 +23,10 @@ public static class NewMessageEmailBuilder
     private static readonly CompositeFormat NoteHtml = CompositeFormat.Parse(Localization.MissedMessageNoteHtml);
     private static readonly CompositeFormat Html = CompositeFormat.Parse(Localization.MissedMessageHtml);
     private static readonly CompositeFormat PlainText = CompositeFormat.Parse(Localization.MissedMessagePlainText);
+    private static readonly CompositeFormat OpenHtml = CompositeFormat.Parse(Localization.MissedMessageOpenHtml);
+    private static readonly CompositeFormat OpenPlainText = CompositeFormat.Parse(Localization.MissedMessageOpenPlainText);
 
-    public static EmailMessage Build(string address, string? senderName, string? text, bool hasImage)
+    public static EmailMessage Build(string address, string? senderName, string? text, bool hasImage, string? appUrl)
     {
         var name = CleanName(senderName);
         var shown = Shorten(text);
@@ -45,13 +47,29 @@ public static class NewMessageEmailBuilder
         }
 
         var headline = pictureOnly ? PictureHeadline : MessageHeadline;
+        var link = ToLink(appUrl);
 
         return new EmailMessage(
             address,
             Format(pictureOnly ? PictureSubject : MessageSubject, name),
-            Normalize(Format(PlainText, Format(headline, name), plainBody.ToString())),
-            Normalize(Format(Html, Format(headline, Escape(name)), htmlBody.ToString())));
+            Normalize(Format(
+                PlainText,
+                Format(headline, name),
+                plainBody.ToString(),
+                link is null ? Localization.MissedMessageOpenPlainTextNoLink : Format(OpenPlainText, link))),
+            Normalize(Format(
+                Html,
+                Format(headline, Escape(name)),
+                htmlBody.ToString(),
+                link is null ? Localization.MissedMessageOpenHtmlNoLink : Format(OpenHtml, Escape(link)))));
     }
+
+    // The one link of the email comes from the settings; a value that is not an http or https address is left out
+    private static string? ToLink(string? appUrl) =>
+        Uri.TryCreate(appUrl, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            ? uri.AbsoluteUri
+            : null;
 
     // Control characters would let a name end the subject line and start a header of its own
     private static string CleanName(string? name)

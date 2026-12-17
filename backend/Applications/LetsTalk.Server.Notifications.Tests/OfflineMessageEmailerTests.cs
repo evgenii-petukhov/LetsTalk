@@ -1,9 +1,11 @@
 using FluentAssertions;
+using LetsTalk.Server.Configuration.Models;
 using LetsTalk.Server.Email;
 using LetsTalk.Server.Models.Dtos;
 using LetsTalk.Server.Models.Kafka;
 using LetsTalk.Server.Notifications.Services;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace LetsTalk.Server.Notifications.Tests;
@@ -15,6 +17,7 @@ public class OfflineMessageEmailerTests
     private const string Address = "reader@example.com";
     private const string SenderName = "Anna Smith";
     private const string Text = "See you at six";
+    private const string AppUrl = "https://app.example.com";
 
     private ConnectionManager _connections;
     private Mock<IEmailQueue> _queueMock;
@@ -27,7 +30,7 @@ public class OfflineMessageEmailerTests
         _connections = new ConnectionManager();
         _queueMock = new Mock<IEmailQueue>();
         _logger = new ListLogger();
-        _emailer = new OfflineMessageEmailer(_connections, _queueMock.Object, _logger);
+        _emailer = Create(AppUrl);
     }
 
     [Test]
@@ -43,6 +46,36 @@ public class OfflineMessageEmailerTests
                     && m.Subject == "New message from Anna Smith"
                     && m.PlainText.Contains(Text)),
                 It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task TryQueueAsync_WhenTheAppUrlIsConfigured_ShouldLinkTheEmailToTheApp()
+    {
+        // Act
+        await _emailer.TryQueueAsync(Notification(), CancellationToken.None);
+
+        // Assert
+        _queueMock.Verify(
+            x => x.EnqueueAsync(
+                It.Is<EmailMessage>(m => m.Html.Contains("<a href=\"https://app.example.com/\">LetsTalk</a>")
+                    && m.PlainText.Contains("https://app.example.com/")),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task TryQueueAsync_WhenNoAppUrlIsConfigured_ShouldQueueTheEmailWithoutALink()
+    {
+        // Arrange
+        var emailer = Create(null);
+
+        // Act
+        await emailer.TryQueueAsync(Notification(), CancellationToken.None);
+
+        // Assert
+        _queueMock.Verify(
+            x => x.EnqueueAsync(It.Is<EmailMessage>(m => !m.Html.Contains("href")), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -175,6 +208,12 @@ public class OfflineMessageEmailerTests
         Assert.ThrowsAsync<OperationCanceledException>(
             () => _emailer.TryQueueAsync(Notification(), CancellationToken.None));
     }
+
+    private OfflineMessageEmailer Create(string? appUrl) => new(
+        _connections,
+        _queueMock.Object,
+        Options.Create(new ApplicationUrlSettings { Frontend = appUrl }),
+        _logger);
 
     private static void AssertNoPrivateData(string text) =>
         text.Should().NotContain(Address).And.NotContain("Anna").And.NotContain(Text).And.NotContain(RecipientId);

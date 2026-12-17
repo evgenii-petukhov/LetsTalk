@@ -62,6 +62,21 @@ public class NotificationsEmailRegistrationTests
     }
 
     [Test]
+    public void AddNotificationsServices_ShouldReadTheAddressOfTheWebApp()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddNotificationsServices(Configuration(withMailSettings: true), isDevelopment: false);
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var settings = provider.GetRequiredService<IOptions<ApplicationUrlSettings>>().Value;
+
+        // Assert
+        settings.Frontend.Should().Be("https://app.example.com");
+    }
+
+    [Test]
     public void AddNotificationsServices_ShouldRegisterTheConnectionManagerAsOneInstanceForTheEmailerAndTheHub()
     {
         // Arrange
@@ -79,7 +94,8 @@ public class NotificationsEmailRegistrationTests
         {
             ["Kafka:Url"] = "127.0.0.1:9092",
             ["Kafka:GroupId"] = "test",
-            ["Topics:Notification"] = "test-notification-topic"
+            ["Topics:Notification"] = "test-notification-topic",
+            ["ApplicationUrls:Frontend"] = "https://app.example.com"
         };
         if (withMailSettings)
         {
