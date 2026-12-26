@@ -10,7 +10,7 @@
 ![Visual Studio](https://img.shields.io/badge/Visual%20Studio-5C2D91.svg?style=for-the-badge&logo=visual-studio&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian-A3002E?style=for-the-badge&logo=debian&logoColor=white)
 
-![scheme](demo.gif)
+![scheme](github-title.jpg)
 
 🔴 [Live demo](https://letstalk.petukhov.fyi/)
 
