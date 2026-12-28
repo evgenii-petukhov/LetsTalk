@@ -1,3 +1,4 @@
+using Confluent.Kafka;
 using LetsTalk.Server.Configuration.Models;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +10,8 @@ namespace LetsTalk.Server.Messaging;
 /// <summary>The rules of the broker endpoints, the same for every consuming service (spec 012).</summary>
 public static class ConsumerEndpointExtensions
 {
+    private const string DeadLetterTopicSuffix = "-dlt";
+
     /// <summary>
     /// Handles a failed message again after the configured waits, and logs each attempt that fails.
     /// Call it before the consumer is configured, or it does not apply to it.
@@ -45,5 +48,27 @@ public static class ConsumerEndpointExtensions
         ArgumentNullException.ThrowIfNull(endpoint);
 
         endpoint.CheckpointMessageCount = 1;
+    }
+
+    /// <summary>
+    /// Stores a message that fails on every attempt, or cannot be read, in the topic named after
+    /// <paramref name="topic"/> with the ending <c>-dlt</c> (spec 012, FR-004). The keys are read as bytes, so that
+    /// the dead letter keeps them.
+    /// </summary>
+    public static void UseDeadLetterTopic<TValue>(
+        this IKafkaTopicReceiveEndpointConfigurator<byte[], TValue> endpoint,
+        IServiceProvider provider,
+        string? topic)
+        where TValue : class
+    {
+        ArgumentNullException.ThrowIfNull(endpoint);
+
+        var filter = new DeadLetterFilter(
+            provider.GetRequiredService<IProducer<byte[], byte[]>>(),
+            topic + DeadLetterTopicSuffix,
+            provider.GetRequiredService<ILogger<DeadLetterFilter>>());
+
+        endpoint.SetKeyDeserializer(Deserializers.ByteArray);
+        endpoint.ConfigureError(error => error.UseFilter(filter));
     }
 }

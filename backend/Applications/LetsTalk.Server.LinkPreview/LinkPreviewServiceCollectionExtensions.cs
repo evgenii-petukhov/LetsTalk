@@ -21,6 +21,7 @@ public static class LinkPreviewServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddConsumerRetrySettings(configuration);
+        services.AddDeadLetterProducer(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -66,12 +67,13 @@ public static class LinkPreviewServiceCollectionExtensions
                         var kafkaSettings = ConfigurationHelper.GetKafkaSettings(configuration);
 						var topicSettings = ConfigurationHelper.GetTopicSettings(configuration);
                         k.Host(kafkaSettings.Url);
-                        k.TopicEndpoint<LinkPreviewRequest>(
+                        k.TopicEndpoint<byte[], LinkPreviewRequest>(
                             topicSettings.LinkPreviewRequest,
                             kafkaSettings.GroupId,
                             e =>
                             {
                                 e.UseCommitPerMessage();
+                                e.UseDeadLetterTopic(context, topicSettings.LinkPreviewRequest);
                                 e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<LinkPreviewRequestConsumer>(context);
                                 e.CreateIfMissing();

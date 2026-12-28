@@ -48,6 +48,7 @@ public static class FileStorageServiceCollectionExtensions
             },
             Assembly.GetExecutingAssembly());
         services.AddConsumerRetrySettings(configuration);
+        services.AddDeadLetterProducer(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -96,12 +97,13 @@ public static class FileStorageServiceCollectionExtensions
                         var kafkaSettings = ConfigurationHelper.GetKafkaSettings(configuration);
                         var topicSettings = ConfigurationHelper.GetTopicSettings(configuration);
                         k.Host(kafkaSettings.Url);
-                        k.TopicEndpoint<RemoveImageRequest>(
+                        k.TopicEndpoint<byte[], RemoveImageRequest>(
                             topicSettings.RemoveImageRequest,
                             kafkaSettings.GroupId,
                             e =>
                             {
                                 e.UseCommitPerMessage();
+                                e.UseDeadLetterTopic(context, topicSettings.RemoveImageRequest);
                                 e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<RemoveImageRequestConsumer>(context);
                                 e.CreateIfMissing();

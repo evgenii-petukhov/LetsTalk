@@ -17,13 +17,13 @@ Holds the broker rules once, for the four consuming services. Not in `Resilience
 - `UseConsumerRetry(provider)`: `UseMessageRetry(r => r.Intervals(...))`, or `r.None()` for an empty list, configured before `ConfigureConsumer`, on Kafka topic endpoints and SQS receive endpoints.
 - `UseCommitPerMessage()`: `CheckpointMessageCount = 1` (FR-009).
 - `AddConsumerRetrySettings(configuration)` registers the settings.
-- `UseDeadLetterTopic(context, topic)`: `ConfigureError` adds `DeadLetterFilter` (FR-004).
+- `UseDeadLetterTopic(context, topic)`: reads the keys as bytes and, with `ConfigureError`, adds `DeadLetterFilter` (FR-004). `AddDeadLetterProducer(configuration)` registers its client.
 - A retry observer that logs (FR-007).
 
 ### D2 - `DeadLetterFilter` (`IFilter<ExceptionReceiveContext>`)
 - Produces the raw bytes with a `Confluent.Kafka.IProducer<byte[], byte[]>` (a singleton, `Acks.All`, `AllowAutoCreateTopics`), so the content stays byte for byte, also when it cannot be read as the message type.
 - Headers added: `dlt-original-topic`, `dlt-original-partition`, `dlt-original-offset`, `dlt-error-type`, `dlt-error-message`, `dlt-time`.
-- If producing fails, it waits (1, 2, 4 ... 30 seconds) and tries again until it succeeds or the service stops; on stop it lets the cancellation through, so the offset is not committed (FR-006).
+- If producing fails, it waits (1, 2, 4 ... 30 seconds) and tries again until it succeeds. A failed offset is passed by the next committed one, so it must not give up while other messages can still be handled: it ends only when MassTransit cancels the message, which on a stop happens after the queued messages are skipped, and lets the cancellation through, so the offset is not committed (FR-006). It does not watch the "application stopping" signal, which comes earlier. A stop with an unwritable dead letter topic therefore takes until the stop timeout.
 - **Verified in the source (T711):** in the error pipe `TryGetPayload<KafkaConsumeContext>` gives topic, partition and offset, and `TransportHeaders` gives the headers, decoded as UTF-8 text (of a repeated header name only the first value). The key is **not** there: `TopicEndpoint<T>` reads keys as `Ignore`, while the producer sends a string key. So the three job endpoints become `TopicEndpoint<byte[], T>` and the filter takes the key from `KafkaConsumeContext<byte[]>`. Headers are written back from the decoded text, so they are unchanged when they are text, which MassTransit's headers are.
 
 ### D3 - Notifications
@@ -49,7 +49,8 @@ No change needed. Tests pin the behaviour: `SetLinkPreview` twice, and the remov
 - `API.Core.Tests`: the three image preview cases.
 - Persistence service tests for `GetImagePreviewAsync` in the three providers.
 - `signalr-handler.service.spec.ts`: repeated notification.
-- The behaviour against a real broker is checked by `quickstart.md`.
+- `Messaging.Tests` also run the endpoint rules on the real Kafka pipeline against the mock broker built into librdkafka (no installation): dead letter after the retries, unreadable message, commit after each message, stop before the dead letter is stored. The mock broker cannot create topics on request, so these endpoints leave out `CreateIfMissing`.
+- The behaviour of the running services against a real broker is checked by `quickstart.md`.
 
 ## Constitution check
 No violations. Principle 3: the new method exists in all three providers. Principle 8: no contract change; D6 covers both modes.

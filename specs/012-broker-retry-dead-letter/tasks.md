@@ -27,10 +27,10 @@ The safe-repeat phases come before retry, because retry makes repeats more frequ
 - [x] **T714** **Checkpoint 2.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval. (2026-12-28: build and all 26 test projects pass, `CheckWarnings.ps1` clean; no run against a broker.)
 
 ## Phase 3 - Dead letter topics
-- [ ] **T720** `DeadLetterFilter` tests. (FR-004 to FR-007)
-- [ ] **T721** `DeadLetterFilter` and `UseDeadLetterTopic`.
-- [ ] **T722** Use it for image resize, link preview and picture removal (Kafka only).
-- [ ] **T723** **Checkpoint 3.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval.
+- [x] **T720** `DeadLetterFilter` tests. (FR-004 to FR-007)
+- [x] **T721** `DeadLetterFilter` and `UseDeadLetterTopic`.
+- [x] **T722** Use it for image resize, link preview and picture removal (Kafka only).
+- [x] **T723** **Checkpoint 3.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval. (2026-12-28: build and all 26 test projects pass, `CheckWarnings.ps1` clean.)
 
 ## Phase 4 - Documentation and final check
 - [ ] **T730** `README.md` and `CLAUDE.md`: retry, dead letter topics, safe-repeat rule for new consumers.
