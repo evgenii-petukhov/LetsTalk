@@ -148,6 +148,25 @@ public class DeadLetterFilterTests
         _next.Verify(x => x.Send(It.IsAny<ExceptionReceiveContext>()), Times.Never);
     }
 
+    [Test]
+    public async Task Send_WhenTheServiceStopsWhileAWriteFails_ShouldEndWithTheCancellation()
+    {
+        // Arrange
+        _producer
+            .Setup(x => x.ProduceAsync(DeadLetterTopic, It.IsAny<Message<byte[], byte[]>>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                _stop.Cancel();
+                return Task.FromException<DeliveryResult<byte[], byte[]>>(new KafkaException(ErrorCode.Local_MsgTimedOut));
+            });
+
+        // Act
+        var act = () => _filter.Send(_context.Object, _next.Object);
+
+        // Assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
     private static string Header(Message<byte[], byte[]> message, string name)
     {
         return Encoding.UTF8.GetString(message.Headers.GetLastBytes(name));

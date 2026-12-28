@@ -145,6 +145,15 @@ The back end follows a microservice, event-driven architecture. In production th
 
 Both functions authenticate their callback with a separate one-hour background JWT, not the user's session token.
 
+## Failed and repeated messages
+
+The services that consume broker events (File Storage, Notifications, and Image Processing and Link Preview when they run instead of Lambda) treat a message as follows ([specs/012-broker-retry-dead-letter](specs/012-broker-retry-dead-letter/spec.md)):
+
+- **Retry.** A failed message is handled again after 1, 5 and 15 seconds; a notification after 1 second, three times. The waits are the `Resilience:Consumer:IntervalsInSeconds` setting of each service (at most 60 seconds together; an empty list turns retries off).
+- **Dead letters with Kafka.** An image resize, link preview or picture removal message that fails on every attempt, or cannot be read, is stored in the topic named after its own with the ending `-dlt`. It keeps its key, content and headers, and `dlt-` headers say where it came from and why. Nothing consumes these topics. A notification is only logged and dropped.
+- **Error queues with AWS.** MassTransit moves a failed message to the `_error` queue of its queue. Nothing consumes these queues either.
+- **Repeats are possible.** A message is handled at least once: a service that is killed can get its last message again. With Kafka each message is committed as soon as it is done, and handling one twice has the same visible result as once.
+
 ## Secure session management
 
 Sign-in uses a one-time code sent by email. The session was hardened in two spec-driven steps (see [specs/001-httponly-cookie-auth](specs/001-httponly-cookie-auth/spec.md) and [specs/002-short-lived-token-refresh](specs/002-short-lived-token-refresh/spec.md)):

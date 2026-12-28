@@ -33,6 +33,6 @@ The safe-repeat phases come before retry, because retry makes repeats more frequ
 - [x] **T723** **Checkpoint 3.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval. (2026-12-28: build and all 26 test projects pass, `CheckWarnings.ps1` clean.)
 
 ## Phase 4 - Documentation and final check
-- [ ] **T730** `README.md` and `CLAUDE.md`: retry, dead letter topics, safe-repeat rule for new consumers.
+- [x] **T730** `README.md` and `CLAUDE.md`: retry, dead letter topics, safe-repeat rule for new consumers.
 - [ ] **T731** The owner runs `quickstart.md`; record the results.
-- [ ] **T732** **Checkpoint 4.** Full build and test; propose the commit; wait for approval.
+- [x] **T732** **Checkpoint 4.** Full build and test; propose the commit; wait for approval. (2026-12-28: build with 0 errors, 1755 back-end tests in 26 projects pass in three runs, 863 front-end tests pass. T731 is still open. The first run found a race in the dead letter filter on stop, fixed with a test.)

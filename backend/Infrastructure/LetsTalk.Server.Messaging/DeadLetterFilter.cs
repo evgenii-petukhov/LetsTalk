@@ -98,8 +98,10 @@ public sealed partial class DeadLetterFilter(
                 await _producer.ProduceAsync(_deadLetterTopic, message, cancellationToken);
                 return;
             }
-            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+            catch (Exception e)
             {
+                // A write that fails during a stop ends as a cancellation
+                cancellationToken.ThrowIfCancellationRequested();
                 LogNotStored(source.Topic, source.Partition, source.Offset, e.GetType().Name, _deadLetterTopic, pause);
             }
 
