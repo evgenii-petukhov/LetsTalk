@@ -1,0 +1,38 @@
+# Tasks: Retry, dead letter topics and safe repeats
+
+**Inputs**: [spec.md](spec.md), [plan.md](plan.md).\
+**Precondition**: specs 001 to 011 are merged. The first commit holds the specification files only; no code before the owner approves it.\
+**Conventions**: tests before code, `Method_WhenCondition_ShouldOutcome`, repeated literals as class-level `private const`; NUnit + Moq + FluentAssertions; persistence service tests as in `.github/instructions/persistence-service-tests.instructions.md`. `BE` = `backend/`.\
+**Commit message prefix: `Broker retry: `** (one line, no body, no attribution line).\
+**One commit per phase**, made only when the owner approves, with the ticked `tasks.md` included.
+
+The safe-repeat phases come before retry, because retry makes repeats more frequent.
+
+## Phase 0 - Setup and specification
+- [x] **T700** (approved by the owner 2026-12-28) Branch `012-broker-retry-dead-letter` from `master`. Commit `spec.md`, `plan.md`, `tasks.md`, `quickstart.md`, `deployment.md`. Message: `Broker retry: add the specification`.
+
+## Phase 1 - Repeated messages are harmless
+- [ ] **T701** Service tests for `GetImagePreviewAsync` in the three providers. (FR-010) [P]
+- [ ] **T702** `SetImagePreviewCommandHandler` tests: first report, repeat with another file, repeat with the same file. (FR-010 to FR-012) [P]
+- [ ] **T703** `GetImagePreviewAsync` in the contract, repositories and services; change the handler (plan D4).
+- [ ] **T704** Tests for a repeated `SetLinkPreview` and for deleting a missing file. (FR-013) [P]
+- [ ] **T705** `signalr-handler.service.spec.ts`, then the change of plan D6. (FR-014)
+- [ ] **T706** **Checkpoint 1.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `backend/CheckWarnings.ps1`; `npm run test:run` and `npm run lint` in `frontend/`. Propose the commit; wait for approval.
+
+## Phase 2 - Commit per message and retry
+- [ ] **T710** Tests: `ConsumerRetrySettingsValidator`, retry count on a consumer, registration tests of the four services. (FR-001 to FR-003, FR-009)
+- [ ] **T711** Spike: confirm what the Kafka error context gives (plan D2); update the plan if it differs.
+- [ ] **T712** Project `LetsTalk.Server.Messaging`, settings, validator, `UseConsumerRetry`, `UseCommitPerMessage`, retry log; add to the solution.
+- [ ] **T713** Use them in the four services (Kafka and SQS); `appsettings.json` of Notifications gets `[1, 1, 1]`.
+- [ ] **T714** **Checkpoint 2.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval.
+
+## Phase 3 - Dead letter topics
+- [ ] **T720** `DeadLetterFilter` tests. (FR-004 to FR-007)
+- [ ] **T721** `DeadLetterFilter` and `UseDeadLetterTopic`.
+- [ ] **T722** Use it for image resize, link preview and picture removal (Kafka only).
+- [ ] **T723** **Checkpoint 3.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval.
+
+## Phase 4 - Documentation and final check
+- [ ] **T730** `README.md` and `CLAUDE.md`: retry, dead letter topics, safe-repeat rule for new consumers.
+- [ ] **T731** The owner runs `quickstart.md`; record the results.
+- [ ] **T732** **Checkpoint 4.** Full build and test; propose the commit; wait for approval.

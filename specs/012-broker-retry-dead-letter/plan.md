@@ -1,0 +1,54 @@
+# Plan: Retry, dead letter topics and safe repeats
+
+**Spec**: [spec.md](spec.md).
+
+## What happens today (MassTransit 8.5.10, read from its source)
+- A Kafka topic endpoint has auto-commit off and commits after `CheckpointMessageCount` (5000) messages or `CheckpointInterval` (1 minute).
+- Its constructor calls `DiscardFaultedMessages()`: the error pipe is `GenerateFaultFilter` then `DiscardErrorTransportFilter`, and `PublishFaults` is false. So a failed message counts as done.
+- `DiscardErrorTransportFilter` calls the next filter, so a filter added with `ConfigureError` afterwards runs.
+- Deserialization runs inside the same rescue pipe, so unreadable messages reach the error pipe too. `UseMessageRetry` does not cover them.
+- A timeout inside a consumer is turned into `ConsumerCanceledException` and handled as a failure. A cancellation by shutdown is not.
+
+## Design
+
+### D1 - A new project `Infrastructure/LetsTalk.Server.Messaging`
+Holds the broker rules once, for the four consuming services. Not in `Resilience`, which the Lambdas reference and which must not get MassTransit.
+- `ConsumerRetrySettings` (in `Configuration.Models`, defaults `[1, 5, 15]` seconds) and `ConsumerRetrySettingsValidator` (in `Configuration/Validation`; each value positive, total at most 60 seconds), section `Resilience:Consumer`. Notifications ships `[1, 1, 1]` in its `appsettings.json`.
+- `UseConsumerRetry(settings)`: `UseMessageRetry(r => r.Intervals(...))`, configured before `ConfigureConsumer`, on Kafka topic endpoints and SQS receive endpoints.
+- `UseCommitPerMessage()`: `CheckpointMessageCount = 1` (FR-009).
+- `UseDeadLetterTopic(context, topic)`: `ConfigureError` adds `DeadLetterFilter` (FR-004).
+- A retry observer that logs (FR-007).
+
+### D2 - `DeadLetterFilter` (`IFilter<ExceptionReceiveContext>`)
+- Produces the raw bytes with a `Confluent.Kafka.IProducer<byte[], byte[]>` (a singleton, `Acks.All`, `AllowAutoCreateTopics`), so the content stays byte for byte, also when it cannot be read as the message type.
+- Headers added: `dlt-original-topic`, `dlt-original-partition`, `dlt-original-offset`, `dlt-error-type`, `dlt-error-message`, `dlt-time`.
+- If producing fails, it waits (1, 2, 4 ... 30 seconds) and tries again until it succeeds or the service stops; on stop it lets the cancellation through, so the offset is not committed (FR-006).
+- **To verify first (T711):** that the error context of a Kafka endpoint gives key, headers, partition and offset (expected: `KafkaConsumeContext` payload). If it does not, update this plan before writing the filter.
+
+### D3 - Notifications
+Retry and commit per message; no dead letter filter. A final failure stays discarded, and is logged by the filter's log rules (FR-007, AS2.5).
+
+### D4 - Image preview (FR-010 to FR-012)
+- New contract method `IMessageAgnosticService.GetImagePreviewAsync(messageId, chatId)` returning `ImagePreviewServiceModel?`, in MySQL, MongoDB and Cosmos DB.
+- `SetImagePreviewCommandHandler`, after the sender check:
+  - no preview yet: as today;
+  - a preview exists: do not save. If the reported file name differs, publish `RemoveImageRequest` with the reported file and storage type.
+  - In both cases notify the members (with the kept preview) and clear the cache.
+- The check and the save are not atomic; one consumer per partition makes two reports at the same moment unlikely.
+
+### D5 - Link preview and removal (FR-013)
+No change expected. Tests pin the behaviour: `SetLinkPreview` twice; `DeleteFileAsync` for a missing file in the local and S3 file services.
+
+### D6 - Web app (FR-014)
+`SignalrHandlerService.handleMessageNotification` (used by both transports): when `chats` shows that the chat's `lastMessageId` equals `messageDto.id`, return after `addMessage` (which already ignores a known message). `chats` is read before `setLastMessageInfo`.
+
+## Test plan
+- `Messaging.Tests`: settings validator; dead letter headers and unchanged key and value; produce failure repeated, cancellation let through; a consumer test on an in-memory endpoint for the retry count.
+- Registration tests of the four services: the settings are read, `CheckpointMessageCount` is 1.
+- `API.Core.Tests`: the three image preview cases.
+- Persistence service tests for `GetImagePreviewAsync` in the three providers.
+- `signalr-handler.service.spec.ts`: repeated notification.
+- The behaviour against a real broker is checked by `quickstart.md`.
+
+## Constitution check
+No violations. Principle 3: the new method exists in all three providers. Principle 8: no contract change; D6 covers both modes.
