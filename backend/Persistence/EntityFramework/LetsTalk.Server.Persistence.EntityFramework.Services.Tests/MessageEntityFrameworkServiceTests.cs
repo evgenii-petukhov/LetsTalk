@@ -752,4 +752,54 @@ public class MessageEntityFrameworkServiceTests
             _mockMessageRepository.VerifyNoOtherCalls();
         }
     }
+
+    [TestFixture]
+    public class GetImagePreviewAsyncTests : MessageEntityFrameworkServiceTests
+    {
+        private const int PreviewChatId = 456;
+        private const int PreviewMessageId = 789;
+        private const string PreviewId = "preview-file";
+
+        [Test]
+        public async Task GetImagePreview_WhenMessageHasOne_ShouldReturnIt()
+        {
+            // Arrange
+            var image = CreateImage(PreviewId);
+            var expected = new ImagePreviewServiceModel { Id = PreviewId };
+            _mockMessageRepository
+                .Setup(x => x.GetImagePreviewAsync(PreviewMessageId, PreviewChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(image);
+            _mockMapper.Setup(x => x.Map<ImagePreviewServiceModel>(image)).Returns(expected);
+
+            // Act
+            var result = await _service.GetImagePreviewAsync(TestIds.Message(PreviewMessageId), TestIds.Chat(PreviewChatId));
+
+            // Assert
+            result.Should().BeSameAs(expected);
+        }
+
+        [Test]
+        public async Task GetImagePreview_WhenMessageHasNone_ShouldReturnNull()
+        {
+            // Act
+            var result = await _service.GetImagePreviewAsync(TestIds.Message(PreviewMessageId), TestIds.Chat(PreviewChatId));
+
+            // Assert
+            result.Should().BeNull();
+            _mockMapper.VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public async Task GetImagePreview_WhenAnIdIsNotValid_ShouldReturnNullWithoutAQuery()
+        {
+            // Act
+            var badMessageId = await _service.GetImagePreviewAsync("not-an-id", TestIds.Chat(PreviewChatId));
+            var badChatId = await _service.GetImagePreviewAsync(TestIds.Message(PreviewMessageId), "not-an-id");
+
+            // Assert
+            badMessageId.Should().BeNull();
+            badChatId.Should().BeNull();
+            _mockMessageRepository.VerifyNoOtherCalls();
+        }
+    }
 }

@@ -24,7 +24,13 @@ public class SetImagePreviewCommandHandlerTests
     private Mock<IMessageCacheManager> _messageCacheManagerMock;
     private SetImagePreviewCommandHandler _handler;
 
+    private Mock<IProducer<RemoveImageRequest>> _removeImageProducerMock;
+
     private const string SenderAccountId = "sender-account";
+    private const string RepeatMessageId = "message-repeat";
+    private const string RepeatChatId = "chat-repeat";
+    private const string KeptFile = "kept-file";
+    private const string ReportedFile = "reported-file";
 
     [SetUp]
     public void SetUp()
@@ -39,13 +45,15 @@ public class SetImagePreviewCommandHandlerTests
         _producerMock = new Mock<IProducer<Notification>>();
         _mapperMock = new Mock<IMapper>();
         _messageCacheManagerMock = new Mock<IMessageCacheManager>();
+        _removeImageProducerMock = new Mock<IProducer<RemoveImageRequest>>();
 
         _handler = new SetImagePreviewCommandHandler(
             _messageAgnosticServiceMock.Object,
             _chatAgnosticServiceMock.Object,
             _producerMock.Object,
             _mapperMock.Object,
-            _messageCacheManagerMock.Object);
+            _messageCacheManagerMock.Object,
+            _removeImageProducerMock.Object);
     }
 
     [Test]
@@ -1037,5 +1045,115 @@ public class SetImagePreviewCommandHandlerTests
         _messageAgnosticServiceMock.VerifyNoOtherCalls();
         _producerMock.VerifyNoOtherCalls();
         _messageCacheManagerMock.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    public async Task Handle_WhenMessageHasNoPreview_ShouldNotRemoveAnyFile()
+    {
+        // Act
+        await _handler.Handle(SetupRepeatReport(null), CancellationToken.None);
+
+        // Assert
+        _removeImageProducerMock.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    public async Task Handle_WhenPreviewExistsAndFileDiffers_ShouldKeepPreviewAndRemoveTheNewFile()
+    {
+        // Act
+        await _handler.Handle(SetupRepeatReport(KeptFile), CancellationToken.None);
+
+        // Assert
+        VerifyPreviewNotSaved();
+        _removeImageProducerMock.Verify(
+            x => x.PublishAsync(
+                It.Is<RemoveImageRequest>(r => r.Id == ReportedFile && r.FileStorageTypeId == (int)FileStorageTypes.AmazonS3),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task Handle_WhenPreviewExistsWithTheSameFile_ShouldNotRemoveIt()
+    {
+        // Act
+        await _handler.Handle(SetupRepeatReport(ReportedFile), CancellationToken.None);
+
+        // Assert
+        VerifyPreviewNotSaved();
+        _removeImageProducerMock.VerifyNoOtherCalls();
+    }
+
+    [Test]
+    public async Task Handle_WhenPreviewExists_ShouldNotifyWithTheKeptPreviewAndClearTheCache()
+    {
+        // Act
+        await _handler.Handle(SetupRepeatReport(KeptFile), CancellationToken.None);
+
+        // Assert
+        _producerMock.Verify(
+            x => x.PublishAsync(
+                It.Is<Notification>(n =>
+                    n.RecipientId == SenderAccountId
+                    && n.ImagePreview!.Id == KeptFile
+                    && n.ImagePreview.MessageId == RepeatMessageId
+                    && n.ImagePreview.ChatId == RepeatChatId),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        _messageCacheManagerMock.Verify(x => x.ClearAsync(RepeatChatId), Times.Once);
+    }
+
+    private SetImagePreviewCommand SetupRepeatReport(string? existingFile)
+    {
+        var existing = existingFile is null ? null : new ImagePreviewServiceModel { Id = existingFile };
+        _messageAgnosticServiceMock
+            .Setup(x => x.GetImagePreviewAsync(RepeatMessageId, RepeatChatId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existing);
+        _messageAgnosticServiceMock
+            .Setup(x => x.SaveImagePreviewAsync(
+                RepeatMessageId,
+                RepeatChatId,
+                ReportedFile,
+                It.IsAny<ImageFormats>(),
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<FileStorageTypes>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MessageServiceModel { Id = RepeatMessageId, ChatId = RepeatChatId });
+        _chatAgnosticServiceMock
+            .Setup(x => x.GetChatMemberAccountIdsAsync(RepeatChatId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([SenderAccountId]);
+        _mapperMock
+            .Setup(x => x.Map<ImagePreviewDto>(It.IsAny<MessageServiceModel>()))
+            .Returns(new ImagePreviewDto());
+        if (existing != null)
+        {
+            _mapperMock
+                .Setup(x => x.Map<ImagePreviewDto>(existing))
+                .Returns(new ImagePreviewDto { Id = existingFile });
+        }
+
+        return new SetImagePreviewCommand
+        {
+            AccountId = SenderAccountId,
+            MessageId = RepeatMessageId,
+            ChatId = RepeatChatId,
+            Filename = ReportedFile,
+            FileStorageTypeId = FileStorageTypes.AmazonS3
+        };
+    }
+
+    private void VerifyPreviewNotSaved()
+    {
+        _messageAgnosticServiceMock.Verify(
+            x => x.SaveImagePreviewAsync(
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<ImageFormats>(),
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<FileStorageTypes>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }

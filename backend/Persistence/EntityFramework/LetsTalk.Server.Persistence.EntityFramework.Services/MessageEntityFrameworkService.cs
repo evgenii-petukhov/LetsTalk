@@ -181,6 +181,22 @@ public class MessageEntityFrameworkService(
         return senderId is null ? null : _codec.Encode(EntityKind.Account, senderId.Value);
     }
 
+    public async Task<ImagePreviewServiceModel?> GetImagePreviewAsync(
+        string messageId,
+        string chatId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_codec.TryDecode(EntityKind.Message, messageId, out var messageIdAsInt)
+            || !_codec.TryDecode(EntityKind.Chat, chatId, out var chatIdAsInt))
+        {
+            return null;
+        }
+
+        var image = await _messageRepository.GetImagePreviewAsync(messageIdAsInt, chatIdAsInt, cancellationToken);
+
+        return image is null ? null : _mapper.Map<ImagePreviewServiceModel>(image);
+    }
+
     private async Task MarkAsReadAsync(int chatId, int accountId, int messageId, CancellationToken cancellationToken = default)
     {
         var chatMessageStatus = _entityFactory.CreateChatMessageStatus(chatId, accountId, messageId);

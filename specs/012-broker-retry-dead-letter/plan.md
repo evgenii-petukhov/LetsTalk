@@ -37,7 +37,7 @@ Retry and commit per message; no dead letter filter. A final failure stays disca
 - The check and the save are not atomic; one consumer per partition makes two reports at the same moment unlikely.
 
 ### D5 - Link preview and removal (FR-013)
-No change expected. Tests pin the behaviour: `SetLinkPreview` twice; `DeleteFileAsync` for a missing file in the local and S3 file services.
+No change needed. Tests pin the behaviour: `SetLinkPreview` twice, and the removal consumer run twice with the local file service. The S3 file service creates its client itself, so it has no unit test; S3 answers the removal of a missing object with success.
 
 ### D6 - Web app (FR-014)
 `SignalrHandlerService.handleMessageNotification` (used by both transports): when `chats` shows that the chat's `lastMessageId` equals `messageDto.id`, return after `addMessage` (which already ignores a known message). `chats` is read before `setLastMessageInfo`.

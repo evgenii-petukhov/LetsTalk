@@ -12,12 +12,12 @@ The safe-repeat phases come before retry, because retry makes repeats more frequ
 - [x] **T700** (approved by the owner 2026-12-28) Branch `012-broker-retry-dead-letter` from `master`. Commit `spec.md`, `plan.md`, `tasks.md`, `quickstart.md`, `deployment.md`. Message: `Broker retry: add the specification`.
 
 ## Phase 1 - Repeated messages are harmless
-- [ ] **T701** Service tests for `GetImagePreviewAsync` in the three providers. (FR-010) [P]
-- [ ] **T702** `SetImagePreviewCommandHandler` tests: first report, repeat with another file, repeat with the same file. (FR-010 to FR-012) [P]
-- [ ] **T703** `GetImagePreviewAsync` in the contract, repositories and services; change the handler (plan D4).
-- [ ] **T704** Tests for a repeated `SetLinkPreview` and for deleting a missing file. (FR-013) [P]
-- [ ] **T705** `signalr-handler.service.spec.ts`, then the change of plan D6. (FR-014)
-- [ ] **T706** **Checkpoint 1.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `backend/CheckWarnings.ps1`; `npm run test:run` and `npm run lint` in `frontend/`. Propose the commit; wait for approval.
+- [x] **T701** Service tests for `GetImagePreviewAsync` in the three providers. (FR-010) [P]
+- [x] **T702** `SetImagePreviewCommandHandler` tests: first report, repeat with another file, repeat with the same file. (FR-010 to FR-012) [P]
+- [x] **T703** `GetImagePreviewAsync` in the contract, repositories and services; change the handler (plan D4).
+- [x] **T704** Tests for a repeated `SetLinkPreview` and for deleting a missing file. (FR-013) [P] (local storage only, through the consumer run twice; see plan D5)
+- [x] **T705** `signalr-handler.service.spec.ts`, then the change of plan D6. (FR-014)
+- [x] **T706** **Checkpoint 1.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `backend/CheckWarnings.ps1`; `npm run test:run` and `npm run lint` in `frontend/`. Propose the commit; wait for approval. (2026-12-28: all back-end and 863 front-end tests pass, `CheckWarnings.ps1` clean; lint reports 17 errors, all in files this phase does not touch.)
 
 ## Phase 2 - Commit per message and retry
 - [ ] **T710** Tests: `ConsumerRetrySettingsValidator`, retry count on a consumer, registration tests of the four services. (FR-001 to FR-003, FR-009)

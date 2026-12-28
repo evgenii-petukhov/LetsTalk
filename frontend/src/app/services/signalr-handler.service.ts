@@ -60,6 +60,13 @@ export class SignalrHandlerService {
         chats: readonly IChatDto[],
         isWindowActive: boolean,
     ): Promise<void> {
+        // The broker can deliver a notification twice (spec 012, FR-014); `chats` is from before this one
+        const isRepeat = chats.some(
+            (chat) =>
+                chat.id === messageDto.chatId &&
+                chat.lastMessageId === messageDto.id,
+        );
+
         this.storeService.setLastMessageInfo(
             messageDto.chatId,
             messageDto.created,
@@ -69,7 +76,7 @@ export class SignalrHandlerService {
             this.storeService.addMessage(messageDto);
         }
 
-        if (messageDto.isMine) {
+        if (messageDto.isMine || isRepeat) {
             return;
         }
 

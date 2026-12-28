@@ -252,4 +252,32 @@ public class MessageRepository(
 
         return null;
     }
+
+    public async Task<Image?> GetImagePreviewAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(messageId) || string.IsNullOrWhiteSpace(chatId))
+        {
+            return null;
+        }
+
+        // IS_DEFINED keeps a message without a preview out of the result
+        var query = new QueryDefinition(
+            "SELECT VALUE c.imagePreview FROM c WHERE c.id = @id AND IS_DEFINED(c.imagePreview) AND NOT IS_NULL(c.imagePreview)")
+            .WithParameter("@id", messageId);
+
+        using var iterator = _messageContainer.GetItemQueryIterator<Image>(
+            query,
+            requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(chatId) });
+
+        while (iterator.HasMoreResults)
+        {
+            var page = await iterator.ReadNextAsync(cancellationToken);
+            if (page.Count > 0)
+            {
+                return page.First();
+            }
+        }
+
+        return null;
+    }
 }
