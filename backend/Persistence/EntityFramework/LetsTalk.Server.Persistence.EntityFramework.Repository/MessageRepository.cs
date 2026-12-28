@@ -44,4 +44,12 @@ public class MessageRepository(LetsTalkDbContext context)
             .Select(message => (int?)message.SenderId)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public Task<Image?> GetImagePreviewAsync(int messageId, int chatId, CancellationToken cancellationToken = default)
+    {
+        return Context.Messages
+            .Where(message => message.Id == messageId && message.ChatId == chatId)
+            .Select(message => message.ImagePreview)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

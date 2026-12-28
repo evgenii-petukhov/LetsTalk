@@ -190,4 +190,20 @@ public class MessageRepository : IMessageRepository
             .Project(x => x.SenderId)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<Image?> GetImagePreviewAsync(string messageId, string chatId, CancellationToken cancellationToken = default)
+    {
+        // The driver throws on a value that is not an ObjectId
+        if (!ObjectId.TryParse(messageId, out _) || !ObjectId.TryParse(chatId, out _))
+        {
+            return null;
+        }
+
+        return await _messageCollection
+            .Find(Builders<Message>.Filter.And(
+                Builders<Message>.Filter.Eq(x => x.Id, messageId),
+                Builders<Message>.Filter.Eq(x => x.ChatId, chatId)))
+            .Project(x => x.ImagePreview)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

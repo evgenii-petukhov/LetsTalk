@@ -18,6 +18,7 @@ using LetsTalk.Server.Persistence.Redis;
 using MassTransit;
 using LetsTalk.Server.Models.Kafka;
 using System.Net.Mime;
+using LetsTalk.Server.Messaging;
 
 namespace LetsTalk.Server.FileStorage.Service;
 
@@ -46,6 +47,8 @@ public static class FileStorageServiceCollectionExtensions
                 cfg.LicenseKey = configuration.GetValue<string>("AutoMapper:LicenseKey");
             },
             Assembly.GetExecutingAssembly());
+        services.AddConsumerRetrySettings(configuration);
+        services.AddDeadLetterProducer(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -76,6 +79,7 @@ public static class FileStorageServiceCollectionExtensions
                             e.DefaultContentType = new ContentType("application/json");
                             e.UseRawJsonDeserializer();
                             e.ConfigureConsumeTopology = false;
+                            e.UseConsumerRetry(context);
                             e.ConfigureConsumer<RemoveImageRequestConsumer>(context);
                         });
                     }
@@ -93,11 +97,14 @@ public static class FileStorageServiceCollectionExtensions
                         var kafkaSettings = ConfigurationHelper.GetKafkaSettings(configuration);
                         var topicSettings = ConfigurationHelper.GetTopicSettings(configuration);
                         k.Host(kafkaSettings.Url);
-                        k.TopicEndpoint<RemoveImageRequest>(
+                        k.TopicEndpoint<byte[], RemoveImageRequest>(
                             topicSettings.RemoveImageRequest,
                             kafkaSettings.GroupId,
                             e =>
                             {
+                                e.UseCommitPerMessage();
+                                e.UseDeadLetterTopic(context, topicSettings.RemoveImageRequest);
+                                e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<RemoveImageRequestConsumer>(context);
                                 e.CreateIfMissing();
                             });

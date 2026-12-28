@@ -65,4 +65,7 @@ public interface IMessageAgnosticService
 
     /// <summary>The sender's account id, or <c>null</c> when <paramref name="chatId"/> has no such message (spec 008, FR-002).</summary>
     Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
+
+    /// <summary>The message's picture preview, or <c>null</c> when it has none or there is no such message (spec 012, FR-010).</summary>
+    Task<ImagePreviewServiceModel?> GetImagePreviewAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
 }

@@ -618,4 +618,41 @@ public class MessageCosmosDBServiceTests
             result.Should().BeNull();
         }
     }
+
+    [TestFixture]
+    public class GetImagePreviewAsyncTests : MessageCosmosDBServiceTests
+    {
+        private const string PreviewChatId = "chat";
+        private const string PreviewMessageId = "message";
+        private const string PreviewId = "preview-file";
+
+        [Test]
+        public async Task GetImagePreview_WhenMessageHasOne_ShouldReturnIt()
+        {
+            // Arrange
+            var image = new Image { Id = PreviewId };
+            var expected = new ImagePreviewServiceModel { Id = PreviewId };
+            _mockMessageRepository
+                .Setup(x => x.GetImagePreviewAsync(PreviewMessageId, PreviewChatId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(image);
+            _mockMapper.Setup(x => x.Map<ImagePreviewServiceModel>(image)).Returns(expected);
+
+            // Act
+            var result = await _service.GetImagePreviewAsync(PreviewMessageId, PreviewChatId);
+
+            // Assert
+            result.Should().BeSameAs(expected);
+        }
+
+        [Test]
+        public async Task GetImagePreview_WhenMessageHasNone_ShouldReturnNull()
+        {
+            // Act
+            var result = await _service.GetImagePreviewAsync(PreviewMessageId, PreviewChatId);
+
+            // Assert
+            result.Should().BeNull();
+            _mockMapper.VerifyNoOtherCalls();
+        }
+    }
 }

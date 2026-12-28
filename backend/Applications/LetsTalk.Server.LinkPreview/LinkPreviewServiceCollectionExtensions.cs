@@ -10,6 +10,7 @@ using LetsTalk.Server.Models.Kafka;
 using System.Net.Mime;
 using LetsTalk.Server.DependencyInjection;
 using LetsTalk.Server.Resilience.Http;
+using LetsTalk.Server.Messaging;
 
 namespace LetsTalk.Server.LinkPreview;
 
@@ -19,6 +20,8 @@ public static class LinkPreviewServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddConsumerRetrySettings(configuration);
+        services.AddDeadLetterProducer(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -47,6 +50,7 @@ public static class LinkPreviewServiceCollectionExtensions
                         e.DefaultContentType = new ContentType("application/json");
                         e.UseRawJsonDeserializer();
                         e.ConfigureConsumeTopology = false;
+                        e.UseConsumerRetry(context);
                         e.ConfigureConsumer<LinkPreviewRequestConsumer>(context);
                     });
                 });
@@ -63,11 +67,14 @@ public static class LinkPreviewServiceCollectionExtensions
                         var kafkaSettings = ConfigurationHelper.GetKafkaSettings(configuration);
 						var topicSettings = ConfigurationHelper.GetTopicSettings(configuration);
                         k.Host(kafkaSettings.Url);
-                        k.TopicEndpoint<LinkPreviewRequest>(
+                        k.TopicEndpoint<byte[], LinkPreviewRequest>(
                             topicSettings.LinkPreviewRequest,
                             kafkaSettings.GroupId,
                             e =>
                             {
+                                e.UseCommitPerMessage();
+                                e.UseDeadLetterTopic(context, topicSettings.LinkPreviewRequest);
+                                e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<LinkPreviewRequestConsumer>(context);
                                 e.CreateIfMissing();
                             });

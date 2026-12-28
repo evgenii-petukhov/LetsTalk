@@ -183,4 +183,14 @@ public class MessageCosmosDBService(
     {
         return _messageRepository.GetSenderIdAsync(messageId, chatId, cancellationToken);
     }
+
+    public async Task<ImagePreviewServiceModel?> GetImagePreviewAsync(
+        string messageId,
+        string chatId,
+        CancellationToken cancellationToken = default)
+    {
+        var image = await _messageRepository.GetImagePreviewAsync(messageId, chatId, cancellationToken);
+
+        return image is null ? null : _mapper.Map<ImagePreviewServiceModel>(image);
+    }
 }

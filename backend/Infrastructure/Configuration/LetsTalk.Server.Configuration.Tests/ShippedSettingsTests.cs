@@ -71,6 +71,17 @@ public class ShippedSettingsTests
     }
 
     [Test]
+    public void ShippedFiles_WhenNotificationsShortensTheRetries_ShouldKeepTheWaitOfAllNotificationsShort()
+    {
+        // A waiting notification holds back every user's notifications (spec 012, FR-001)
+        var configuration = new ConfigurationBuilder().AddJsonFile(PathOf("Notifications")).Build();
+        var settings = new ConsumerRetrySettings();
+        configuration.GetSection("Resilience:Consumer").Bind(settings);
+
+        settings.GetIntervals().Should().Equal(Enumerable.Repeat(TimeSpan.FromSeconds(1), 3));
+    }
+
+    [Test]
     public void ShippedFiles_ShouldListEveryTunableSectionOfTheirService()
     {
         // The owner keeps the shipped values visible in the files (spec FR-002)

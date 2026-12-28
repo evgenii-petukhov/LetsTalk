@@ -130,6 +130,53 @@ public class SetLinkPreviewCommandHandlerTests
     }
 
     [Test]
+    public async Task Handle_WhenReportedTwice_ShouldLinkTheSavedPreviewTheSecondTime()
+    {
+        // Arrange
+        var command = new SetLinkPreviewCommand
+        {
+            AccountId = SenderAccountId,
+            MessageId = "message-123",
+            ChatId = "chat-456",
+            Url = "https://example.com",
+            Title = "Example Title",
+            ImageUrl = "https://example.com/image.jpg"
+        };
+        var message = new MessageServiceModel { Id = "message-123", ChatId = "chat-456" };
+
+        // The address of a preview is unique, so saving it a second time fails (spec 012, FR-013)
+        _messageAgnosticServiceMock
+            .SetupSequence(x => x.SetLinkPreviewAsync(
+                "message-123",
+                "chat-456",
+                "https://example.com",
+                "Example Title",
+                "https://example.com/image.jpg",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(message)
+            .ThrowsAsync(new InvalidOperationException("Duplicate address"));
+        _linkPreviewAgnosticServiceMock
+            .Setup(x => x.GetIdByUrlAsync("https://example.com", It.IsAny<CancellationToken>()))
+            .ReturnsAsync("preview-789");
+        _messageAgnosticServiceMock
+            .Setup(x => x.SetLinkPreviewAsync("message-123", "chat-456", "preview-789", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(message);
+        _chatAgnosticServiceMock
+            .Setup(x => x.GetChatMemberAccountIdsAsync("chat-456", It.IsAny<CancellationToken>()))
+            .ReturnsAsync([SenderAccountId]);
+
+        // Act
+        await _handler.Handle(command, CancellationToken.None);
+        var secondReport = () => _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        await secondReport.Should().NotThrowAsync();
+        _messageAgnosticServiceMock.Verify(
+            x => x.SetLinkPreviewAsync("message-123", "chat-456", "preview-789", It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test]
     public async Task Handle_WhenSetLinkPreviewFails_ShouldUseFallbackMethod()
     {
         // Arrange

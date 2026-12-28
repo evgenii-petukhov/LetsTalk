@@ -54,4 +54,6 @@ public interface IMessageRepository
         CancellationToken cancellationToken = default);
 
     Task<string?> GetSenderIdAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
+
+    Task<Image?> GetImagePreviewAsync(string messageId, string chatId, CancellationToken cancellationToken = default);
 }

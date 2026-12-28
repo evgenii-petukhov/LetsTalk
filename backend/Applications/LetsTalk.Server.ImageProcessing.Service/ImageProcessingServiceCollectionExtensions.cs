@@ -11,6 +11,7 @@ using System.Net.Mime;
 using LetsTalk.Server.ImageProcessing.ImageResizeEngine;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions;
 using LetsTalk.Server.Resilience.Http;
+using LetsTalk.Server.Messaging;
 
 namespace LetsTalk.Server.ImageProcessing.Service;
 
@@ -22,6 +23,8 @@ public static class ImageProcessingServiceCollectionExtensions
     {
         services.AddFileStorageAgnosticServices(configuration);
         services.AddImageResizeEngineServices();
+        services.AddConsumerRetrySettings(configuration);
+        services.AddDeadLetterProducer(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -52,6 +55,7 @@ public static class ImageProcessingServiceCollectionExtensions
                             e.DefaultContentType = new ContentType("application/json");
                             e.UseRawJsonDeserializer();
                             e.ConfigureConsumeTopology = false;
+                            e.UseConsumerRetry(context);
                             e.ConfigureConsumer<ImageResizeRequestConsumer>(context);
                         });
                     }
@@ -68,11 +72,14 @@ public static class ImageProcessingServiceCollectionExtensions
                         var kafkaSettings = ConfigurationHelper.GetKafkaSettings(configuration);
                         var topicSettings = ConfigurationHelper.GetTopicSettings(configuration);
                         k.Host(kafkaSettings.Url);
-                        k.TopicEndpoint<ImageResizeRequest>(
+                        k.TopicEndpoint<byte[], ImageResizeRequest>(
                             topicSettings.ImageResizeRequest,
                             kafkaSettings.GroupId,
                             e =>
                             {
+                                e.UseCommitPerMessage();
+                                e.UseDeadLetterTopic(context, topicSettings.ImageResizeRequest);
+                                e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<ImageResizeRequestConsumer>(context);
                                 e.CreateIfMissing();
                             });

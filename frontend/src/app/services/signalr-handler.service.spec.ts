@@ -777,6 +777,45 @@ describe('SignalrHandlerService', () => {
         });
     });
 
+    describe('handleMessageNotification with a repeated message', () => {
+        const chatsWithTheMessage = [
+            {
+                id: 'chatId',
+                chatName: 'Chat 1',
+                unreadCount: 1,
+                lastMessageId: mockMessageDto.id,
+            } as IChatDto,
+        ];
+
+        it('should not count it or show a browser notification again', async () => {
+            await service.handleMessageNotification(
+                mockMessageDto,
+                'otherChatId',
+                chatsWithTheMessage,
+                false,
+            );
+
+            expect(storeService.incrementUnreadMessages).not.toHaveBeenCalled();
+            expect(
+                browserNotificationService.showNotification,
+            ).not.toHaveBeenCalled();
+        });
+
+        it('should still offer it to the open chat without marking it again', async () => {
+            await service.handleMessageNotification(
+                mockMessageDto,
+                'chatId',
+                chatsWithTheMessage,
+                true,
+            );
+
+            expect(storeService.addMessage).toHaveBeenCalledWith(
+                mockMessageDto,
+            );
+            expect(apiService.markAsRead).not.toHaveBeenCalled();
+        });
+    });
+
     describe('Integration Tests', () => {
         it('should handle complete message workflow for active window and selected chat', async () => {
             await service.handleMessageNotification(
