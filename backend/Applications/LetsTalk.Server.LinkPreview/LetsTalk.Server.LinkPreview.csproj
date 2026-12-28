@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.Messaging\LetsTalk.Server.Messaging.csproj" />
     <ProjectReference Include="..\..\API\LetsTalk.Server.API.RestClient\LetsTalk.Server.API.RestClient.csproj" />
     <ProjectReference Include="..\..\Infrastructure\Configuration\LetsTalk.Server.Configuration\LetsTalk.Server.Configuration.csproj" />
     <ProjectReference Include="..\..\Infrastructure\LetsTalk.Server.DependencyInjection\LetsTalk.Server.DependencyInjection.csproj" />

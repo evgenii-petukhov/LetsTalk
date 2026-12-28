@@ -12,6 +12,7 @@ using LetsTalk.Server.Notifications.Handlers;
 using LetsTalk.Server.Notifications.Services;
 using MassTransit;
 using System.Net.Mime;
+using LetsTalk.Server.Messaging;
 
 namespace LetsTalk.Server.Notifications;
 
@@ -33,6 +34,7 @@ public static class NotificationsServiceCollectionExtensions
         services.AddCredentialedCors(configuration);
         services.AddLoggingServices();
         services.AddAuthCookieSettings(configuration);
+        services.AddConsumerRetrySettings(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -63,6 +65,7 @@ public static class NotificationsServiceCollectionExtensions
                             e.DefaultContentType = new ContentType("application/json");
                             e.UseRawJsonDeserializer();
                             e.ConfigureConsumeTopology = false;
+                            e.UseConsumerRetry(context);
                             e.ConfigureConsumer<NotificationConsumer>(context);
                         });
                     }
@@ -84,6 +87,8 @@ public static class NotificationsServiceCollectionExtensions
                             kafkaSettings.GroupId,
                             e =>
                             {
+                                e.UseCommitPerMessage();
+                                e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<NotificationConsumer>(context);
                                 e.CreateIfMissing();
                             });

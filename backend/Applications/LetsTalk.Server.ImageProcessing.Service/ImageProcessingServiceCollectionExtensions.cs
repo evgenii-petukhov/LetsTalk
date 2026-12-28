@@ -11,6 +11,7 @@ using System.Net.Mime;
 using LetsTalk.Server.ImageProcessing.ImageResizeEngine;
 using LetsTalk.Server.ImageProcessing.Utility.Abstractions;
 using LetsTalk.Server.Resilience.Http;
+using LetsTalk.Server.Messaging;
 
 namespace LetsTalk.Server.ImageProcessing.Service;
 
@@ -22,6 +23,7 @@ public static class ImageProcessingServiceCollectionExtensions
     {
         services.AddFileStorageAgnosticServices(configuration);
         services.AddImageResizeEngineServices();
+        services.AddConsumerRetrySettings(configuration);
         services.AddMassTransit(x =>
         {
             if (configuration.GetValue<string>("Features:EventBrokerMode") == "aws")
@@ -52,6 +54,7 @@ public static class ImageProcessingServiceCollectionExtensions
                             e.DefaultContentType = new ContentType("application/json");
                             e.UseRawJsonDeserializer();
                             e.ConfigureConsumeTopology = false;
+                            e.UseConsumerRetry(context);
                             e.ConfigureConsumer<ImageResizeRequestConsumer>(context);
                         });
                     }
@@ -73,6 +76,8 @@ public static class ImageProcessingServiceCollectionExtensions
                             kafkaSettings.GroupId,
                             e =>
                             {
+                                e.UseCommitPerMessage();
+                                e.UseConsumerRetry(context);
                                 e.ConfigureConsumer<ImageResizeRequestConsumer>(context);
                                 e.CreateIfMissing();
                             });

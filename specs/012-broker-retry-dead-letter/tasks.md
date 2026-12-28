@@ -20,11 +20,11 @@ The safe-repeat phases come before retry, because retry makes repeats more frequ
 - [x] **T706** **Checkpoint 1.** `dotnet build` and `dotnet test` of `BE/LetsTalk.Server.sln`; `backend/CheckWarnings.ps1`; `npm run test:run` and `npm run lint` in `frontend/`. Propose the commit; wait for approval. (2026-12-28: all back-end and 863 front-end tests pass, `CheckWarnings.ps1` clean; lint reports 17 errors, all in files this phase does not touch.)
 
 ## Phase 2 - Commit per message and retry
-- [ ] **T710** Tests: `ConsumerRetrySettingsValidator`, retry count on a consumer, registration tests of the four services. (FR-001 to FR-003, FR-009)
-- [ ] **T711** Spike: confirm what the Kafka error context gives (plan D2); update the plan if it differs.
-- [ ] **T712** Project `LetsTalk.Server.Messaging`, settings, validator, `UseConsumerRetry`, `UseCommitPerMessage`, retry log; add to the solution.
-- [ ] **T713** Use them in the four services (Kafka and SQS); `appsettings.json` of Notifications gets `[1, 1, 1]`.
-- [ ] **T714** **Checkpoint 2.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval.
+- [x] **T710** Tests: `ConsumerRetrySettingsValidator`, retry count on a consumer, registration tests of the four services. (FR-001 to FR-003, FR-009)
+- [x] **T711** Spike: confirm what the Kafka error context gives (plan D2); update the plan if it differs. (2026-12-28, from the MassTransit source, no broker: the key is not available; plan D2 updated.)
+- [x] **T712** Project `LetsTalk.Server.Messaging`, settings, validator, `UseConsumerRetry`, `UseCommitPerMessage`, retry log; add to the solution.
+- [x] **T713** Use them in the four services (Kafka and SQS); `appsettings.json` of Notifications gets `[1, 1, 1]`.
+- [x] **T714** **Checkpoint 2.** Build, test, `CheckWarnings.ps1`. Propose the commit; wait for approval. (2026-12-28: build and all 26 test projects pass, `CheckWarnings.ps1` clean; no run against a broker.)
 
 ## Phase 3 - Dead letter topics
 - [ ] **T720** `DeadLetterFilter` tests. (FR-004 to FR-007)

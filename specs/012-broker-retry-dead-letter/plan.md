@@ -14,8 +14,9 @@
 ### D1 - A new project `Infrastructure/LetsTalk.Server.Messaging`
 Holds the broker rules once, for the four consuming services. Not in `Resilience`, which the Lambdas reference and which must not get MassTransit.
 - `ConsumerRetrySettings` (in `Configuration.Models`, defaults `[1, 5, 15]` seconds) and `ConsumerRetrySettingsValidator` (in `Configuration/Validation`; each value positive, total at most 60 seconds), section `Resilience:Consumer`. Notifications ships `[1, 1, 1]` in its `appsettings.json`.
-- `UseConsumerRetry(settings)`: `UseMessageRetry(r => r.Intervals(...))`, configured before `ConfigureConsumer`, on Kafka topic endpoints and SQS receive endpoints.
+- `UseConsumerRetry(provider)`: `UseMessageRetry(r => r.Intervals(...))`, or `r.None()` for an empty list, configured before `ConfigureConsumer`, on Kafka topic endpoints and SQS receive endpoints.
 - `UseCommitPerMessage()`: `CheckpointMessageCount = 1` (FR-009).
+- `AddConsumerRetrySettings(configuration)` registers the settings.
 - `UseDeadLetterTopic(context, topic)`: `ConfigureError` adds `DeadLetterFilter` (FR-004).
 - A retry observer that logs (FR-007).
 
@@ -23,10 +24,10 @@ Holds the broker rules once, for the four consuming services. Not in `Resilience
 - Produces the raw bytes with a `Confluent.Kafka.IProducer<byte[], byte[]>` (a singleton, `Acks.All`, `AllowAutoCreateTopics`), so the content stays byte for byte, also when it cannot be read as the message type.
 - Headers added: `dlt-original-topic`, `dlt-original-partition`, `dlt-original-offset`, `dlt-error-type`, `dlt-error-message`, `dlt-time`.
 - If producing fails, it waits (1, 2, 4 ... 30 seconds) and tries again until it succeeds or the service stops; on stop it lets the cancellation through, so the offset is not committed (FR-006).
-- **To verify first (T711):** that the error context of a Kafka endpoint gives key, headers, partition and offset (expected: `KafkaConsumeContext` payload). If it does not, update this plan before writing the filter.
+- **Verified in the source (T711):** in the error pipe `TryGetPayload<KafkaConsumeContext>` gives topic, partition and offset, and `TransportHeaders` gives the headers, decoded as UTF-8 text (of a repeated header name only the first value). The key is **not** there: `TopicEndpoint<T>` reads keys as `Ignore`, while the producer sends a string key. So the three job endpoints become `TopicEndpoint<byte[], T>` and the filter takes the key from `KafkaConsumeContext<byte[]>`. Headers are written back from the decoded text, so they are unchanged when they are text, which MassTransit's headers are.
 
 ### D3 - Notifications
-Retry and commit per message; no dead letter filter. A final failure stays discarded, and is logged by the filter's log rules (FR-007, AS2.5).
+Retry and commit per message; no dead letter filter. A final failure stays discarded, and is logged by the retry log of D1 (FR-007, AS2.5).
 
 ### D4 - Image preview (FR-010 to FR-012)
 - New contract method `IMessageAgnosticService.GetImagePreviewAsync(messageId, chatId)` returning `ImagePreviewServiceModel?`, in MySQL, MongoDB and Cosmos DB.
@@ -44,7 +45,7 @@ No change needed. Tests pin the behaviour: `SetLinkPreview` twice, and the remov
 
 ## Test plan
 - `Messaging.Tests`: settings validator; dead letter headers and unchanged key and value; produce failure repeated, cancellation let through; a consumer test on an in-memory endpoint for the retry count.
-- Registration tests of the four services: the settings are read, `CheckpointMessageCount` is 1.
+- Registration tests of the four services: the settings are read and validated, and the bus builds in both broker modes. MassTransit does not show a Kafka endpoint's settings from outside, so `CheckpointMessageCount` 1 is tested on `UseCommitPerMessage` itself.
 - `API.Core.Tests`: the three image preview cases.
 - Persistence service tests for `GetImagePreviewAsync` in the three providers.
 - `signalr-handler.service.spec.ts`: repeated notification.
